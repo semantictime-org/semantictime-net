@@ -1,17 +1,33 @@
 ---
 // ホーム。AI Watch 型の新しい順の流れ（トップ記事 → 公開日ごとの一覧）と、右の列に連載・会社と製品。
 // 会社と製品は vendors.yaml の order の順に、同じ扱いで並べる（T317）。
-// 冒頭に、公式の変更履歴を取得した時刻（毎朝 06:00 の再ビルド）を出す。「変更の記録」の帯はまだない。
+// 帯に、公式の変更履歴を取得した時刻（毎朝 06:00 の再ビルド）と最新の検証票。最後に「変更の記録」の帯。
 import { SITE } from '../../site.config';
 import ArticleTile from '../components/article/ArticleTile.astro';
 import StatePill from '../components/status/StatePill.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { ROUTES, TYPE_LABEL } from '../lib/article-view';
 import { toJstDate } from '../lib/dates';
-import { buildFrontPage, EMPTY_VENDOR, verificationStats } from '../lib/home';
+import {
+  buildFrontPage,
+  changeFlow,
+  EMPTY_VENDOR,
+  pickHeroTicket,
+  vendorActivity,
+  verificationStats,
+} from '../lib/home';
 import { loadCatalog, type ArticleSummary } from '../queries/catalog';
 import { loadSeriesDirectory, productDirectory } from '../queries/directory';
-import { checkedLabel, loadUpstream } from '../queries/upstream';
+import {
+  checkedLabel,
+  loadJudgments,
+  loadUpstream,
+  relatedFor,
+  upstreamFor,
+} from '../queries/upstream';
+import ChangelogBand from '../components/home/ChangelogBand.astro';
+import HomeTicket from '../components/home/HomeTicket.astro';
+import { verifiedWithLines } from '../lib/article-meta';
 
 const TOP_COUNT = 3;
 
@@ -62,44 +78,107 @@ const checked = upstream.checkedAt && {
   ok: upstream.sources.filter((s) => s.ok).length,
   total: upstream.sources.length,
 };
+
+// 帯に重ねる検証票：実機で検証した記事のうち、検証日がいちばん新しいもの
+const heroArticle = pickHeroTicket(
+  listed.map((a) => ({
+    id: a.id,
+    verifiedAt: a.entry.data.verifiedAt,
+    verification: a.entry.data.verification,
+    type: a.entry.data.type,
+    summary: a,
+  })),
+)?.summary;
+
+// 扱う製品を映画のクレジットのように1行で（会社の順。記事のある製品はリンク）
+const credits = directory.flatMap((g) => g.products);
+
+// 変更の記録の帯：会社ごとの直近の変更と、公開中の記事への影響
+const CHANGELOG_DAYS = 7;
+const relatedIds = (await Promise.all(listed.map((a) => relatedFor(a.entry))))
+  .flatMap((items) => items ?? [])
+  .map((i) => i.id);
+const reverify = (await Promise.all(listed.map((a) => upstreamFor(a.entry)))).filter(
+  (u) => u?.state === 'action',
+).length;
+const activity =
+  upstream.checkedAt &&
+  vendorActivity(
+    catalog.vendors
+      .toSorted((a, b) => a.data.order - b.data.order)
+      .map((v) => ({ id: v.id, name: v.data.name, changelogs: v.data.changelogs })),
+    upstream.sources,
+    upstream.items,
+    toJstDate(upstream.checkedAt),
+    CHANGELOG_DAYS,
+  );
+const changelog = checked &&
+  activity && {
+    checkedLabel: checked.label,
+    vendors: activity,
+    flow: changeFlow({
+      recent: activity.reduce((sum, v) => sum + v.count, 0),
+      relatedIds,
+      judged: new Set(loadJudgments().keys()),
+      reverify,
+    }),
+  };
 ---
 
 <BaseLayout title={SITE.tagline} description={SITE.description}>
   <section class="hero" aria-labelledby="home-title">
-    <div class="inner">
-      <h1 id="home-title">AI の使い方と変化を、ひとつの場所で。</h1>
-      <p class="lead">
-        Claude・ChatGPT・Gemini
-        などの使い方と、各社の変更を、同じ物差しで整理しています。手順には、手元で確かめた日と版を載せています。
-      </p>
-      {checked && (
-        <p class="checked">
-          <span class="live" aria-hidden="true" />
-          各社の公式の変更履歴を <time datetime={checked.iso}>{checked.label}</time> に確認
-          <span class="count">
-            （{checked.ok} / {checked.total} 本を取得
-            {checked.ok < checked.total && '。取得できなかった分は次の確認で取り直す'}）
-          </span>
+    <div class:list={['inner', { 'with-ticket': heroArticle }]}>
+      <div class="copy">
+        <h1 id="home-title">AI の使い方と変化を、ひとつの場所で。</h1>
+        <p class="lead">
+          Claude・ChatGPT・Gemini
+          などの使い方と、各社の変更を、同じ物差しで整理しています。手順には、手元で確かめた日と版を載せています。
         </p>
-      )}
-      {stats.count > 0 && (
-        <ul class="stats" aria-label="検証の状況">
-          <li>
-            <span>記事</span>
-            <strong>{stats.count}</strong>
-          </li>
-          <li>
-            <span>見直しが必要</span>
-            <strong>{stats.needsReview}</strong>
-          </li>
-          {stats.latest && (
+        {checked && (
+          <p class="checked">
+            <span class="live" aria-hidden="true" />
+            各社の公式の変更履歴を <time datetime={checked.iso}>{checked.label}</time> に確認
+            <span class="count">
+              （{checked.ok} / {checked.total} 本を取得
+              {checked.ok < checked.total && '。取得できなかった分は次の確認で取り直す'}）
+            </span>
+          </p>
+        )}
+        {stats.count > 0 && (
+          <ul class="stats" aria-label="検証の状況">
             <li>
-              <span>最新の検証</span>
-              <strong>{stats.latest}</strong>
+              <span>記事</span>
+              <strong>{stats.count}</strong>
             </li>
-          )}
-        </ul>
+            <li>
+              <span>見直しが必要</span>
+              <strong>{stats.needsReview}</strong>
+            </li>
+            {stats.latest && (
+              <li>
+                <span>最新の検証</span>
+                <strong>{stats.latest}</strong>
+              </li>
+            )}
+          </ul>
+        )}
+      </div>
+      {heroArticle && (
+        <div class="hero-ticket">
+          <HomeTicket
+            href={heroArticle.href}
+            title={heroArticle.title}
+            station={heroArticle.station}
+            record={heroArticle.record}
+            versions={verifiedWithLines(heroArticle.entry.data.verifiedWith)}
+          />
+        </div>
       )}
+      <ul class="credits" aria-label="扱う製品">
+        {credits.map((p) => (
+          <li>{p.href ? <a href={p.href}>{p.name}</a> : <span>{p.name}</span>}</li>
+        ))}
+      </ul>
     </div>
   </section>
 
@@ -211,6 +290,8 @@ const checked = upstream.checkedAt && {
       </ul>
     </aside>
   </div>
+
+  {changelog && <ChangelogBand days={CHANGELOG_DAYS} {...changelog} />}
 </BaseLayout>
 
 <style>
@@ -226,6 +307,44 @@ const checked = upstream.checkedAt && {
     width: calc(100% - 2 * var(--gutter-wide));
     max-width: var(--page-max);
     margin-inline: auto;
+  }
+
+  /* 帯：左に見出しと数字、右に検証票を重ねる。下に製品のクレジット */
+  .inner.with-ticket {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+    gap: var(--space-8) var(--space-10);
+    align-items: center;
+  }
+
+  .hero-ticket {
+    padding-block: var(--space-4);
+  }
+
+  .credits {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 1 / -1;
+    gap: var(--space-1) 0;
+    margin: var(--space-6) 0 0;
+    padding: var(--space-4) 0 0;
+    border-block-start: 1px solid var(--color-band-rule);
+    list-style: none;
+    color: var(--color-on-band-faint);
+    font: var(--text-small) / 1.8 var(--font-data);
+  }
+
+  .credits li + li::before {
+    content: '·';
+    margin-inline: var(--space-2);
+  }
+
+  .credits a {
+    color: var(--color-on-band);
+  }
+
+  .credits a:hover {
+    color: var(--color-key-on-band);
   }
 
   h1 {
@@ -480,6 +599,10 @@ const checked = upstream.checkedAt && {
   }
 
   @media (max-width: 700px) {
+    .inner.with-ticket {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
     .inner,
     .body {
       width: calc(100% - 2 * var(--gutter-narrow));
