@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 const PAGES = [
+  '/about/method/',
   '/about/editorial-policy/',
   '/about/authors/',
   '/about/report/',
