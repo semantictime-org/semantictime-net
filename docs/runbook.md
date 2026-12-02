@@ -20,7 +20,7 @@
 ## デプロイを一時的に止める
 
 - `DEPLOY_PAUSED` を `true` にすると、main に push しても deploy.yml は何もしない。
-- 週次の再ビルド（stale-check.yml）も、`DEPLOY_PAUSED` が `true` の間は止まる。
+- 毎朝の再ビルド（deploy.yml の schedule、06:00 JST）も、`DEPLOY_PAUSED` が `true` の間は止まる。検証の状態（期限切れなど）は、この再ビルドで更新される。
 
 ## 独自ドメイン
 
