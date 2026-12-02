@@ -1,0 +1,7 @@
+# 公式の変更（上流）の判定。記事に関係しそうな変更に、人が「対応不要」か「要対応」を付ける。
+#
+# - id は `npm run upstream-report` が出す（変更履歴の URL・日付・本文から作る ID）。
+# - verdict: no-action（対応不要）／ action（要対応。記事を確かめ直して verifiedAt を進めるまで「要再検証」になる）
+# - note には、判定の理由を一言で書く。
+# - Claude は下書きまで。判定を決めるのは人（shizukukai）。
+[]

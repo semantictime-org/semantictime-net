@@ -1,7 +1,7 @@
 ---
 // ホーム。AI Watch 型の新しい順の流れ（トップ記事 → 公開日ごとの一覧）と、右の列に連載・会社と製品。
 // 会社と製品は vendors.yaml の order の順に、同じ扱いで並べる（T317）。
-// 「今朝の確認時刻」と「変更の記録」の帯は、上流の取得（Phase 5）ができてから足す。
+// 冒頭に、公式の変更履歴を取得した時刻（毎朝 06:00 の再ビルド）を出す。「変更の記録」の帯はまだない。
 import { SITE } from '../../site.config';
 import ArticleTile from '../components/article/ArticleTile.astro';
 import StatePill from '../components/status/StatePill.astro';
@@ -11,6 +11,7 @@ import { toJstDate } from '../lib/dates';
 import { buildFrontPage, EMPTY_VENDOR, verificationStats } from '../lib/home';
 import { loadCatalog, type ArticleSummary } from '../queries/catalog';
 import { loadSeriesDirectory, productDirectory } from '../queries/directory';
+import { checkedLabel, loadUpstream } from '../queries/upstream';
 
 const TOP_COUNT = 3;
 
@@ -52,6 +53,15 @@ const vendors = directory
   .filter((g) => g.products.length > 0);
 const pendingCount = directory.flatMap((g) => g.products).filter((p) => p.count === 0).length;
 const series = await loadSeriesDirectory(catalog);
+
+// 今朝の確認：取得できた変更履歴の本数と時刻。取得していないビルドでは出さない
+const upstream = await loadUpstream();
+const checked = upstream.checkedAt && {
+  label: checkedLabel(upstream.checkedAt),
+  iso: upstream.checkedAt.toISOString(),
+  ok: upstream.sources.filter((s) => s.ok).length,
+  total: upstream.sources.length,
+};
 ---
 
 <BaseLayout title={SITE.tagline} description={SITE.description}>
@@ -62,6 +72,16 @@ const series = await loadSeriesDirectory(catalog);
         Claude・ChatGPT・Gemini
         などの使い方と、各社の変更を、同じ物差しで整理しています。手順には、手元で確かめた日と版を載せています。
       </p>
+      {checked && (
+        <p class="checked">
+          <span class="live" aria-hidden="true" />
+          各社の公式の変更履歴を <time datetime={checked.iso}>{checked.label}</time> に確認
+          <span class="count">
+            （{checked.ok} / {checked.total} 本を取得
+            {checked.ok < checked.total && '。取得できなかった分は次の確認で取り直す'}）
+          </span>
+        </p>
+      )}
       {stats.count > 0 && (
         <ul class="stats" aria-label="検証の状況">
           <li>
@@ -218,6 +238,46 @@ const series = await loadSeriesDirectory(catalog);
     margin: var(--space-2) 0 0;
     color: var(--color-on-band-muted);
     font-size: var(--text-nav);
+  }
+
+  .checked {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+    margin: var(--space-4) 0 0;
+    color: var(--color-on-band);
+    font-size: var(--text-nav);
+  }
+
+  .checked time {
+    font-family: var(--font-data);
+  }
+
+  .checked .count {
+    color: var(--color-on-band-muted);
+    font-size: var(--text-small);
+  }
+
+  /* 今朝の確認の点。脈打つのは説明のためだけ（DESIGN.md の Motion） */
+  .live {
+    width: 0.5em;
+    height: 0.5em;
+    border-radius: var(--radius-pill);
+    background: var(--color-live);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .live {
+      animation: none;
+    }
   }
 
   .stats {

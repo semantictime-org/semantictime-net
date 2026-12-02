@@ -30,6 +30,13 @@ const { record, versions, historyHref } = Astro.props;
       ))}
     </p>
   )}
+  {record.upstream && (
+    <p class="upstream">
+      公式の変更 <span class="mono">{record.upstream.checkedAt}</span> に確認
+      <br />
+      <strong class={record.upstream.tone}>{record.upstream.summary}</strong>
+    </p>
+  )}
   {(record.nextReview || historyHref) && (
     <p class="details">
       {record.nextReview && (
@@ -81,6 +88,22 @@ const { record, versions, historyHref } = Astro.props;
     border-block-start: 1px dashed var(--color-rule);
     font-size: var(--text-small);
     line-height: 2;
+  }
+
+  .upstream {
+    margin: var(--space-4) 0 0;
+    padding-block-start: var(--space-3);
+    border-block-start: 1px dashed var(--color-rule);
+    font-size: var(--text-small);
+    line-height: 2;
+  }
+
+  .upstream .ok {
+    color: var(--color-status-ok);
+  }
+
+  .upstream .review {
+    color: var(--color-status-review);
   }
 
   .mono {

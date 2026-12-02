@@ -35,6 +35,7 @@ import { ogImagePath } from '../lib/og-image';
 import { LAYOUT_BY_TYPE } from '../lib/taxonomy';
 import { publishedArticles } from '../queries/articles';
 import { loadCatalog } from '../queries/catalog';
+import { upstreamFor } from '../queries/upstream';
 import { articleNav } from '../lib/related';
 import { buildHub } from '../queries/hub';
 
@@ -68,6 +69,9 @@ const banner = strongestFeatureStatus(features.map((f) => f.data.status));
 const { Content, headings } = await render(entry);
 // 本文の表とコードを、キーボードで届くスクロール領域に差し替える
 const components = { table: ScrollTable, pre: ScrollPre };
+
+// 公式の変更（上流）の確認結果。検証票に出す
+const upstream = await upstreamFor(entry);
 
 // 記事の最後の案内。下書きの扱いは publishedArticles と同じ（loadCatalog がそれを使う）
 const catalog = await loadCatalog();
@@ -132,6 +136,7 @@ const page: ArticlePage = {
       categories: product?.data.categories ?? [],
     },
     new Date(),
+    upstream,
   ),
   versions,
   disclosure: disclosureOf({
