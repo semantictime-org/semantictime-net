@@ -1,0 +1,251 @@
+---
+// 検証のしかた（キャンバスの About「毎朝の流れ」）。公式の変更の取得・判定・再検証の流れと、札の意味。
+// 今朝の取得結果は、ビルドのときに取得した変更履歴から作る（本番は毎朝 06:00 の再ビルド）。
+import { getCollection } from 'astro:content';
+import StaticLayout from '../../layouts/StaticLayout.astro';
+import { ROUTES } from '../../lib/article-view';
+import { DUE_SOON_DAYS } from '../../lib/freshness';
+import { checkedLabel, loadUpstream } from '../../queries/upstream';
+
+const [upstream, vendors, features] = await Promise.all([
+  loadUpstream(),
+  getCollection('vendors'),
+  getCollection('features'),
+]);
+
+const latestBySource = new Map<string, string>();
+for (const item of upstream.items) {
+  const prev = latestBySource.get(item.source);
+  if (prev === undefined || item.date > prev) latestBySource.set(item.source, item.date);
+}
+const okBySource = new Map(upstream.sources.map((s) => [s.url, s.ok]));
+const rows = vendors
+  .toSorted((a, b) => a.data.order - b.data.order)
+  .flatMap((v) =>
+    v.data.changelogs.map((url) => ({
+      vendor: v.data.name,
+      url,
+      label: url.replace(/^https:\/\//, ''),
+      ok: okBySource.get(url),
+      latest: latestBySource.get(url),
+    })),
+  );
+const aliasCount = features.reduce((sum, f) => sum + f.data.aliases.length, 0);
+---
+
+<StaticLayout
+  en="METHOD"
+  title="検証のしかた"
+  lead="毎朝、各社の公式の変更履歴を取得し、記事への影響を確かめています。その流れと、記事に付く札の意味を公開します。"
+  updated="2026-12-02"
+  watermark="06:00"
+>
+  <h2>毎朝の流れ</h2>
+  <figure class="flow">
+    <ol>
+      <li>
+        <span class="time">06:00</span>
+        <strong>公式の変更を取得</strong>
+        <span>各社の変更履歴 {rows.length} 本を、サイトを作り直すときに読み込む</span>
+      </li>
+      <li>
+        <span class="step">02</span>
+        <strong>影響の判定</strong>
+        <span>記事に関係しそうな変更を拾い、人が「対応不要」か「要対応」を決める</span>
+      </li>
+      <li>
+        <span class="step">03</span>
+        <strong>再検証</strong>
+        <span>要対応の記事は、手元で手順を通し直す。終わるまで札は「要再検証」</span>
+      </li>
+      <li>
+        <span class="step">04</span>
+        <strong>記録を残す</strong>
+        <span>確かめ直した日と直したことを、記事の末尾の履歴に書く</span>
+      </li>
+    </ol>
+    <figcaption>影響がなければ、その日に確認した時刻だけが記事の検証票に残ります。</figcaption>
+  </figure>
+
+  <h2>今朝の取得結果</h2>
+  {upstream.checkedAt ? (
+    <>
+      <p>
+        <span class="mono">{checkedLabel(upstream.checkedAt)}</span>
+        に取得した結果です。取得できなかった変更履歴は、次の朝に取り直します。
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">会社・変更履歴</th>
+            <th scope="col">結果</th>
+            <th scope="col">最新の項目</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr>
+              <td class="source">
+                {r.vendor}
+                <br />
+                <a href={r.url}>{r.label}</a>
+              </td>
+              <td class="nowrap">{r.ok ? '取得できた' : '取得できず'}</td>
+              <td class="mono nowrap">{r.latest ?? '—'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
+  ) : (
+    <p>
+      このページを作ったときは、変更履歴を取得していません。公開中のサイトでは、毎朝の取得結果が出ます。
+    </p>
+  )}
+
+  <h2>札の意味</h2>
+  <p>記事の検証票と一覧には、状態を表す札が付きます。色だけでなく、言葉で状態を書きます。</p>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">札</th>
+        <th scope="col">意味</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="nowrap">検証済み</td>
+        <td>
+          手元で確かめた記事で、見直しの期限内。関係しそうな公式の変更がないか、すべて対応不要
+        </td>
+      </tr>
+      <tr>
+        <td class="nowrap">出典を確認</td>
+        <td>手順のない解説やニュースで、一次情報の出典を確かめた</td>
+      </tr>
+      <tr>
+        <td class="nowrap">まもなく見直し</td>
+        <td>見直しの期限まで {DUE_SOON_DAYS} 日以内</td>
+      </tr>
+      <tr>
+        <td class="nowrap">変更を確認中</td>
+        <td>記事に関係しそうな公式の変更があり、まだ判定していない</td>
+      </tr>
+      <tr>
+        <td class="nowrap">要再検証</td>
+        <td>「要対応」と判定した変更があり、まだ確かめ直していない</td>
+      </tr>
+      <tr>
+        <td class="nowrap">期限切れ</td>
+        <td>見直しの期限を過ぎた。ほかの札より優先して出す</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    期限の日数は、<a href={ROUTES.editorialPolicy}>編集方針</a>に書いています。
+  </p>
+
+  <h2>変更と記事の結びつけ方</h2>
+  <p>
+    記事ごとに、扱う機能（例：Hooks）を登録しています。機能ごとに、変更履歴に出てくる名前（例：PostToolUse）を決めてあり、その名前を含む変更を拾います。
+  </p>
+  <p>
+    拾うのは、記事を確かめた日より後の変更だけです。確かめ直すと、それより前の変更は対象から外れます。いま登録している機能は
+    {features.length} 件、名前は {aliasCount} 語です。
+  </p>
+  <p>拾った変更は、人が次の基準で判定します。</p>
+  <ul>
+    <li>対応不要：記事の手順・画面・結果が変わらない変更（別の機能の修正など）</li>
+    <li>要対応：手順の一部が動かない、画面や出力が変わる、または手順の前提が変わる変更</li>
+  </ul>
+  <p>
+    名前で拾うので、関係のない変更を拾うことも、言い回しの違う変更を見落とすこともあります。見落としに気づいたら、
+    <a href={ROUTES.report}>誤りの報告</a>から知らせてください。
+  </p>
+
+  <h2>関連するページ</h2>
+  <ul>
+    <li>
+      <a href={ROUTES.editorialPolicy}>編集方針</a>：記事を確かめる手順、見直しの期限、AI の使い方
+    </li>
+    <li>
+      <a href={ROUTES.authors}>著者</a>：確かめている人
+    </li>
+  </ul>
+</StaticLayout>
+
+<style>
+  .flow {
+    margin: var(--space-6) 0;
+    padding: var(--space-6);
+    border-radius: var(--radius-card);
+    background: var(--color-band);
+    color: var(--color-on-band);
+  }
+
+  .flow ol {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .flow li {
+    display: grid;
+    align-content: start;
+    gap: var(--space-1);
+    margin: 0;
+    padding: var(--space-4);
+    border-block-start: 2px solid var(--color-key-on-band);
+    background: var(--color-band-card);
+    font-size: var(--text-small);
+    line-height: 1.7;
+  }
+
+  .flow li span:last-child {
+    color: var(--color-on-band-muted);
+  }
+
+  .flow strong {
+    font-family: var(--font-headline);
+    font-size: var(--text-nav);
+  }
+
+  .time,
+  .step {
+    color: var(--color-key-on-band);
+    font: 400 var(--text-step) / 1 var(--font-display);
+    letter-spacing: var(--tracking-display);
+  }
+
+  .step {
+    font: var(--text-small) var(--font-data);
+  }
+
+  figcaption {
+    margin-block-start: var(--space-3);
+    color: var(--color-on-band-faint);
+    font-size: var(--text-small);
+  }
+
+  .mono {
+    font-family: var(--font-data);
+  }
+
+  .nowrap {
+    white-space: nowrap;
+  }
+
+  .source a {
+    font: var(--text-small) var(--font-data);
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 700px) {
+    .flow ol {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

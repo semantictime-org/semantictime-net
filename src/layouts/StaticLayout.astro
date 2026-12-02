@@ -10,15 +10,17 @@ interface Props {
   lead: string;
   /** 最終改定日（YYYY-MM-DD） */
   updated: string;
+  /** 帯の右下の透かし */
+  watermark?: string | undefined;
 }
 
-const { en, title, lead, updated } = Astro.props;
+const { en, title, lead, updated, watermark } = Astro.props;
 const crumbs = [{ label: 'ホーム', href: ROUTES.home }, { label: title }];
 const current = Astro.url.pathname;
 ---
 
 <BaseLayout title={title} description={lead}>
-  <PageHero crumbs={crumbs} en={en} title={title} lead={lead} />
+  <PageHero crumbs={crumbs} en={en} title={title} lead={lead} watermark={watermark} />
   <div class="body">
     <div class="prose">
       <slot />
