@@ -112,6 +112,62 @@ describe('verificationRecordOf（検証票）', () => {
     ).toBe('stale');
   });
 
+  describe('公式の変更（上流）の判定を重ねる', () => {
+    const checkedAt = '2026.11.15 06:00';
+
+    test('関係する変更がなければ状態は変えず、確認の時刻と「影響なし」を添える', () => {
+      expect(
+        verificationRecordOf(handsOn, NOW, { state: 'clear', pending: 0, action: 0, checkedAt }),
+      ).toMatchObject({
+        state: 'ok',
+        stateLabel: '検証済み',
+        upstream: { checkedAt, summary: '影響なし', tone: 'ok' },
+      });
+    });
+
+    test('未判定があれば「変更を確認中」', () => {
+      expect(
+        verificationRecordOf(handsOn, NOW, { state: 'pending', pending: 2, action: 0, checkedAt }),
+      ).toMatchObject({
+        state: 'review',
+        stateLabel: '変更を確認中',
+        upstream: { summary: '確認中 2 件', tone: 'review' },
+      });
+    });
+
+    test('要対応があれば「要再検証」', () => {
+      expect(
+        verificationRecordOf(handsOn, NOW, { state: 'action', pending: 1, action: 1, checkedAt }),
+      ).toMatchObject({
+        state: 'review',
+        stateLabel: '要再検証',
+        upstream: { summary: '要対応 1 件', tone: 'review' },
+      });
+    });
+
+    test('期限切れは上流の判定より優先する', () => {
+      expect(
+        verificationRecordOf({ ...handsOn, verifiedAt: daysAgo(61) }, NOW, {
+          state: 'action',
+          pending: 0,
+          action: 1,
+          checkedAt,
+        }),
+      ).toMatchObject({ state: 'stale', stateLabel: '期限切れ' });
+    });
+
+    test('ニュースには上流の判定を重ねない', () => {
+      expect(
+        verificationRecordOf({ ...handsOn, verification: 'sources', type: 'news' }, NOW, {
+          state: 'action',
+          pending: 0,
+          action: 1,
+          checkedAt,
+        }),
+      ).not.toHaveProperty('upstream');
+    });
+  });
+
   test('ニュースは鮮度を判定せず、見直し日も出さない', () => {
     expect(
       verificationRecordOf({ ...handsOn, verification: 'sources', type: 'news' }, NOW),

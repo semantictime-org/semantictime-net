@@ -40,3 +40,10 @@
 トークンは、Worker の設定画面（Settings → Builds → API token for external CI/CD）で、その Worker 専用のものを作る。
 同じ Cloudflare アカウントにほかのプロジェクトの Worker があるので、アカウント全体に効くトークンは使わない。
 Worker 専用のトークンでは Worker を新しく作れないので、新しい Worker はダッシュボードで先に作っておく。
+
+## 公式の変更（上流）の判定
+
+- 本番とプレビューのビルドは、`vendors.yaml` の変更履歴を取得し、記事の機能（`features` の aliases）に当たる変更を拾う。毎朝 06:00 の再ビルドが「今朝の確認」になる。取得に失敗した変更履歴があっても、ビルドは止めない（トップに取得できた本数を出す）。
+- 未判定の変更は `npm run upstream-report` で一覧にする（下書きも含む）。
+- 判定は `src/data/upstream-judgments.yaml` に書く。`no-action`（対応不要）か `action`（要対応）。判定を決めるのは人。Claude は下書きまで。
+- 未判定がある記事の札は「変更を確認中」、要対応がある記事は「要再検証」になる。確かめ直して `verifiedAt` を進めると、それより前の変更は対象から外れる。

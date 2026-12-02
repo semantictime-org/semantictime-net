@@ -5,6 +5,7 @@ import { articleHref, LEVEL_LABEL } from '../lib/article-view';
 import { stationLabel } from '../lib/catalog';
 import { toJstDate } from '../lib/dates';
 import { publishedArticles } from './articles';
+import { upstreamFor } from './upstream';
 
 export interface ArticleSummary {
   readonly id: string;
@@ -28,7 +29,7 @@ export const loadCatalog = async () => {
   const productById = new Map(products.map((p) => [p.id, p]));
   const now = new Date();
 
-  const summarize = (entry: CollectionEntry<'articles'>): ArticleSummary => {
+  const summarize = async (entry: CollectionEntry<'articles'>): Promise<ArticleSummary> => {
     const product = productById.get(entry.data.products[0]?.id ?? '');
     return {
       id: entry.id,
@@ -49,6 +50,7 @@ export const loadCatalog = async () => {
           categories: product?.data.categories ?? [],
         },
         now,
+        await upstreamFor(entry),
       ),
       entry,
     };
@@ -73,6 +75,8 @@ export const loadCatalog = async () => {
     vendors,
     features,
     productById,
-    summaryById: new Map(articles.map((a) => [a.id, summarize(a)])),
+    summaryById: new Map(
+      await Promise.all(articles.map(async (a) => [a.id, await summarize(a)] as const)),
+    ),
   };
 };

@@ -21,7 +21,8 @@
     "lint:content": "node scripts/lint-content.ts",
     "stale-report": "node scripts/stale-report.ts",
     "lint:text": "node scripts/lint-text.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "upstream-report": "node scripts/upstream-report.ts"
   },
   "dependencies": {
     "@astrojs/mdx": "8.1.6",

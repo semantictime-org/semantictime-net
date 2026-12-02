@@ -3,6 +3,7 @@
 import { addDays, toJstDate } from './dates.ts';
 import { freshnessOf, reviewIntervalFor, tracksFreshness, type Freshness } from './freshness.ts';
 import type { AiAssisted, Category, ContentType, FeatureStatus, Verification } from './taxonomy.ts';
+import type { UpstreamStatus } from './upstream.ts';
 
 /** バナーに出す状態。重いものから並べる（removed > deprecated > beta） */
 const BANNER_ORDER = ['removed', 'deprecated', 'beta'] as const;
@@ -49,6 +50,15 @@ export const disclosureOf = (input: {
 
 export type RecordState = 'ok' | 'review' | 'stale';
 
+/** 公式の変更（上流）の確認結果。検証票に1段で出す */
+export interface UpstreamNote {
+  /** 変更履歴を取得した時刻（'2026.12.02 06:00'） */
+  readonly checkedAt: string;
+  /** 影響なし／確認中 N 件／要対応 N 件 */
+  readonly summary: string;
+  readonly tone: 'ok' | 'review';
+}
+
 export interface VerificationRecord {
   readonly label: string;
   /** 検証票に大きく出す日付（2026.11.01） */
@@ -57,7 +67,29 @@ export interface VerificationRecord {
   readonly stateLabel: string;
   /** 次の見直し日。出典で確かめた記事は見直さないので undefined */
   readonly nextReview: string | undefined;
+  /** 公式の変更の確認結果。変更履歴を取得していないとき・ニュースにはない */
+  readonly upstream?: UpstreamNote;
 }
+
+/** 記事に関係しそうな公式の変更と、その判定（src/lib/upstream.ts の upstreamStateOf の結果＋取得時刻） */
+export interface UpstreamInput extends UpstreamStatus {
+  readonly checkedAt: string;
+}
+
+const UPSTREAM_LABEL: Record<Exclude<UpstreamStatus['state'], 'clear'>, string> = {
+  pending: '変更を確認中',
+  action: '要再検証',
+};
+
+const upstreamNoteOf = (u: UpstreamInput): UpstreamNote => {
+  if (u.state === 'action') {
+    return { checkedAt: u.checkedAt, summary: `要対応 ${String(u.action)} 件`, tone: 'review' };
+  }
+  if (u.state === 'pending') {
+    return { checkedAt: u.checkedAt, summary: `確認中 ${String(u.pending)} 件`, tone: 'review' };
+  }
+  return { checkedAt: u.checkedAt, summary: '影響なし', tone: 'ok' };
+};
 
 const STATE_OF: Record<Freshness, RecordState> = {
   fresh: 'ok',
@@ -83,6 +115,7 @@ export const verificationRecordOf = (
     readonly categories: readonly Category[];
   },
   now: Date,
+  upstream?: UpstreamInput,
 ): VerificationRecord => {
   const date = dotted(toJstDate(article.verifiedAt));
   const bySources = article.verification === 'sources';
@@ -91,13 +124,20 @@ export const verificationRecordOf = (
     return { label, date, state: 'ok', stateLabel: SOURCES_OK, nextReview: undefined };
   }
   const interval = reviewIntervalFor(article.type, article.categories);
-  const state = STATE_OF[freshnessOf(article.verifiedAt, interval, now)];
+  const freshness = STATE_OF[freshnessOf(article.verifiedAt, interval, now)];
+  // 期限切れがいちばん重い。期限内なら、公式の変更の判定（要対応・確認中）を重ねる
+  const byUpstream =
+    freshness !== 'stale' && upstream && upstream.state !== 'clear'
+      ? UPSTREAM_LABEL[upstream.state]
+      : undefined;
+  const state = byUpstream ? 'review' : freshness;
   return {
     label,
     date,
     state,
     // 期限内なら確かめ方を示す（出典を確認／検証済み）。見直しが近い・過ぎたときは共通の言葉
-    stateLabel: bySources && state === 'ok' ? SOURCES_OK : STATE_LABEL[state],
+    stateLabel: byUpstream ?? (bySources && state === 'ok' ? SOURCES_OK : STATE_LABEL[state]),
     nextReview: dotted(addDays(article.verifiedAt, interval)),
+    ...(upstream ? { upstream: upstreamNoteOf(upstream) } : {}),
   };
 };
