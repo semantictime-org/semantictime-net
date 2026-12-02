@@ -100,12 +100,12 @@ export const checkedLabel = (date: Date): string =>
   `${toJstDate(date).replaceAll('-', '.')} ${JST_TIME.format(date)}`;
 
 /**
- * 記事に関係しそうな公式の変更と、その判定。変更履歴を取得していない・照合する機能がない記事は undefined。
+ * 記事に関係しそうな公式の変更。変更履歴を取得していない・照合する機能がない記事は undefined。
  * 照合の対象は、記事の機能（features）の別名と、その機能の製品の会社の変更履歴。
  */
-export const upstreamFor = async (
+export const relatedFor = async (
   entry: CollectionEntry<'articles'>,
-): Promise<UpstreamInput | undefined> => {
+): Promise<readonly UpstreamItem[] | undefined> => {
   const [up, features, products, vendors] = await Promise.all([
     loadUpstream(),
     getCollection('features'),
@@ -119,10 +119,18 @@ export const upstreamFor = async (
   const vendorOf = new Map(products.map((p) => [p.id, p.data.vendor?.id]));
   const vendorIds = new Set(used.map((f) => vendorOf.get(f.data.product)));
   const sources = vendors.filter((v) => vendorIds.has(v.id)).flatMap((v) => v.data.changelogs);
-  const related = relatedItems(up.items, {
+  return relatedItems(up.items, {
     aliases: used.flatMap((f) => f.data.aliases),
     sources,
     since: toJstDate(entry.data.verifiedAt),
   });
+};
+
+/** 記事に関係しそうな公式の変更の判定（検証票と札に出す） */
+export const upstreamFor = async (
+  entry: CollectionEntry<'articles'>,
+): Promise<UpstreamInput | undefined> => {
+  const [up, related] = await Promise.all([loadUpstream(), relatedFor(entry)]);
+  if (!up.checkedAt || !related) return undefined;
   return { ...upstreamStateOf(related, loadJudgments()), checkedAt: checkedLabel(up.checkedAt) };
 };

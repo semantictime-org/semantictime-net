@@ -1,0 +1,141 @@
+---
+// ホームの帯に重ねる検証票（DESIGN.md の Components「検証票（ホーム）」）。
+// 実機で検証した記事のうち、検証日がいちばん新しいもの（pickHeroTicket）を、少し傾けて置く。
+import StatePill from '../status/StatePill.astro';
+import type { VerificationRecord } from '../../lib/article-meta';
+
+interface Props {
+  href: string;
+  title: string;
+  station: string | undefined;
+  record: VerificationRecord;
+  versions: readonly string[];
+}
+
+const { href, title, station, record, versions } = Astro.props;
+// 2026.11.01 → 大きな 11.01 と小さな 2026
+const [year = '', ...monthDay] = record.date.split('.');
+---
+
+<a class="ticket" href={href}>
+  <span class="head">
+    <span class="mono">{station ? `${station} / 検証票` : '検証票'}</span>
+    <StatePill state={record.state} label={record.stateLabel} />
+  </span>
+  <span class="label">この手順を、手元で確かめた日</span>
+  <span class="date">
+    <span class="day">{monthDay.join('.')}</span>
+    <span class="year mono">{year}</span>
+  </span>
+  {versions.length > 0 && <span class="versions mono">{versions.join(' · ')}</span>}
+  <span class="title">{title}</span>
+  {record.upstream && (
+    <span class="upstream">
+      <span>
+        公式の変更 <span class="mono">{record.upstream.checkedAt}</span> に確認
+      </span>
+      <strong class={record.upstream.tone}>{record.upstream.summary}</strong>
+    </span>
+  )}
+  <span class="more">手順と検証の記録を読む →</span>
+</a>
+
+<style>
+  .ticket {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-6);
+    border-radius: var(--radius-ticket);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    box-shadow: var(--shadow-ticket);
+    text-decoration: none;
+    rotate: var(--tilt-ticket);
+    transition: rotate var(--duration-normal) var(--ease-spring);
+  }
+
+  .ticket:hover,
+  .ticket:focus-visible {
+    rotate: 0deg;
+  }
+
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-block-end: var(--space-3);
+    border-block-end: 1px solid var(--color-rule);
+    font-size: var(--text-small);
+  }
+
+  .mono {
+    font-family: var(--font-data);
+  }
+
+  .label {
+    color: var(--color-ink-muted);
+    font-size: var(--text-small);
+  }
+
+  .date {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+
+  .day {
+    color: var(--color-key);
+    font: 400 var(--text-hero-en-compact) / 1 var(--font-display);
+    letter-spacing: var(--tracking-display);
+    white-space: nowrap;
+  }
+
+  .year {
+    color: var(--color-ink-muted);
+    font-size: var(--text-data);
+  }
+
+  .versions {
+    font-size: var(--text-data);
+    overflow-wrap: anywhere;
+  }
+
+  .title {
+    font-family: var(--font-headline);
+    font-weight: 700;
+    word-break: auto-phrase;
+    text-wrap: balance;
+  }
+
+  .upstream {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-3);
+    margin-block-start: var(--space-2);
+    padding-block-start: var(--space-3);
+    border-block-start: 1px dashed var(--color-rule);
+    font-size: var(--text-small);
+  }
+
+  .upstream .ok {
+    color: var(--color-status-ok);
+  }
+
+  .upstream .review {
+    color: var(--color-status-review);
+  }
+
+  .more {
+    color: var(--color-key);
+    font-size: var(--text-small);
+    font-weight: 700;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ticket {
+      transition: none;
+    }
+  }
+</style>

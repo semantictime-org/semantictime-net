@@ -109,3 +109,16 @@ test('ニュースは本文（要点）を先に、変更の一覧を後に置�
   const tableY = (await page.locator('[data-change-table]').boundingBox())?.y ?? 0;
   expect(summaryY).toBeLessThan(tableY);
 });
+
+test('ホームの帯に最新の検証票、下に公式の変更の帯を出す', async ({ page }) => {
+  await page.goto('/');
+  // 実機で検証した記事のうち、検証日がいちばん新しいもの（CA01、11-13）
+  const ticket = page.locator('.hero-ticket a');
+  await expect(ticket).toHaveAttribute('href', '/claude-app/plans-compare/');
+  await expect(ticket).toContainText('11.13');
+  await expect(page.getByRole('list', { name: '扱う製品' })).toContainText('Claude Code');
+
+  const band = page.getByRole('region', { name: '変わった、そのあと。' });
+  await expect(band).toContainText('直近 7 日に');
+  await expect(band.getByRole('row').nth(1)).toContainText('Anthropic');
+});

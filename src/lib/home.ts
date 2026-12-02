@@ -1,5 +1,6 @@
 // ホームの新しい順の流れを組み立てる（AI Watch 型）。純粋関数。
-import { toJstDate } from './dates.ts';
+import { addDays, toJstDate } from './dates.ts';
+import type { ContentType, Verification } from './taxonomy.ts';
 
 export const EMPTY_VENDOR = '記事は準備中です。';
 
@@ -65,3 +66,87 @@ export const verificationStats = (
     .toSorted()
     .at(-1),
 });
+
+export interface HeroCandidate {
+  readonly id: string;
+  readonly verifiedAt: Date;
+  readonly verification: Verification;
+  readonly type: ContentType;
+}
+
+/** 帯に重ねる検証票の記事：実機で検証した記事（ニュースを除く）のうち、検証日がいちばん新しいもの */
+export const pickHeroTicket = <T extends HeroCandidate>(items: readonly T[]): T | undefined =>
+  items
+    .filter((i) => i.verification === 'hands-on' && i.type !== 'news')
+    .toSorted((a, b) => b.verifiedAt.getTime() - a.verifiedAt.getTime() || a.id.localeCompare(b.id))
+    .at(0);
+
+export interface VendorActivity {
+  readonly id: string;
+  readonly name: string;
+  /** 直近の日数のうちに出た項目の数 */
+  readonly count: number;
+  /** いちばん新しい項目の日付（JST の YYYY-MM-DD） */
+  readonly latest: string | undefined;
+  /** 会社の変更履歴をすべて取得できたか */
+  readonly ok: boolean;
+}
+
+/** 会社ごとの直近の公式の変更（CHANGELOG の帯）。変更履歴を持たない会社は出さない */
+export const vendorActivity = (
+  vendors: readonly {
+    readonly id: string;
+    readonly name: string;
+    readonly changelogs: readonly string[];
+  }[],
+  sources: readonly { readonly url: string; readonly ok: boolean }[],
+  items: readonly { readonly source: string; readonly date: string }[],
+  today: string,
+  days: number,
+): readonly VendorActivity[] => {
+  const since = addDays(new Date(`${today}T00:00:00+09:00`), -days);
+  return vendors
+    .filter((v) => v.changelogs.length > 0)
+    .map((v) => {
+      const own = items.filter((i) => v.changelogs.includes(i.source));
+      return {
+        id: v.id,
+        name: v.name,
+        count: own.filter((i) => i.date > since).length,
+        latest: own
+          .map((i) => i.date)
+          .toSorted()
+          .at(-1),
+        ok: v.changelogs.every((url) => sources.find((s) => s.url === url)?.ok === true),
+      };
+    });
+};
+
+export interface ChangeFlow {
+  /** 直近に出た公式の変更の項目数 */
+  readonly recent: number;
+  /** 公開中の記事に関係しそうな変更（記事をまたいで重複を除く） */
+  readonly related: number;
+  readonly judged: number;
+  readonly pending: number;
+  /** 要再検証の記事の本数 */
+  readonly reverify: number;
+}
+
+/** CHANGELOG の帯の3段（公式の変更 → 影響の判定 → 再検証） */
+export const changeFlow = (input: {
+  readonly recent: number;
+  readonly relatedIds: readonly string[];
+  readonly judged: ReadonlySet<string>;
+  readonly reverify: number;
+}): ChangeFlow => {
+  const ids = new Set(input.relatedIds);
+  const judged = [...ids].filter((id) => input.judged.has(id)).length;
+  return {
+    recent: input.recent,
+    related: ids.size,
+    judged,
+    pending: ids.size - judged,
+    reverify: input.reverify,
+  };
+};

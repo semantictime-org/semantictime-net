@@ -1,0 +1,225 @@
+---
+// ホームの「変更の記録」の帯（DESIGN.md の Components「変更の記録」）。
+// 今朝取得した公式の変更を、会社ごとの件数と「公式の変更 → 影響の判定 → 再検証」の3段で見せる。
+import type { ChangeFlow, VendorActivity } from '../../lib/home';
+
+interface Props {
+  checkedLabel: string;
+  days: number;
+  flow: ChangeFlow;
+  vendors: readonly VendorActivity[];
+}
+
+const { checkedLabel, days, flow, vendors } = Astro.props;
+const dotted = (date: string): string => date.slice(5).replace('-', '.');
+---
+
+<section class="band" aria-labelledby="changelog-title">
+  <div class="inner">
+    <div class="intro">
+      <p class="en" aria-hidden="true">
+        CHANGELOG
+      </p>
+      <h2 id="changelog-title">変わった、そのあと。</h2>
+      <p class="lead">
+        公式の変更を読むだけで終わらせず、記事への影響を調べ、必要なら手元で確かめ直します。
+      </p>
+      <p class="checked">
+        <span class="mono">{checkedLabel}</span> に取得
+      </p>
+    </div>
+
+    <ol class="flow">
+      <li>
+        <span class="step mono">01</span>
+        <span class="name">公式の変更</span>
+        <span class="value">
+          直近 {days} 日に <strong>{flow.recent}</strong> 項目
+        </span>
+      </li>
+      <li>
+        <span class="step mono">02</span>
+        <span class="name">影響の判定</span>
+        {flow.related === 0 ? (
+          <span class="value">公開中の記事に関係する変更はありません</span>
+        ) : (
+          <span class="value">
+            記事に関係しそうな変更 <strong>{flow.related}</strong> 件
+            <br />
+            判定済み {flow.judged}・確認中 {flow.pending}
+          </span>
+        )}
+      </li>
+      <li>
+        <span class="step mono">03</span>
+        <span class="name">再検証</span>
+        <span class="value">
+          要再検証の記事 <strong>{flow.reverify}</strong> 本
+        </span>
+      </li>
+    </ol>
+
+    <table class="vendors">
+      <caption>会社ごとの公式の変更（直近{days}日）</caption>
+      <thead>
+        <tr>
+          <th scope="col">会社</th>
+          <th scope="col">項目</th>
+          <th scope="col">最新</th>
+        </tr>
+      </thead>
+      <tbody>
+        {vendors.map((v) => (
+          <tr>
+            <th scope="row">{v.name}</th>
+            <td class="mono">{v.count}</td>
+            <td class="mono">
+              {v.latest ? dotted(v.latest) : '—'}
+              {!v.ok && <span class="failed">一部取得できず</span>}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<style>
+  .band {
+    container-type: inline-size;
+    background: var(--color-band);
+    color: var(--color-on-band);
+  }
+
+  .inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--space-8) var(--space-10);
+    width: calc(100% - 2 * var(--gutter-wide));
+    max-width: var(--page-max);
+    margin-inline: auto;
+    padding-block: var(--space-band);
+  }
+
+  .en {
+    margin: 0;
+    color: var(--color-key-on-band);
+    font: 400 var(--text-hero-en-compact) / 1 var(--font-display);
+    letter-spacing: var(--tracking-display);
+    white-space: nowrap;
+  }
+
+  h2 {
+    margin: var(--space-2) 0 0;
+    font-size: var(--text-section-ja);
+    font-weight: 900;
+    letter-spacing: var(--tracking-headline);
+  }
+
+  .lead {
+    margin: var(--space-3) 0 0;
+    color: var(--color-on-band-muted);
+    font-size: var(--text-nav);
+  }
+
+  .checked {
+    margin: var(--space-4) 0 0;
+    color: var(--color-on-band-faint);
+    font-size: var(--text-small);
+  }
+
+  .mono {
+    font-family: var(--font-data);
+  }
+
+  .flow {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .flow li {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    border-block-start: 2px solid var(--color-key-on-band);
+    background: var(--color-band-card);
+  }
+
+  .step {
+    color: var(--color-key-on-band);
+    font-size: var(--text-small);
+  }
+
+  .name {
+    font-family: var(--font-headline);
+    font-weight: 700;
+  }
+
+  .value {
+    color: var(--color-on-band-muted);
+    font-size: var(--text-nav);
+    line-height: 1.8;
+  }
+
+  .value strong {
+    color: var(--color-on-band);
+    font: 400 var(--text-step) / 1 var(--font-display);
+    letter-spacing: var(--tracking-display);
+  }
+
+  .vendors {
+    grid-column: 2;
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-nav);
+  }
+
+  caption {
+    padding-block-end: var(--space-2);
+    color: var(--color-on-band-faint);
+    font-size: var(--text-small);
+    text-align: start;
+  }
+
+  .vendors th,
+  .vendors td {
+    padding: var(--space-2) var(--space-3) var(--space-2) 0;
+    border-block-end: 1px solid var(--color-band-rule);
+    text-align: start;
+  }
+
+  .vendors thead th {
+    color: var(--color-on-band-faint);
+    font-size: var(--text-small);
+    font-weight: 400;
+  }
+
+  .failed {
+    margin-inline-start: var(--space-2);
+    color: var(--color-on-band-faint);
+    font-family: var(--font-body);
+    font-size: var(--text-small);
+  }
+
+  @container (max-width: 860px) {
+    .inner {
+      grid-template-columns: minmax(0, 1fr);
+      width: calc(100% - 2 * var(--gutter-narrow));
+    }
+
+    .vendors {
+      grid-column: 1;
+    }
+  }
+
+  @container (max-width: 560px) {
+    .flow {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
