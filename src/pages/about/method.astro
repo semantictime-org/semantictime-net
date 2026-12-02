@@ -74,28 +74,30 @@ const aliasCount = features.reduce((sum, f) => sum + f.data.aliases.length, 0);
         <span class="mono">{checkedLabel(upstream.checkedAt)}</span>
         に取得した結果です。取得できなかった変更履歴は、次の朝に取り直します。
       </p>
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">会社・変更履歴</th>
-            <th scope="col">結果</th>
-            <th scope="col">最新の項目</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
+      <div class="scroll" tabindex="0" role="region" aria-label="今朝の取得結果">
+        <table>
+          <thead>
             <tr>
-              <td class="source">
-                {r.vendor}
-                <br />
-                <a href={r.url}>{r.label}</a>
-              </td>
-              <td class="nowrap">{r.ok ? '取得できた' : '取得できず'}</td>
-              <td class="mono nowrap">{r.latest ?? '—'}</td>
+              <th scope="col">会社・変更履歴</th>
+              <th scope="col">結果</th>
+              <th scope="col">最新の項目</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr>
+                <td class="source">
+                  {r.vendor}
+                  <br />
+                  <a href={r.url}>{r.label}</a>
+                </td>
+                <td class="nowrap">{r.ok ? '取得できた' : '取得できず'}</td>
+                <td class="mono nowrap">{r.latest ?? '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   ) : (
     <p>
@@ -232,6 +234,10 @@ const aliasCount = features.reduce((sum, f) => sum + f.data.aliases.length, 0);
 
   .mono {
     font-family: var(--font-data);
+  }
+
+  .scroll {
+    overflow-x: auto;
   }
 
   .nowrap {
