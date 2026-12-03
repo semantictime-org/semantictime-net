@@ -120,6 +120,44 @@ describe('buildSeo', () => {
     );
   });
 
+  test('パンくずがあれば BreadcrumbList を出す。最後の段はこのページの URL', () => {
+    const seo = buildSeo({
+      ...article,
+      env: 'production',
+      crumbs: [
+        { label: 'ホーム', href: '/' },
+        { label: 'Claude Code', href: '/claude-code/' },
+        { label: 'CC07' },
+      ],
+    });
+    expect(seo.breadcrumbLd).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'ホーム', item: 'https://semantictime.net/' },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Claude Code',
+          item: 'https://semantictime.net/claude-code/',
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: 'CC07',
+          item: 'https://semantictime.net/claude-code/hooks/',
+        },
+      ],
+    });
+  });
+
+  test('パンくずがない・1段だけなら BreadcrumbList を出さない', () => {
+    expect(buildSeo({ ...article, env: 'production' }).breadcrumbLd).toBeUndefined();
+    expect(
+      buildSeo({ ...article, env: 'production', crumbs: [{ label: 'ホーム' }] }).breadcrumbLd,
+    ).toBeUndefined();
+  });
+
   test('ページの題とサイト名から <title> を作る（ホームはサイト名だけ）', () => {
     expect(buildSeo({ ...article, env: 'test' }).documentTitle).toBe(
       'Hooks で保存のたびに整形する | semantictime.net',

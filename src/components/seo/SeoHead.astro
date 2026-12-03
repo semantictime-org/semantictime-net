@@ -2,15 +2,17 @@
 // <head> のメタ情報。何を出すかは src/lib/seo.ts の buildSeo が決める。
 import { SITE } from '../../../site.config';
 import { OG_HEIGHT, OG_WIDTH } from '../../lib/og-image';
+import type { Crumb } from '../../lib/article-view';
 import { buildSeo, parseDeployEnv, type SeoArticle } from '../../lib/seo';
 
 interface Props {
   title: string;
   description: string;
   article?: SeoArticle | undefined;
+  crumbs?: readonly Crumb[] | undefined;
 }
 
-const { title, description, article } = Astro.props;
+const { title, description, article, crumbs } = Astro.props;
 const BEACON_SRC = 'https://static.cloudflareinsights.com/beacon.min.js';
 // RSS の自動発見（src/pages/rss.xml.ts が作る）
 const RSS_PATH = '/rss.xml';
@@ -24,9 +26,12 @@ const seo = buildSeo({
   analyticsToken: SITE.analyticsToken,
   env: parseDeployEnv(import.meta.env.PUBLIC_DEPLOY_ENV),
   ...(article ? { article } : {}),
+  ...(crumbs ? { crumbs } : {}),
 });
 // </script> で JSON-LD の外に出られないように < を逃がす
-const jsonLd = JSON.stringify(seo.jsonLd).replaceAll('<', '\\u003c');
+const toScript = (data: object): string => JSON.stringify(data).replaceAll('<', '\\u003c');
+const jsonLd = toScript(seo.jsonLd);
+const breadcrumbLd = seo.breadcrumbLd && toScript(seo.breadcrumbLd);
 ---
 
 <title>{seo.documentTitle}</title>
@@ -45,6 +50,7 @@ const jsonLd = JSON.stringify(seo.jsonLd).replaceAll('<', '\\u003c');
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="alternate" type="application/rss+xml" title={SITE.name} href={RSS_PATH} />
 <script type="application/ld+json" is:inline set:html={jsonLd} />
+{breadcrumbLd && <script type="application/ld+json" is:inline set:html={breadcrumbLd} />}
 {seo.analyticsToken && (
   <script
     is:inline

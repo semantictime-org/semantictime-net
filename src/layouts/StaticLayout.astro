@@ -19,7 +19,7 @@ const crumbs = [{ label: 'ホーム', href: ROUTES.home }, { label: title }];
 const current = Astro.url.pathname;
 ---
 
-<BaseLayout title={title} description={lead}>
+<BaseLayout title={title} description={lead} crumbs={crumbs}>
   <PageHero crumbs={crumbs} en={en} title={title} lead={lead} watermark={watermark} />
   <div class="body">
     <div class="prose">
