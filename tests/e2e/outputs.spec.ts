@@ -64,6 +64,23 @@ test('T054・T051: llms.txt は公開記事の .md を並べ、下書きを含�
   expect(txt).not.toContain('draft-sample');
 });
 
+test('status.json は公開記事の検証の状態を並べ、下書きを含まない', async ({ request }) => {
+  const res = await request.get('/status.json');
+  expect(res.headers()['content-type']).toContain('application/json');
+  const feed = (await res.json()) as {
+    version: number;
+    upstream: { checkedAt: string | null };
+    articles: { id: string; state: string; upstream: { state: string } | null }[];
+  };
+  expect(feed.version).toBe(1);
+  expect(feed.upstream.checkedAt).toBe('2026-11-14T21:00:00.000Z');
+  const hooks = feed.articles.find((a) => a.id === 'claude-code/hooks-format');
+  expect(hooks).toMatchObject({ state: 'review', upstream: { state: 'pending' } });
+  expect(feed.articles.map((a) => a.id)).not.toContain('claude-code/draft-sample');
+  const txt = await (await request.get('/llms.txt')).text();
+  expect(txt).toContain('(https://semantictime.net/status.json)');
+});
+
 test('T064・T051: RSS は XML として正しく、下書きを含まない', async ({ page, request }) => {
   const xml = await (await request.get('/rss.xml')).text();
   await page.goto('/');

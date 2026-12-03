@@ -32,6 +32,21 @@ export const GET: APIRoute = async () => {
           .map(link),
       })),
       {
+        name: '検証の状態',
+        links: [
+          {
+            title: 'status.json',
+            url: `${SITE.url}/status.json`,
+            note: '公開記事ごとの検証日・版・状態と、今朝の公式の変更履歴の取得結果（JSON）',
+          },
+          {
+            title: '検証のしかた',
+            url: `${SITE.url}/about/method/`,
+            note: '状態の意味と、公式の変更を記事に結びつける方法',
+          },
+        ],
+      },
+      {
         name: 'ニュース',
         links: summaries
           .filter((a) => a.entry.data.type === 'news')
