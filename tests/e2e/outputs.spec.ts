@@ -113,6 +113,8 @@ test('T057: _headers（本番）にセキュリティのヘッダがあり、noi
     expect(headers).toContain(name);
   }
   expect(headers).not.toContain('X-Robots-Tag');
+  // 名前にハッシュが入るビルドの出力は、長くキャッシュする
+  expect(headers).toContain('/_astro/*\n  Cache-Control: public, max-age=31536000, immutable');
 });
 
 test('T063: _redirects の行き先はすべて実在する', async ({ request }) => {

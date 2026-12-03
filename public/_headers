@@ -11,3 +11,7 @@
 # 名前にハッシュがない書体の CSS は、毎回 ETag で確かめ直す（Phase 3 のレビューより）
 /fonts.css
   Cache-Control: no-cache
+
+# ビルドの出力（/_astro/ の JS・CSS・書体）は名前にハッシュが入るので、1 年キャッシュして確かめ直さない
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
