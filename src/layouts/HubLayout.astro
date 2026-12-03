@@ -36,7 +36,7 @@ const {
 } = Astro.props;
 ---
 
-<BaseLayout title={title} description={lead} article={article}>
+<BaseLayout title={title} description={lead} article={article} crumbs={crumbs}>
   <PageHero crumbs={crumbs} en={en} title={title} lead={lead} watermark={watermark} indexed>
     <ul class="stats" slot="facts">
       {stats.map((s) => (

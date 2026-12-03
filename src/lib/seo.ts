@@ -41,6 +41,19 @@ export interface SeoInput {
   readonly analyticsToken: string | undefined;
   /** 記事のときだけ渡す（JSON-LD が Article になる） */
   readonly article?: SeoArticle;
+  /** パンくず（ホームから順に。最後の段は href なしでこのページ） */
+  readonly crumbs?: readonly { readonly label: string; readonly href?: string | undefined }[];
+}
+
+export interface BreadcrumbLd {
+  readonly '@context': string;
+  readonly '@type': 'BreadcrumbList';
+  readonly itemListElement: readonly {
+    readonly '@type': 'ListItem';
+    readonly position: number;
+    readonly name: string;
+    readonly item: string;
+  }[];
 }
 
 export interface Seo {
@@ -58,6 +71,8 @@ export interface Seo {
     readonly image: string;
   };
   readonly jsonLd: Readonly<Record<string, string | Readonly<Record<string, string>>>>;
+  /** 検索結果にパンくずを出すための JSON-LD。2 段以上あるときだけ */
+  readonly breadcrumbLd: BreadcrumbLd | undefined;
 }
 
 /** クエリ・アンカー・index.html を除き、ファイル以外は末尾を / にそろえる */
@@ -104,5 +119,18 @@ export const buildSeo = (input: SeoInput & { readonly env: DeployEnv }): Seo => 
       image: `${siteUrl}${article?.image ?? DEFAULT_OG_IMAGE}`,
     },
     jsonLd,
+    breadcrumbLd:
+      input.crumbs && input.crumbs.length > 1
+        ? {
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: input.crumbs.map((c, i) => ({
+              '@type': 'ListItem',
+              position: i + 1,
+              name: c.label,
+              item: c.href === undefined ? canonical : `${siteUrl}${normalizePath(c.href)}`,
+            })),
+          }
+        : undefined,
   };
 };

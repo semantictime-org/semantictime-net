@@ -20,7 +20,12 @@ const { page, variant } = Astro.props;
 const hasAside = Astro.slots.has('aside');
 ---
 
-<BaseLayout title={page.title} description={page.description} article={page.seo}>
+<BaseLayout
+  title={page.title}
+  description={page.description}
+  article={page.seo}
+  crumbs={page.crumbs}
+>
   <PageHero
     crumbs={page.crumbs}
     en={page.typeEn}
