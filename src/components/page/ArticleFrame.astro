@@ -235,12 +235,13 @@ const hasAside = Astro.slots.has('aside');
   @container (max-width: 860px) {
     .with-aside {
       grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-6);
+      gap: var(--space-4);
     }
 
+    /* たたんだ目次（1行）の上下は、本文の段落と同じくらいの間にする */
     .aside {
       position: static;
-      padding-block-end: var(--space-6);
+      padding-block-end: var(--space-2);
       border-block-end: 1px solid var(--color-rule);
     }
   }
