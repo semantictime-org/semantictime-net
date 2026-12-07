@@ -110,6 +110,8 @@
   --icon-size: 1.15em;
   --icon-size-figure: 28px;
   --icon-badge: 52px;
+  /* 押す部品の最小の高さ（絞り込みの札など） */
+  --target-min: 40px;
 
   /* 動き */
   --duration-fast: 150ms;

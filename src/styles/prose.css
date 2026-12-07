@@ -136,6 +136,31 @@
     color: var(--color-ink-muted);
     font-size: var(--text-small);
   }
+
+  /* 2列の表：値が1つなので、列の見出しを毎行くり返さない（題の下に値だけを置く） */
+  .prose tr:has(> td:nth-child(2):last-child) > td + td {
+    margin-block-start: var(--space-1);
+  }
+
+  .prose tr:has(> td:nth-child(2):last-child) > td + td::before {
+    content: none;
+  }
+
+  /* 3列の表：比べる2つの値を、題の下に左右に並べる（縦に離れると比べにくいため） */
+  .prose tr:has(> td:nth-child(3):last-child) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .prose tr:has(> td:nth-child(3):last-child) > td:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .prose tr:has(> td:nth-child(3):last-child) > td + td {
+    margin-block-start: 0;
+    word-break: auto-phrase;
+  }
 }
 
 .prose blockquote {

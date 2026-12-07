@@ -69,6 +69,24 @@ for (const path of ['/claude-code/settings-reference/', '/news/week-46/'] as con
   });
 }
 
+test('狭い画面の表：2列なら列の見出しをくり返さず、3列なら2つの値を左右に並べる', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/claude-code/hooks-format/');
+  const tables = page.locator('.prose table');
+  const twoCol = tables.filter({ hasText: '期待する結果' }).locator('tbody td + td').first();
+  await expect(twoCol).toBeVisible();
+  expect(await twoCol.evaluate((td) => getComputedStyle(td, '::before').content)).toBe('none');
+
+  const row = tables.filter({ hasText: 'Hooks があるとき' }).locator('tbody tr').first();
+  const [a, b] = await row
+    .locator('td + td')
+    .evaluateAll((tds) => tds.map((td) => td.getBoundingClientRect()));
+  expect(a && b && Math.round(a.top)).toBe(b && Math.round(b.top));
+  expect(a && b && b.left > a.right).toBe(true);
+});
+
 test('本文の表のセルに、列の見出しが付く', async ({ page }) => {
   await page.goto('/claude-code/settings-reference/');
   const labels = await page.locator('.prose td[data-label]').count();
