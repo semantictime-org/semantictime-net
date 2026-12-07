@@ -1,0 +1,247 @@
+---
+title: 第47週（11月16日〜22日）の公式の変更
+description: 2026年11月16日〜22日に各社が公式に発表した変更のうち、知っておきたい29件を一次情報で確かめてまとめました。対応が必要なのは、Claude Code・Claude アプリ・OpenAI API・Gemini CLI の12件です。
+type: news
+verification: sources
+roles: [developer, business]
+level: beginner
+draft: true
+publishedAt: 2026-12-08
+verifiedAt: 2026-12-08
+sources:
+  - https://code.claude.com/docs/en/changelog
+  - https://platform.claude.com/docs/en/release-notes/overview
+  - https://blog.google/innovation-and-ai/products/gemini-app/updated-controls/
+  - https://claude.com/docs/cowork/changelog
+  - https://developers.openai.com/api/docs/changelog
+  - https://developers.openai.com/api/docs/guides/latest-model
+  - https://learn.chatgpt.com/docs/whats-new/gpt-62-astra-sol
+  - https://openai.com/index/introducing-chatgpt-for-sales
+  - https://gemini.google/release-notes/
+  - https://developers.openai.com/api/docs/deprecations
+  - https://aistudio.google.com/docs/changelog
+  - https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/
+  - https://developers.openai.com/api/docs/models/gpt-live-1.1
+  - https://github.com/openai/codex/releases/tag/rust-v0.171.0
+  - https://blog.google/innovation-and-ai/technology/developers-tools/genie-4-in-gemini-api/
+  - https://github.com/google-gemini/gemini-cli/releases/tag/v0.70.0
+owner: shizukukai
+aiAssisted: draft
+changes:
+  - date: 2026-11-16
+    product: claude-code
+    breaking: true
+    category: change
+    title: 'サンドボックスが、ホームの一部のフォルダに書き込めなくなった'
+    url: https://code.claude.com/docs/en/changelog#2-1-326
+  - date: 2026-11-16
+    product: claude-code
+    breaking: true
+    category: change
+    title: 'hook が返す block の判定が、より多くの場面で効くようになった'
+    url: https://code.claude.com/docs/en/changelog#2-1-326
+  - date: 2026-11-16
+    product: claude-api
+    breaking: false
+    category: change
+    title: 'Opus 4.6 などの出力に、文章の透かしが入るようになった'
+    url: https://platform.claude.com/docs/en/release-notes/overview
+  - date: 2026-11-16
+    product: gemini
+    breaking: false
+    category: change
+    title: '履歴を残したまま、会話を学習に使わない設定ができるようになった'
+    url: https://blog.google/innovation-and-ai/products/gemini-app/updated-controls/
+  - date: 2026-11-17
+    product: claude-api
+    breaking: false
+    category: feature
+    title: '利用者の組織に API の料金を払ってもらう Linked billing がベータに'
+    url: https://platform.claude.com/docs/en/release-notes/overview
+  - date: 2026-11-17
+    product: claude-app
+    breaking: true
+    category: change
+    title: 'macOS で、マシン単位の構成プロファイルがあるとユーザー単位のものを無視するようになった'
+    url: https://claude.com/docs/cowork/changelog
+  - date: 2026-11-17
+    product: openai-api
+    breaking: false
+    category: feature
+    title: 'GPT-6.2 Astra と Sol が API で使えるようになった'
+    url: https://developers.openai.com/api/docs/changelog
+  - date: 2026-11-17
+    product: openai-api
+    breaking: true
+    category: change
+    title: 'GPT-6.2 に切り替えると、temperature などが使えず、instructions の扱いも変わる'
+    url: https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.2-astra#gpt-6.2-astra-migration-quickstart
+  - date: 2026-11-17
+    product: chatgpt
+    breaking: false
+    category: feature
+    title: 'ChatGPT で GPT-6.2 Astra と Sol を選べるようになった'
+    url: https://learn.chatgpt.com/docs/whats-new/gpt-62-astra-sol
+  - date: 2026-11-17
+    product: chatgpt
+    breaking: false
+    category: feature
+    title: '営業向けの ChatGPT for Sales が Business・Enterprise に登場した'
+    url: https://openai.com/index/introducing-chatgpt-for-sales
+  - date: 2026-11-17
+    product: gemini
+    breaking: false
+    category: feature
+    title: 'Gemini のタスク機能が、日本でも無料で使えるようになった'
+    url: https://gemini.google/release-notes/
+  - date: 2026-11-18
+    product: openai-api
+    breaking: true
+    category: deprecation
+    title: 'EU データ所在地の fast・priority 処理が、2027年1月11日に終わる'
+    url: https://developers.openai.com/api/docs/deprecations
+  - date: 2026-11-18
+    product: gemini-api
+    breaking: false
+    category: feature
+    title: 'Gemini 4 Neon が API で一般提供になった'
+    url: https://aistudio.google.com/docs/changelog
+  - date: 2026-11-18
+    product: gemini
+    breaking: false
+    category: feature
+    title: 'Gemini アプリの Pro・Ultra で、Gemini 4 Neon を選べるようになった'
+    url: https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/
+  - date: 2026-11-18
+    product: gemini-api
+    breaking: false
+    category: feature
+    title: 'Office の文書を入力でき、動画や音声の一部だけを指定できるようになった'
+    url: https://aistudio.google.com/docs/changelog
+  - date: 2026-11-19
+    product: claude-code
+    breaking: true
+    category: change
+    title: '他社のクラウドの Opus・Sonnet 4.6 で、auto モードが既定になった'
+    url: https://code.claude.com/docs/en/changelog#2-1-328
+  - date: 2026-11-19
+    product: claude-code
+    breaking: false
+    category: change
+    title: '/code-review が、バグと CLAUDE.md への違反だけを指摘するようになった'
+    url: https://code.claude.com/docs/en/changelog#2-1-328
+  - date: 2026-11-19
+    product: claude-code
+    breaking: true
+    category: change
+    title: '以前に保存した定期タスクの多くは、登録し直しが必要になった'
+    url: https://code.claude.com/docs/en/changelog#2-1-329
+  - date: 2026-11-19
+    product: claude-code
+    breaking: true
+    category: change
+    title: 'Code Mode で、PreToolUse の hook が失敗しても呼び出しを止めなくなった'
+    url: https://code.claude.com/docs/en/changelog#2-1-329
+  - date: 2026-11-19
+    product: claude-app
+    breaking: true
+    category: change
+    title: 'デスクトップの SSH セッションが、手元のプロジェクトのプラグイン設定を読まなくなった'
+    url: https://claude.com/docs/cowork/changelog
+  - date: 2026-11-19
+    product: claude-app
+    breaking: true
+    category: change
+    title: 'Gateway 経由の auto モードが、安全の判定を5分待って止まるようになった'
+    url: https://claude.com/docs/cowork/changelog
+  - date: 2026-11-19
+    product: claude-app
+    breaking: true
+    category: change
+    title: '個人のマーケットプレイスを無効にすると、skills フォルダのプラグインを読まなくなった'
+    url: https://claude.com/docs/cowork/changelog
+  - date: 2026-11-19
+    product: openai-api
+    breaking: false
+    category: feature
+    title: '音声の GPT-Live-1.1 と、黙っている間は推論を止める Standby が加わった'
+    url: https://developers.openai.com/api/docs/models/gpt-live-1.1
+  - date: 2026-11-19
+    product: codex
+    breaking: false
+    category: change
+    title: 'Codex の既定のモデルが GPT-6.2 Sol になった'
+    url: https://github.com/openai/codex/releases/tag/rust-v0.171.0
+  - date: 2026-11-19
+    product: gemini-api
+    breaking: false
+    category: feature
+    title: '世界を生成するモデル Genie 4 が API で使えるようになった'
+    url: https://blog.google/innovation-and-ai/technology/developers-tools/genie-4-in-gemini-api/
+  - date: 2026-11-19
+    product: gemini-api
+    breaking: false
+    category: feature
+    title: 'ツールの定義を必要なときだけ読み込む機能が、プレビューで出た'
+    url: https://aistudio.google.com/docs/changelog
+  - date: 2026-11-19
+    product: gemini-cli
+    breaking: true
+    category: change
+    title: 'v0.70.0 で、ポリシーの照合と MCP サーバーの読み込みが厳しくなった'
+    url: https://github.com/google-gemini/gemini-cli/releases/tag/v0.70.0
+  - date: 2026-11-20
+    product: claude-code
+    breaking: false
+    category: change
+    title: '定期タスクと /loop が、最長30日まで続くようになった'
+    url: https://code.claude.com/docs/en/changelog#2-1-330
+  - date: 2026-11-20
+    product: claude-api
+    breaking: false
+    category: change
+    title: '利用分析 API の「セッション」の数え方が変わった'
+    url: https://platform.claude.com/docs/en/release-notes/overview
+---
+
+import Points from '../../../components/mdx/Points.astro';
+
+## 要点
+
+<Points icons="sparkles, triangle-alert, globe, terminal, search">
+
+- 新しいモデルとして、OpenAI の GPT-6.2 Astra・Sol と、Google の Gemini 4 Neon が登場しました。
+- 対応が必要な変更は12件です。Claude Code と Claude のデスクトップアプリを管理している人が中心です。
+- Gemini のタスク機能が、日本でも無料で使えるようになりました。
+- Codex の既定のモデルは GPT-6.2 Sol になりました。
+- FLUX・Sora には、この週の公式の変更は見つかりませんでした。Midjourney は、公式の更新情報を確かめられていません。
+
+</Points>
+
+## 対応が必要な人
+
+自分の使い方に当てはまる行があれば、右の対応をしてください。詳しい条件は、下の「公式の変更」の表から、各社の発表で確かめられます。
+
+| 当てはまる使い方                                                                                                  | 対応                                                                                                                    |
+| ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| macOS・Linux・WSL の Claude Code のサンドボックスで、ホームの設定や認証のフォルダに書き込むコマンドを使う         | 必要なフォルダだけを `sandbox.filesystem.allowWrite` に足します                                                         |
+| Claude Code で、いつも block を返す hook を置いている                                                             | 止めたいときだけ block を返すように、hook を見直します                                                                  |
+| Bedrock などの他社のクラウドで、Claude Code の Opus・Sonnet 4.6 を権限モードの指定なしで使う                      | 前の動きに戻すなら、managed settings で `disableAutoMode` を設定します                                                  |
+| Claude Code の以前の版で保存した定期タスクを使っている                                                            | タスクを登録し直します。元のセッションを `--resume` で再開すれば、そのまま動きます                                      |
+| Claude Code の Code Mode で、PreToolUse の hook の失敗を「拒否」として当てにしている                              | 止めたい hook に `"onFailure": "block"` を付けます                                                                      |
+| Claude のデスクトップアプリ（macOS）を、ユーザー単位とマシン単位の構成プロファイルの両方で管理している            | 更新の前に、必要な設定をマシン単位のプロファイルへ移します                                                              |
+| Claude のデスクトップアプリの SSH セッションで、手元のプロジェクトのプラグイン設定に頼っている                    | 接続先で、プラグインの設定が効いているかを確かめます                                                                    |
+| Claude のデスクトップアプリを Gateway 経由で使い、auto モードを有効にしている                                     | 判定が返らずに止まるなら、`inferenceGatewayAutoModeServerChecks` を `false` にします                                    |
+| `userPluginMarketplacesEnabled` を無効にした組織で、skills フォルダにプラグインを置いている                       | 必要なプラグインは、組織の配布の仕組みで配ります                                                                        |
+| OpenAI API のアプリのモデルを、GPT-6.2 に切り替える                                                               | `temperature`・`top_p` などを外します。固定の指示は、`input` の先頭の developer メッセージに移します                    |
+| EU データ所在地のプロジェクトで、GPT-5.2・5.4 を fast か priority で呼んでいる                                    | 2027年1月11日までに、`service_tier` を default にするか、GPT-6.2 に移ります                                             |
+| Gemini CLI のポリシーで `commandPrefix`・`commandRegex` を使う。またはシステムの設定で MCP サーバーを登録している | v0.70.0 に上げたら、規則が意図どおりに効くかを確かめます。読み込まれない MCP サーバーは、設定ファイルの権限を見直します |
+
+## 日付の見方
+
+<Points icons="clock, list-checks">
+
+- 日付は、各社の発表に書かれた日付です。多くは米国時間なので、日本時間では翌日のことがあります。
+- 変更は日付の順に並べています。製品や破壊的な変更で絞り込めます。
+
+</Points>
