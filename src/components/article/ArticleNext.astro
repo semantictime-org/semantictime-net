@@ -116,9 +116,12 @@ const isEmpty = steps.length === 0 && nav.related.length === 0;
     font-weight: 700;
   }
 
+  /* 題は文節で折り返し、行の長さをそろえる（「位」の1字だけの行を作らない） */
   .title {
     font-family: var(--font-headline);
     font-weight: var(--weight-headline);
+    word-break: auto-phrase;
+    text-wrap: balance;
   }
 
   .related a {

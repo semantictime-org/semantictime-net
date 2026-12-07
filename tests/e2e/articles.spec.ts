@@ -229,7 +229,9 @@ test('要点・前提・比較の部品は、項目ごとにアイコンを出�
   }
 });
 
-test('前提の欄は、文の中のコードで文が割れない（狭い画面で各欄が2行に収まる）', async ({ page }) => {
+test('前提の欄は、文の中のコードで文が割れない（狭い画面で各欄が2行に収まる）', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/claude-code/hooks-format/');
   const heights = await page
@@ -237,4 +239,26 @@ test('前提の欄は、文の中のコードで文が割れない（狭い画�
     .evaluateAll((lis) => lis.map((li) => li.getBoundingClientRect().height));
   expect(heights).toHaveLength(2);
   for (const h of heights) expect(h).toBeLessThan(90);
+});
+
+test('仕組みの図の各手順に、1 から順に番号が付く', async ({ page }) => {
+  await page.goto('/claude-code/hooks-format/');
+  const numbers = await page
+    .locator('.flow li strong')
+    .evaluateAll((items) => items.map((s) => getComputedStyle(s, '::before').content));
+  expect(numbers).toEqual(['counter(step)', 'counter(step)', 'counter(step)']);
+  const counters = await page
+    .locator('.flow li')
+    .evaluateAll((items) => items.map((li) => getComputedStyle(li).counterIncrement));
+  expect(counters).toEqual(['step 1', 'step 1', 'step 1']);
+});
+
+test('広い画面の表は、本文の幅いっぱいに組む', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/claude-code/hooks-format/');
+  const [table, prose] = await Promise.all([
+    page.locator('.prose table').first().boundingBox(),
+    page.locator('.prose').boundingBox(),
+  ]);
+  expect(Math.round(table?.width ?? 0)).toBe(Math.round(prose?.width ?? -1));
 });

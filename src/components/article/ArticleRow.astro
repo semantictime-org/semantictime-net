@@ -23,7 +23,7 @@ const meta = [
   </span>
   <span class="body">
     <span class="title">{article.title}</span>
-    <span class="meta">{meta.join(' · ')}</span>
+    <span class="meta">{meta.map((m, i) => [i > 0 && ' · ', <span class="nb">{m}</span>])}</span>
   </span>
   <StatePill state={article.record.state} label={article.record.stateLabel} />
 </a>
@@ -70,6 +70,11 @@ const meta = [
     text-wrap: balance;
     overflow-wrap: anywhere;
     transition: color var(--duration-fast) var(--ease-out-expo);
+  }
+
+  /* 説明行は「·」の所で折り返す（日付の「2026-」の後ろで折らない） */
+  .nb {
+    white-space: nowrap;
   }
 
   .meta {

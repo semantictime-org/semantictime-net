@@ -122,3 +122,20 @@ test('ホームの帯に最新の検証票、下に公式の変更の帯を出�
   await expect(band).toContainText('直近 7 日に');
   await expect(band.getByRole('row').nth(1)).toContainText('Anthropic');
 });
+
+test('狭い画面の新着：状態の札は題の下（2列目）に置き、日付を途中で折り返さない', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const item = page.locator('[data-river] li a').first();
+  const [text, pill] = await Promise.all([
+    item.locator('.text').boundingBox(),
+    item.locator('.pill').boundingBox(),
+  ]);
+  expect(Math.round(pill?.x ?? 0)).toBe(Math.round(text?.x ?? -1));
+  const heights = await page
+    .locator('[data-river] .meta .nb')
+    .evaluateAll((spans) => spans.map((s) => s.getClientRects().length));
+  for (const lines of heights) expect(lines).toBe(1);
+});

@@ -125,8 +125,10 @@ const hasSide = Astro.slots.has('side');
       font-size: var(--text-watermark-narrow);
     }
 
-    /* 帯の上の説明文は1行が短いので、行間を本文より少し詰める */
+    /* 帯の上の説明文は1行が短いので、行間を本文より少し詰める。
+       字も1段小さくし（5行を4行に）、1画面目に本文の頭を入れる */
     .lead {
+      font-size: var(--text-nav);
       line-height: 1.7;
     }
   }
