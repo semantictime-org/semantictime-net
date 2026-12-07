@@ -32,6 +32,7 @@ const html = withItemIcons(await Astro.slots.render('default'), parseIcons(icons
     margin: 0;
     padding: 0;
     list-style: none;
+    counter-reset: step;
   }
 
   /* 箱の中はふつうの文の流れにする（flex や grid にすると、文の中の code や太字が別の欄に割れる） */
@@ -47,6 +48,7 @@ const html = withItemIcons(await Astro.slots.render('default'), parseIcons(icons
     text-align: center;
     word-break: auto-phrase;
     text-wrap: balance;
+    counter-increment: step;
   }
 
   .steps :global(li p) {
@@ -57,6 +59,15 @@ const html = withItemIcons(await Astro.slots.render('default'), parseIcons(icons
     display: block;
     color: var(--color-ink);
     font-size: calc(1em / 0.9);
+  }
+
+  /* 題の前に手順の番号を添える（説明の「1に戻る」などが指す先を見せる） */
+  .steps :global(li > strong:first-of-type)::before,
+  .steps :global(li > p:first-of-type > strong:first-child)::before {
+    content: counter(step);
+    margin-inline-end: 0.4em;
+    color: var(--color-key);
+    font-family: var(--font-data);
   }
 
   /* 箱の間の矢印（左の箱の中央の高さ。線と矢じりを1つの形で描く） */

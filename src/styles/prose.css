@@ -41,6 +41,13 @@
   overflow-wrap: anywhere;
 }
 
+/* 最後の行に1〜2字だけ残る折り返し（「す。」だけの行）を避ける */
+.prose p,
+.prose li,
+.prose figcaption {
+  text-wrap: pretty;
+}
+
 .prose ul,
 .prose ol {
   padding-inline-start: 1.4em;
@@ -71,7 +78,9 @@
   overflow-x: auto;
 }
 
+/* 表は本文の幅いっぱいにし、図や囲みと右端をそろえる */
 .prose table {
+  width: 100%;
   border-collapse: collapse;
   font-size: 0.93em;
 }

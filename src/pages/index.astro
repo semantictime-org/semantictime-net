@@ -55,9 +55,7 @@ const metaOf = (a: ArticleSummary) =>
     a.productName,
     TYPE_LABEL[a.entry.data.type],
     `${a.entry.data.verification === 'hands-on' ? '検証' : '出典確認'} ${a.verifiedDate}`,
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  ].filter(Boolean);
 const stats = verificationStats(
   listed.map((a) => ({ state: a.record.state, verifiedDate: a.verifiedDate })),
 );
@@ -199,7 +197,9 @@ const changelog = checked &&
                   <span class="text">
                     <span class="title">{a.title}</span>
                     {i === 0 && <span class="desc">{a.entry.data.description}</span>}
-                    <span class="meta">{metaOf(a)}</span>
+                    <span class="meta">
+                      {metaOf(a).map((m, i) => [i > 0 && ' · ', <span class="nb">{m}</span>])}
+                    </span>
                     <StatePill state={a.record.state} label={a.record.stateLabel} />
                   </span>
                 </a>
@@ -226,7 +226,9 @@ const changelog = checked &&
                       <ArticleTile {...tileOf(a)} />
                       <span class="text">
                         <span class="title">{a.title}</span>
-                        <span class="meta">{metaOf(a)}</span>
+                        <span class="meta">
+                          {metaOf(a).map((m, i) => [i > 0 && ' · ', <span class="nb">{m}</span>])}
+                        </span>
                       </span>
                       <StatePill state={a.record.state} label={a.record.stateLabel} />
                     </a>
@@ -493,6 +495,11 @@ const changelog = checked &&
     font-variant-numeric: tabular-nums;
   }
 
+  /* 説明行は「·」の所で折り返す（日付の「2026-」の後ろで折らない） */
+  .nb {
+    white-space: nowrap;
+  }
+
   /* トップ：先頭は大きく、残り 2 本は横に並べる */
   .top {
     display: grid;
@@ -624,7 +631,7 @@ const changelog = checked &&
       grid-template-columns: 5rem minmax(0, 1fr);
     }
 
-    .river a > :last-child {
+    .river a > :global(:last-child) {
       grid-column: 2;
       justify-self: start;
     }
