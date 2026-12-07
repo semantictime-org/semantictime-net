@@ -22,23 +22,45 @@ aiAssisted: draft
 ---
 
 import Callout from '../../../components/mdx/Callout.astro';
+import Compare from '../../../components/mdx/Compare.astro';
+import Facts from '../../../components/mdx/Facts.astro';
+import Flow from '../../../components/mdx/Flow.astro';
+import Points from '../../../components/mdx/Points.astro';
+import Side from '../../../components/mdx/Side.astro';
 
 ## 要点
 
-- CLAUDE.md は、Claude Code が作業を始めるたびに読む指示のファイルです。毎回伝えていた決まりを、ここに書いておけます。
-- 置き場所によって、効く範囲が変わります。自分の全プロジェクト、このプロジェクト（チームで共有）、このプロジェクトの自分だけ、の3つです。
-- 最初の下書きは `/init` で作れます。そのあと、200行より短く整えます。
+<Points>
+
+- CLAUDE.md は、Claude Code が作業を始めるたびに読む指示のファイルです。
+- 置き場所で効く範囲が変わります（全プロジェクト、チームで共有、自分だけ）。
+- 下書きは `/init` で作り、200行より短く整えます。
+
+</Points>
 
 ## たとえば
 
-作業のたびに「テストは `npm test` で動かして」と伝えているなら、CLAUDE.md に「テスト：npm test」と1行書いておきます。次の作業からは、Claude Code がそれを読んだうえで動くので、伝え忘れがなくなります。
+<Compare>
+<Side title="CLAUDE.md がないとき" tone="bad">
 
-- 所要時間：10分
-- 前に読む記事：[Claude Code をインストールして、最初の作業を頼む](/claude-code/install-and-first-task/)
+- 作業のたびに「テストは `npm test` で」と伝える
+
+</Side>
+<Side title="CLAUDE.md に1行書いたとき" tone="good">
+
+- 「テスト：npm test」を読んでから動く
+
+</Side>
+</Compare>
+
+<Facts icons="clock, file-text">
+
+- **所要時間** 10分
+- **前に読む記事** [Claude Code をインストールして、最初の作業を頼む](/claude-code/install-and-first-task/)
+
+</Facts>
 
 ## 1. 置き場所を決める
-
-どこに置くかで、効く範囲と共有のしかたが決まります。
 
 | 置き場所                          | 効く範囲             | 共有                                  |
 | --------------------------------- | -------------------- | ------------------------------------- |
@@ -48,21 +70,30 @@ import Callout from '../../../components/mdx/Callout.astro';
 
 macOS・Linux では、1行目の場所は `~/.claude/CLAUDE.md` です。
 
-見つかったファイルは全部読まれ、上書きではなく足し合わされます。起動したフォルダーに近いファイルほど後に読まれるので、プロジェクトの決まりが全体の決まりより後に来ます。
+<Flow icons="user, folder, layers" caption="見つかったファイルは上書きされず、全体から順に足し合わされる（起動したフォルダーに近いほど後）">
+
+1. **全体** 自分の全プロジェクトの決まり
+2. **プロジェクト** そのプロジェクトの決まり
+3. **足し合わせ** 全部を読んでから作業する
+
+</Flow>
 
 ## 2. 下書きを作る
-
-Claude Code を起動し、`/init` と入力します。
 
 ```text
 > /init
 ```
 
-Claude Code がプロジェクトの中を調べ、CLAUDE.md の下書きを作ります。CLAUDE.md がすでにあるときは、上書きせずに、直し方を提案してくれます。
+<Points icons="search, file-pen">
+
+- Claude Code がプロジェクトを調べ、下書きを作ります。
+- CLAUDE.md がすでにあれば、上書きせずに直し方を提案します。
+
+</Points>
 
 ## 3. 短く整える
 
-下書きは長くなりがちなので、Claude Code が自分では気付けない決まりだけを残します。たとえば次のような形です。
+Claude Code が自分では気付けない決まりだけを残します。
 
 ```markdown
 # このプロジェクトの決まり
@@ -78,13 +109,16 @@ Claude Code がプロジェクトの中を調べ、CLAUDE.md の下書きを作�
 - 色はトークンから使い、直接書かない
 ```
 
+<Points icons="list-checks, file-text, x">
+
 - 1つのファイルは200行より短く保ちます。長いと、大事な指示が埋もれるためです。
 - 長い説明は別のファイルに分け、`@docs/style.md` のように書いて読み込ませます。
-- コードを読めば分かること（使っている言語、フォルダーの構成など）は書きません。
+- コードを読めば分かること（言語、フォルダーの構成など）は書きません。
+
+</Points>
 
 <Callout type="warning">
-  CLAUDE.md は、守らせる仕組みではなく、読ませる指示です。必ず止めたい操作があるなら、Hooks
-  で止めます。
+  CLAUDE.md は守らせる仕組みではなく、読ませる指示です。必ず止めたい操作は Hooks で止めます。
 </Callout>
 
 次は、ファイルを書き換えるたびに整形を走らせる [Hooks の使い方](/claude-code/hooks-format/)です。
