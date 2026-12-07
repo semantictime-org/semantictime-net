@@ -101,6 +101,10 @@ const filterable = changes.length > 1;
 </script>
 
 <style>
+  .changes {
+    container: changes / inline-size;
+  }
+
   .changes h2 {
     margin: 0 0 var(--space-3);
     font-size: var(--text-section-ja);
@@ -158,6 +162,49 @@ const filterable = changes.length > 1;
     border-radius: var(--radius-pill);
     background: var(--color-status-stale-bg);
     color: var(--color-status-stale);
+  }
+
+  /* 狭い欄では、1行目に日付・製品・種類、2行目に変更の題を出す */
+  @container changes (max-width: 560px) {
+    thead {
+      position: absolute;
+      overflow: hidden;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    table,
+    tbody {
+      display: block;
+    }
+
+    tbody tr {
+      display: grid;
+      grid-template-columns: max-content max-content 1fr;
+      column-gap: var(--space-3);
+      padding-block: var(--space-3);
+      border-block-end: 1px solid var(--color-rule);
+    }
+
+    tbody tr[hidden] {
+      display: none;
+    }
+
+    td {
+      padding: 0;
+      border: 0;
+      color: var(--color-ink-muted);
+      font-size: var(--text-small);
+    }
+
+    td:last-child {
+      grid-column: 1 / -1;
+      margin-block-start: var(--space-1);
+      color: inherit;
+      font-size: var(--text-body);
+    }
   }
 
   .count {

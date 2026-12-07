@@ -56,3 +56,21 @@ test('現行仕様の一覧で、いまのページに印が付く', async ({ pa
   await page.goto('/claude-code/settings-reference/');
   await expect(page.locator('a[aria-current="page"]', { hasText: 'settings.json' })).toBeVisible();
 });
+
+for (const path of ['/claude-code/settings-reference/', '/news/week-46/'] as const) {
+  test(`${path} の表は、幅 320px で横にスクロールせずに読める`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 900 });
+    await page.goto(path);
+    const scrolls = await page.evaluate(() =>
+      [...document.querySelectorAll('.table-scroll')].map((e) => e.scrollWidth - e.clientWidth),
+    );
+    expect(scrolls.length).toBeGreaterThan(0);
+    expect(scrolls.every((s) => s <= 0)).toBe(true);
+  });
+}
+
+test('本文の表のセルに、列の見出しが付く', async ({ page }) => {
+  await page.goto('/claude-code/settings-reference/');
+  const labels = await page.locator('.prose td[data-label]').count();
+  expect(labels).toBeGreaterThan(0);
+});

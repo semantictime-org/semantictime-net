@@ -3,7 +3,7 @@
 // - 内部リンク切れ
 // - .md 版で扱えない JSX コンポーネント
 // - 置き場所と slug の規則
-// - 段落の長さ（文字を減らし、図で見せる。DESIGN.md）
+// - 段落の長さ（DESIGN.md「書き方」）
 import { checkArticlePath } from './schemas.ts';
 import type { ContentType } from './taxonomy.ts';
 
@@ -20,9 +20,9 @@ export interface LintTarget {
 export type LintRule =
   'dangerous-html' | 'broken-link' | 'unsupported-jsx' | 'article-path' | 'long-paragraph';
 
-/** 段落の上限（DESIGN.md「文字を減らし、図で見せる」） */
-export const MAX_PARAGRAPH_SENTENCES = 2;
-export const MAX_PARAGRAPH_CHARS = 80;
+/** 段落の上限（DESIGN.md「書き方」。理由や前後のつながりを書ける長さにし、それを超えたら図や表を考える） */
+export const MAX_PARAGRAPH_SENTENCES = 3;
+export const MAX_PARAGRAPH_CHARS = 120;
 
 export interface LintViolation {
   readonly id: string;
