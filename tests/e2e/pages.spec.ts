@@ -99,3 +99,13 @@ test('書体を読み込む前も、欧文が大きく崩れない（代替の�
   expect(blocked.body / loaded.body).toBeLessThan(1.3);
   expect(blocked.heading / loaded.heading).toBeLessThan(1.3);
 });
+
+test('日本語のラベル（パンくず・記事の情報）は本文の書体で、等幅を使わない', async ({ page }) => {
+  await page.goto('/claude-code/hooks-format/');
+  await expect(page.locator('.breadcrumbs ol')).toBeVisible();
+  const crumbs = await page
+    .locator('.breadcrumbs ol')
+    .evaluate((el) => getComputedStyle(el).fontFamily);
+  expect(crumbs).toContain('Noto Sans JP');
+  expect(crumbs).not.toContain('Plex Mono');
+});

@@ -118,11 +118,16 @@ const hasSide = Astro.slots.has('side');
   /* 帯そのもの（コンテナ自身）は自分の幅を問い合わせられないので、画面の幅で切り替える */
   @media (max-width: 700px) {
     .hero {
-      padding-block: var(--space-6) var(--space-8);
+      padding-block: var(--space-6);
     }
 
     .hero::after {
       font-size: var(--text-watermark-narrow);
+    }
+
+    /* 帯の上の説明文は1行が短いので、行間を本文より少し詰める */
+    .lead {
+      line-height: 1.7;
     }
   }
 
@@ -133,7 +138,7 @@ const hasSide = Astro.slots.has('side');
 
     .with-side {
       grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-6);
+      gap: var(--space-4);
     }
 
     .en {
