@@ -1,6 +1,6 @@
 ---
-title: Claude Code を入れて、最初の作業を頼む
-description: Claude Code をパソコンに入れ、ログインして、最初の作業を頼むまでを、Windows で確かめた手順で追います（macOS・Linux は公式の手順を紹介します）。入ったかの確かめ方と、つまずいたときに見るところもまとめます。
+title: Claude Code をインストールして、最初の作業を頼む
+description: Windows に Claude Code をインストールし、ログインして、最初の作業を頼むまでの手順です。PowerShell のコマンド1つで入り、管理者の権限は要りません。うまくいかないときに見るところもまとめます。
 type: tutorial
 products: [claude-code]
 stationNo: 1
@@ -25,57 +25,56 @@ import Callout from '../../../components/mdx/Callout.astro';
 
 ## 要点
 
-1. PowerShell でコマンドを1つ実行すれば入る
-2. 管理者として開かなくてよい
-3. `claude` で起動し、ブラウザーで Claude のアカウントにログインする
-4. Pro・Max・Ultra・Team・Enterprise のどれか、または Console のアカウントが要る（無料プランでは使えない）
+- PowerShell でコマンドを1つ実行すると、インストールが終わります。管理者として開く必要はありません。
+- 起動したらブラウザーで Claude のアカウントにログインします。使えるのは Pro・Max・Ultra・Team・Enterprise、または Console のアカウントで、無料プランでは使えません。
+- ファイルを書き換える前には、必ず許可を求められます。最初は内容を読んでから許可します。
 
-## たとえば（できあがり）
+## たとえば
 
-```text
-PS C:\work> claude --version
-2.1.337 (Claude Code)
-PS C:\work> claude
-> このフォルダーに何があるか、ざっと説明して
-```
+作業したいフォルダーで `claude` と打ち、「このフォルダーに何があるか、ざっと説明して」と頼みます。Claude Code がファイルを読み、構成を説明してくれます。この記事は、そこまでたどり着くための手順です。
 
 - 所要時間：10分
-- 手順：1. 入れる → 2. 確かめる → 3. ログインする → 4. 頼む
+- 用意するもの：Windows 10 1809 以降の PC、上のどれかのプランのアカウント
 
-## 1. 入れる
+## 1. インストールする
+
+PowerShell を開き、次のコマンドを実行します。行の頭が `PS C:\` なら PowerShell です。
 
 ```powershell
 irm https://claude.ai/install.ps1 | iex
 ```
 
-- PowerShell（行の頭が `PS C:\`）で実行する
-- 入れている間、進み具合は表示されない
-- 終わったら、PowerShell を開き直す
+ダウンロードの途中は進み具合が表示されませんが、失敗ではありません。終わったら PowerShell を閉じて、開き直します。インストール先を PATH に読み込み直させるためです。
 
-| 使っている環境    | 公式の手順にあるコマンド（手元では確かめていない）                                          |
+<Callout>
+  この方法で入れると、新しい版が出たときに自動で更新されます。WinGet
+  でも入れられますが、そちらは自動では更新されません。
+</Callout>
+
+ほかの環境のコマンドは、公式の手順にあります（この記事では確かめていません）。
+
+| 環境              | コマンド                                                                                    |
 | ----------------- | ------------------------------------------------------------------------------------------- |
 | Windows の CMD    | `curl -fsSL https://claude.ai/install.cmd -o install.cmd && install.cmd && del install.cmd` |
 | macOS・Linux・WSL | `curl -fsSL https://claude.ai/install.sh \| bash`                                           |
 
-<Callout>
-  WinGet・Homebrew でも入れられます。ただし、上の方法と違って自動では更新されません。
-</Callout>
+## 2. インストールできたか確かめる
 
-## 2. 確かめる
+開き直した PowerShell で、版を表示させます。
 
 ```powershell
 claude --version
 ```
 
-- `2.1.337 (Claude Code)` のように版が出れば入っている
-- 設定まで詳しく見るときは `claude doctor` を使う
-- Git for Windows を入れておくと、Claude Code が Git Bash でコマンドを動かせる（なければ PowerShell で動かす）
+`2.1.337 (Claude Code)` のように版が表示されれば、インストールできています。設定まで含めて点検したいときは、`claude doctor` を実行します。自動更新が有効かどうかも、ここで分かります。
+
+Git for Windows も入れておくことをおすすめします。入っていると、Claude Code はコマンドを Git Bash で実行します。入っていなければ PowerShell で実行します。
 
 ## 3. ログインする
 
-1. 作業したいフォルダーに移動する
-2. `claude` と入力して起動する
-3. ブラウザーが開くので、Claude のアカウントでログインする
+1. 作業したいフォルダーに移動します。
+2. `claude` と入力して起動します。
+3. ブラウザーが開くので、Claude のアカウントでログインします。
 
 ## 4. 最初の作業を頼む
 
@@ -83,15 +82,14 @@ claude --version
 > このフォルダーに何があるか、ざっと説明して
 ```
 
-- ファイルを書き換える前には、許してよいかを聞かれる
-- 内容を確かめてから許す
+読むだけの作業なら、そのまま進みます。ファイルを書き換えたりコマンドを実行したりする前には、許可を求められます。何をしようとしているかを読み、納得してから許可します。
 
-## 困ったとき
+## うまくいかないとき
 
-| 症状                    | 見るところ                                                            |
-| ----------------------- | --------------------------------------------------------------------- |
-| `claude` が見つからない | ターミナルを開き直す。直らなければ公式の「Troubleshoot installation」 |
-| `irm` が見つからない    | PowerShell ではなく CMD で打っている。PowerShell を開き直す           |
-| 版が古いまま            | `claude update` で今すぐ更新する                                      |
+| 症状                                   | 見るところ                                                                         |
+| -------------------------------------- | ---------------------------------------------------------------------------------- |
+| `claude` が見つからない                | PowerShell を開き直します。直らなければ公式の「Troubleshoot installation」を見ます |
+| `'irm' is not recognized` と表示される | CMD で打っています。PowerShell を開いて打ち直します                                |
+| 版が古いまま                           | `claude update` で、今すぐ更新します                                               |
 
-次は、作業の決まりを覚えさせる [CLAUDE.md の書き方](/claude-code/claude-md/)です。
+次は、作業の決まりを Claude Code に覚えさせる [CLAUDE.md の書き方](/claude-code/claude-md/)です。

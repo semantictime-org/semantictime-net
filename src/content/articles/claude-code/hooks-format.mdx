@@ -1,6 +1,6 @@
 ---
 title: Hooks で、ファイルを書き換えるたびに整形を走らせる
-description: Claude Code がファイルを書き換えたあとに、Prettier を自動で動かす Hooks の設定です。設定を書く場所、動いたかの確かめ方、うまく動かないときに見るところをまとめます。
+description: Claude Code がファイルを書き換えるたびに、Prettier を自動で実行させる Hooks の設定です。Windows で確かめた手順で、設定の書き方、動いたかの確かめ方、うまくいかないときに見るところを説明します。
 type: how-to
 products: [claude-code]
 stationNo: 3
@@ -26,29 +26,25 @@ import Callout from '../../../components/mdx/Callout.astro';
 
 ## 要点
 
-1. Hooks は、Claude Code の決まった場面で、自分のコマンドを必ず動かす仕組み
-2. 「ファイルを書き換えたあと」に Prettier を動かせば、整形の頼み忘れがなくなる
-3. 設定は `.claude/settings.json` に書き、`jq` で書き換えたファイルの名前を取り出す
+- Hooks は、Claude Code の決まった場面で、自分のコマンドを必ず実行させる仕組みです。
+- 「ファイルを書き換えたあと」に Prettier を実行させれば、整形を頼み忘れることがなくなります。
+- 設定はプロジェクトの `.claude\settings.json` に書きます。書き換えたファイルの名前は `jq` で取り出します。
 
 ## たとえば
 
-```text
-あなた      > src/sample.js に1行足して
-Claude Code → ファイルを書き換える
-Hooks       → 書き換えたファイルに Prettier を動かす（毎回、自動で）
-```
+「`src/sample.js` に1行足して」と頼むと、Claude Code がファイルを書き換えます。その直後に Hooks が Prettier を実行し、書き換えたファイルを整形します。頼まなくても毎回そうなるのが、CLAUDE.md に「整形して」と書く場合との違いです。
 
 - 所要時間：10分
-- 用意するもの：Prettier が入ったプロジェクト、`jq` コマンド（`winget install jqlang.jq`）、Git for Windows
+- 用意するもの：Prettier を入れたプロジェクト、`jq`（`winget install jqlang.jq`）、Git for Windows
 
 <Callout type="warning">
-  Windows では、Hooks のコマンドは Git Bash で動きます。Git for Windows がないと PowerShell
-  で動き、下のコマンドは動きません。
+  Windows では、Hooks のコマンドは Git Bash で実行されます。Git for Windows が入っていないと
+  PowerShell で実行されるため、この記事のコマンドは動きません。
 </Callout>
 
 ## 1. 設定を書く
 
-プロジェクトの `.claude\settings.json` に、次を足します。
+プロジェクトの `.claude\settings.json` に、次の内容を足します。
 
 ```json
 {
@@ -68,13 +64,17 @@ Hooks       → 書き換えたファイルに Prettier を動かす（毎回、
 }
 ```
 
-| 項目                            | 意味                                                  |
-| ------------------------------- | ----------------------------------------------------- |
-| `PostToolUse`                   | Claude Code が道具を使ったあとに動く                  |
-| `matcher`                       | ファイルを書き換える道具（Edit・Write）のときだけ動く |
-| `jq -r '.tool_input.file_path'` | 書き換えたファイルの名前を取り出す                    |
+それぞれの項目の意味は次のとおりです。
+
+| 項目                            | 意味                                                             |
+| ------------------------------- | ---------------------------------------------------------------- |
+| `PostToolUse`                   | Claude Code がツールを使ったあとに実行します                     |
+| `matcher`                       | ファイルを書き換えるツール（Edit・Write）のときだけ実行します    |
+| `jq -r '.tool_input.file_path'` | Hooks に渡される情報から、書き換えたファイルの名前を取り出します |
 
 ## 2. 試す
+
+Claude Code に、次のように頼みます。
 
 ```text
 > src/sample.js に、シングルクォートの文字列を1行足して
@@ -82,19 +82,18 @@ Hooks       → 書き換えたファイルに Prettier を動かす（毎回、
 
 ## 3. 動いたか確かめる
 
-- 開いたファイルの `'...'` が `"..."` に変わっていれば動いている
-- うまくいったときは、会話には何も表示されない
+ファイルを開き、足された行の `'...'` が `"..."` に変わっていれば、Hooks が動いています。うまくいったときは、会話には何も表示されません。登録されている Hooks の一覧は、`/hooks` で確かめられます。
 
 <Callout>
-  Bash のコマンドで書き換えたファイルは、この設定では整形されません。必要なら FileChanged の Hooks
-  を使います。
+  Claude Code が Bash のコマンドで書き換えたファイルは、この設定では整形されません。Edit・Write
+  のツールを使ったときだけ動くためです。
 </Callout>
 
-## 困ったとき
+## うまくいかないとき
 
-| 症状                         | 見るところ                                        |
-| ---------------------------- | ------------------------------------------------- |
-| 何も変わらない               | `jq` が入っているか（`jq --version`）             |
-| Windows で何も変わらない     | Git for Windows が入っているか（`git --version`） |
-| 一部のファイルだけ変わらない | Prettier が扱えない種類のファイルか               |
-| 設定が読まれていない         | `/hooks` で、登録された Hooks の一覧を見る        |
+| 症状                         | 見るところ                                                   |
+| ---------------------------- | ------------------------------------------------------------ |
+| 何も変わらない               | `jq --version` で、`jq` が入っているか確かめます             |
+| Windows で何も変わらない     | `git --version` で、Git for Windows が入っているか確かめます |
+| 一部のファイルだけ変わらない | Prettier が扱えない種類のファイルではないかを見ます          |
+| 設定が読まれていない         | `/hooks` で、登録されている Hooks の一覧に出ているかを見ます |
