@@ -152,3 +152,28 @@ test('等幅の欄の日本語は、日本語の書体で表示する（MS ゴ�
   );
   expect(family).toMatch(/Plex Mono.*Noto Sans JP.*monospace/);
 });
+
+test('狭い画面の検証票は、日付を大きいまま、次回の見直しと履歴のリンクを1行にまとめる', async ({
+  page,
+}) => {
+  const read = async (width: number) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/claude-code/hooks-format/');
+    return page.evaluate(() => {
+      const [next, link] = [...(document.querySelector('.ticket .details')?.children ?? [])];
+      const date = document.querySelector('.ticket .date');
+      return {
+        sameLine:
+          next !== undefined &&
+          link !== undefined &&
+          next.getBoundingClientRect().top === link.getBoundingClientRect().top,
+        dateSize: date ? parseFloat(getComputedStyle(date).fontSize) : 0,
+      };
+    });
+  };
+  const narrow = await read(390);
+  const wide = await read(1280);
+  expect(narrow.sameLine).toBe(true);
+  expect(wide.sameLine).toBe(false);
+  expect(narrow.dateSize).toBeGreaterThanOrEqual(40);
+});

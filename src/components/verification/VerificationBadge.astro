@@ -40,11 +40,10 @@ const { record, versions, historyHref } = Astro.props;
   {(record.nextReview || historyHref) && (
     <p class="details">
       {record.nextReview && (
-        <>
+        <span>
           次回の見直し <span class="mono">{record.nextReview}</span>
-        </>
+        </span>
       )}
-      {record.nextReview && historyHref && <br />}
       {historyHref && <a href={historyHref}>検証の履歴を読む ↓</a>}
     </p>
   )}
@@ -110,7 +109,36 @@ const { record, versions, historyHref } = Astro.props;
     font-family: var(--font-data);
   }
 
+  .details {
+    display: grid;
+    justify-items: start;
+  }
+
   .details a {
     font-weight: 700;
+  }
+
+  /* 狭い画面では、日付の大きさは変えずに、余白と改行を詰めて本文を早く見せる。
+     票の欄の幅は、広い画面（290px）より狭い画面のほうが広いので、欄の幅ではなく画面の幅で切り替える */
+  @media (max-width: 700px) {
+    .ticket {
+      padding: var(--space-4);
+    }
+
+    .date {
+      margin-block: var(--space-2) var(--space-1);
+    }
+
+    .details,
+    .upstream {
+      margin-block-start: var(--space-3);
+      padding-block-start: var(--space-2);
+    }
+
+    .details {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 var(--space-4);
+    }
   }
 </style>
