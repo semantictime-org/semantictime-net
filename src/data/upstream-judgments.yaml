@@ -4,4 +4,39 @@
 # - verdict: no-action（対応不要）／ action（要対応。記事を確かめ直して verifiedAt を進めるまで「要再検証」になる）
 # - note には、判定の理由を一言で書く。
 # - Claude は下書きまで。判定を決めるのは人（shizukukai）。
-[]
+- id: 8158b5d96f
+  verdict: no-action
+  note: MCP の記事は仕組みの解説で、claude mcp のコマンドを扱わない
+- id: 07d6147a48
+  verdict: no-action
+  note: MCP の記事は仕組みの解説で、claude mcp のコマンドを扱わない
+- id: d69f4ff4e4
+  verdict: no-action
+  note: MCP の記事は仕組みの解説で、claude mcp のコマンドを扱わない
+- id: 68f4016365
+  verdict: no-action
+  note: MCP の記事は仕組みの解説で、claude mcp のコマンドを扱わない
+- id: 6f2a48b04d
+  verdict: no-action
+  note: Cowork のプラグインの読み込みの変更で、MCP の記事の説明には関わらない
+- id: 712bf596ea
+  verdict: no-action
+  note: /code-review の報告の範囲の変更で、CLAUDE.md の書き方の手順には関わらない
+- id: 75d224a7d3
+  verdict: no-action
+  note: PDF を読むときの扱いで、ファイルの書き換えのあとに整形する手順には関わらない
+- id: e734993935
+  verdict: no-action
+  note: managed の Hooks の変更で、記事はプロジェクトの settings.json に書く
+- id: 0660775e8d
+  verdict: no-action
+  note: Code Mode の中の Hooks の変更で、記事の手順は Code Mode を使わない
+- id: 8fb212eaa3
+  verdict: no-action
+  note: Code Mode の中の Hooks の変更で、記事の手順は Code Mode を使わない
+- id: cba36c2f74
+  verdict: no-action
+  note: managed の Hooks の変更で、記事はプロジェクトの settings.json に書く
+- id: 1b0f18f116
+  verdict: no-action
+  note: managed の Hooks の変更で、記事はプロジェクトの settings.json に書く

@@ -1,6 +1,6 @@
 ---
 title: Claude Code を入れて、最初の作業を頼む
-description: Claude Code をパソコンに入れ、ログインして、最初の作業を頼むまでを、macOS で確かめた手順で追います（Windows は公式の手順を紹介します）。入ったかの確かめ方と、つまずいたときに見るところもまとめます。
+description: Claude Code をパソコンに入れ、ログインして、最初の作業を頼むまでを、Windows で確かめた手順で追います（macOS・Linux は公式の手順を紹介します）。入ったかの確かめ方と、つまずいたときに見るところもまとめます。
 type: tutorial
 products: [claude-code]
 stationNo: 1
@@ -8,12 +8,12 @@ series: { id: claude-code-first-steps, no: 1 }
 verification: hands-on
 roles: [developer]
 level: beginner
-draft: true
-publishedAt: 2026-11-16
-verifiedAt: 2026-11-16
+draft: false
+publishedAt: 2026-12-07
+verifiedAt: 2026-12-07
 verifiedWith:
-  claudeCode: 2.1.325
-  version: macOS 26.7.2
+  claudeCode: 2.1.337
+  version: Windows 11 Pro 26300
 sources:
   - https://code.claude.com/docs/en/setup
   - https://code.claude.com/docs/en/quickstart
@@ -25,17 +25,17 @@ import Callout from '../../../components/mdx/Callout.astro';
 
 ## 要点
 
-1. ターミナルでコマンドを1つ実行すれば入る
-2. macOS は curl、Windows は PowerShell のコマンドを使う
+1. PowerShell でコマンドを1つ実行すれば入る
+2. 管理者として開かなくてよい
 3. `claude` で起動し、ブラウザーで Claude のアカウントにログインする
 4. Pro・Max・Ultra・Team・Enterprise のどれか、または Console のアカウントが要る（無料プランでは使えない）
 
 ## たとえば（できあがり）
 
 ```text
-$ claude --version
-2.1.325 (Claude Code)
-$ claude
+PS C:\work> claude --version
+2.1.337 (Claude Code)
+PS C:\work> claude
 > このフォルダーに何があるか、ざっと説明して
 ```
 
@@ -44,27 +44,32 @@ $ claude
 
 ## 1. 入れる
 
-| 使っている環境        | ターミナルで実行するコマンド                      |
-| --------------------- | ------------------------------------------------- |
-| macOS・Linux・WSL     | `curl -fsSL https://claude.ai/install.sh \| bash` |
-| Windows（PowerShell） | `irm https://claude.ai/install.ps1 \| iex`        |
+```powershell
+irm https://claude.ai/install.ps1 | iex
+```
 
-- 手元で確かめるのは、冒頭の検証票にある環境（macOS）だけ。Windows のコマンドは公式の手順の紹介
+- PowerShell（行の頭が `PS C:\`）で実行する
 - 入れている間、進み具合は表示されない
-- 終わったら、ターミナルを開き直す
+- 終わったら、PowerShell を開き直す
+
+| 使っている環境    | 公式の手順にあるコマンド（手元では確かめていない）                                          |
+| ----------------- | ------------------------------------------------------------------------------------------- |
+| Windows の CMD    | `curl -fsSL https://claude.ai/install.cmd -o install.cmd && install.cmd && del install.cmd` |
+| macOS・Linux・WSL | `curl -fsSL https://claude.ai/install.sh \| bash`                                           |
 
 <Callout>
-  Homebrew・WinGet・npm でも入れられます。ただし、上の方法と違って自動では更新されません。
+  WinGet・Homebrew でも入れられます。ただし、上の方法と違って自動では更新されません。
 </Callout>
 
 ## 2. 確かめる
 
-```bash
+```powershell
 claude --version
 ```
 
-- `2.1.325 (Claude Code)` のように版が出れば入っている
+- `2.1.337 (Claude Code)` のように版が出れば入っている
 - 設定まで詳しく見るときは `claude doctor` を使う
+- Git for Windows を入れておくと、Claude Code が Git Bash でコマンドを動かせる（なければ PowerShell で動かす）
 
 ## 3. ログインする
 

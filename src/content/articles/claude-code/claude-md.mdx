@@ -9,12 +9,12 @@ verification: hands-on
 roles: [developer]
 level: beginner
 features: [memory]
-draft: true
-publishedAt: 2026-11-16
-verifiedAt: 2026-11-16
+draft: false
+publishedAt: 2026-12-07
+verifiedAt: 2026-12-07
 verifiedWith:
-  claudeCode: 2.1.325
-  version: macOS 26.7.2
+  claudeCode: 2.1.337
+  version: Windows 11 Pro 26300
 sources:
   - https://code.claude.com/docs/en/memory
 owner: shizukukai
@@ -41,12 +41,13 @@ import Callout from '../../../components/mdx/Callout.astro';
 
 ## 1. 置き場所を決める
 
-| 置き場所              | 効く範囲             | 共有                              |
-| --------------------- | -------------------- | --------------------------------- |
-| `~/.claude/CLAUDE.md` | 自分の全プロジェクト | 自分だけ                          |
-| `./CLAUDE.md`         | このプロジェクト     | Git でチームと共有                |
-| `./CLAUDE.local.md`   | このプロジェクト     | 自分だけ（`.gitignore` に入れる） |
+| 置き場所                          | 効く範囲             | 共有                              |
+| --------------------------------- | -------------------- | --------------------------------- |
+| `%USERPROFILE%\.claude\CLAUDE.md` | 自分の全プロジェクト | 自分だけ                          |
+| プロジェクトの `CLAUDE.md`        | このプロジェクト     | Git でチームと共有                |
+| プロジェクトの `CLAUDE.local.md`  | このプロジェクト     | 自分だけ（`.gitignore` に入れる） |
 
+- 1行目は macOS・Linux では `~/.claude/CLAUDE.md`
 - 見つかったファイルは全部読まれ、上書きではなく足し合わされる
 - 起動したフォルダーに近いものほど後に読まれる
 
