@@ -35,9 +35,11 @@ typography:
     fontWeight: 900
     letterSpacing: '-0.04em'
   body:
-    fontFamily: "'BIZ UDPGothic', sans-serif"
+    fontFamily: "'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic Medium', Meiryo, sans-serif"
     fontSize: '16px'
-    lineHeight: 1.9
+    fontSizeWide: '17px'
+    lineHeight: 1.8
+    lineHeightProse: 1.9
   data:
     fontFamily: "'IBM Plex Mono', ui-monospace, monospace"
     fontSize: '13px'
@@ -78,8 +80,14 @@ spacing:
 ## Typography
 
 - **Anton は英字・数字の見出しだけ。** 区切りの英字見出し（`VERIFIED` `CHANGELOG` `NEWS` など）、日付、記事番号、手順の番号（`01`）、巨大な数字（`404` `24`）に使う。日本語には使わない。
-- **区切りの見出しは二段。** 大きな Anton の英字（`clamp(52px, 7.6cqi, 104px)`）＋小さな日本語の見出し（Zen Kaku Gothic New 900、22px）。英字は見出しの一部として読み上げから隠す（`aria-hidden`）。
-- **日本語の見出しは Zen Kaku Gothic New 900、本文は BIZ UDPGothic、小さなデータは IBM Plex Mono。**
+- **区切りの見出しは二段。** 大きな Anton の英字（`clamp(52px, 7.6cqi, 104px)`）＋小さな日本語の見出し（Zen Kaku Gothic New 900、24px）。英字は見出しの一部として読み上げから隠す（`aria-hidden`）。
+- **日本語の見出しは Zen Kaku Gothic New 900、本文は Noto Sans JP（400・700）、小さなデータは IBM Plex Mono。**
+- **本文はかなを等幅で組む書体にする。** BIZ UDPGothic（かなが詰まるプロポーショナル）は、「。」「、」が半角ほどに狭くなり、文の切れ目が見えにくかったので、2026-12-07 に Noto Sans JP に替えた。読み込めないときは OS の書体（ヒラギノ角ゴ、游ゴシック Medium、メイリオ）を使う。
+- **記事の本文は、狭い画面で 16px・行間 1.8、広い画面（700px〜）で 17px・行間 1.9。** 1行は 40字（`max-width: 40em`）まで。段落の間は 1.25em あけ、行の間より広くして切れ目を見せる。字下げはしない。
+- **小さな文字は 13px、ナビは 14px を下限にする。** 12px 以下の日本語は使わない（画数の多い漢字がつぶれる）。英数字だけの等幅のデータは 13px でよい。
+- 本文の字間は 0（詰めも広げもしない）。和文と欧文・数字の間は `text-autospace: normal` で四分アキを入れ、行頭の禁則は `line-break: strict` にする。コードでは空きを入れない。
+- 記事の中の見出し（h2 24px、h3 1.25em）は字間を 0 にする。字間を詰める（`-0.04em`）のは、帯の中の大きな題だけ。
+- 短い文（説明文、目次、見出し）は `word-break: auto-phrase` で文節で折り返す。本文の段落には使わない。
 - Anton の語は途中で改行させない（`white-space: nowrap`）。大きさは画面ではなく欄の幅（`cqi`）で決める。
 - 日本語の題は `word-break: auto-phrase` と `text-wrap: balance` で折り返す。1文字だけ次の行に落とさない。
 
