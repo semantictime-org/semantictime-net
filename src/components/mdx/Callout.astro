@@ -14,21 +14,27 @@ const { type = 'note', title } = Astro.props;
 </aside>
 
 <style>
+  /* 面の色と細い枠で囲む（左だけの太い色の線は使わない）。種類は題の色で示す */
   .callout {
     padding: var(--space-4);
-    border-inline-start: 4px solid var(--color-key);
-    border-radius: var(--radius-control);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-card);
     background: var(--color-surface-tint);
     overflow-wrap: anywhere;
   }
 
   .warning {
-    border-color: var(--color-status-review);
+    border-color: var(--color-status-review-bg);
     background: var(--color-status-review-bg);
+  }
+
+  .warning .title {
+    color: var(--color-status-review);
   }
 
   .title {
     margin: 0 0 var(--space-1);
+    color: var(--color-key);
     font-weight: 700;
   }
 

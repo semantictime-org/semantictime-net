@@ -22,11 +22,8 @@ const { record, versions, historyHref } = Astro.props;
   <p class="date">{record.date}</p>
   {versions.length > 0 && (
     <p class="versions">
-      {versions.map((line, i) => (
-        <>
-          {i > 0 && <br />}
-          {line}
-        </>
+      {versions.map((line) => (
+        <span>{line}</span>
       ))}
     </p>
   )}
@@ -76,6 +73,7 @@ const { record, versions, historyHref } = Astro.props;
   }
 
   .versions {
+    display: grid;
     margin: 0;
     font: var(--text-data) / 1.8 var(--font-data);
     overflow-wrap: anywhere;
@@ -139,6 +137,13 @@ const { record, versions, historyHref } = Astro.props;
       display: flex;
       flex-wrap: wrap;
       gap: 0 var(--space-4);
+    }
+
+    /* 版と環境は、入るなら1行に並べる（入らなければ折り返す） */
+    .versions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 var(--space-3);
     }
   }
 </style>

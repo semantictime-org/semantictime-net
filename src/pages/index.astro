@@ -331,7 +331,8 @@ const changelog = checked &&
     border-block-start: 1px solid var(--color-band-rule);
     list-style: none;
     color: var(--color-on-band-faint);
-    font: var(--text-small) / 1.8 var(--font-data);
+    font: var(--text-small) / 1.8 var(--font-body);
+    font-variant-numeric: tabular-nums;
   }
 
   .credits li + li::before {
@@ -488,7 +489,8 @@ const changelog = checked &&
   .meta,
   .count {
     color: var(--color-ink-muted);
-    font: var(--text-small) var(--font-data);
+    font: var(--text-small) var(--font-body);
+    font-variant-numeric: tabular-nums;
   }
 
   /* トップ：先頭は大きく、残り 2 本は横に並べる */
@@ -526,7 +528,8 @@ const changelog = checked &&
   .day h3 {
     margin: 0 0 var(--space-2);
     color: var(--color-ink-muted);
-    font: var(--text-small) var(--font-data);
+    font: var(--text-small) var(--font-body);
+    font-variant-numeric: tabular-nums;
   }
 
   .river a {
