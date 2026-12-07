@@ -44,6 +44,7 @@
 /* 最後の行に1〜2字だけ残る折り返し（「す。」だけの行）を避ける */
 .prose p,
 .prose li,
+.prose td,
 .prose figcaption {
   text-wrap: pretty;
 }
@@ -98,9 +99,11 @@
   font-weight: var(--weight-headline);
 }
 
-/* 空白のない識別子（設定のキーなど）でセルが広がらないようにする */
+/* 空白のない識別子（設定のキーなど）でセルが広がらないようにする。
+   日本語は文節で折り返す（「指定してい／る」のように1字だけの行を作らない） */
 .prose td {
   overflow-wrap: anywhere;
+  word-break: auto-phrase;
 }
 
 /* セルの中のコードは語の中で折らない（「-o」を「-」と「o」に割らない）。1行に入らない長い語だけ、語の中で折る */
