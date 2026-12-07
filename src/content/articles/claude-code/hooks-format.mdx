@@ -23,23 +23,55 @@ aiAssisted: draft
 ---
 
 import Callout from '../../../components/mdx/Callout.astro';
+import Compare from '../../../components/mdx/Compare.astro';
+import Facts from '../../../components/mdx/Facts.astro';
+import Flow from '../../../components/mdx/Flow.astro';
+import Points from '../../../components/mdx/Points.astro';
+import Side from '../../../components/mdx/Side.astro';
 
 ## 要点
 
-- Hooks は、Claude Code の決まった場面で、自分のコマンドを必ず実行させる仕組みです。
-- 「ファイルを書き換えたあと」に Prettier を実行させれば、整形を頼み忘れることがなくなります。
-- 設定はプロジェクトの `.claude\settings.json` に書きます。書き換えたファイルの名前は `jq` で取り出します。
+<Points>
+
+- Hooks は、決まった場面で自分のコマンドを必ず実行させる仕組みです。
+- 「ファイルを書き換えたあと」に Prettier を実行させ、整形の頼み忘れをなくします。
+- 設定はプロジェクトの `.claude\settings.json` に書きます。
+
+</Points>
 
 ## たとえば
 
-「`src/sample.js` に1行足して」と頼むと、Claude Code がファイルを書き換えます。その直後に Hooks が Prettier を実行し、書き換えたファイルを整形します。頼まなくても毎回そうなるのが、CLAUDE.md に「整形して」と書く場合との違いです。
+<Flow icons="message-square, file-pen, zap" caption="頼むと、ファイルの書き換えのあとに Prettier が自動で走る">
 
-- 所要時間：10分
-- 用意するもの：Prettier を入れたプロジェクト、`jq`（`winget install jqlang.jq`）、Git for Windows
+1. **頼む** 「`src/sample.js` に1行足して」
+2. **書き換える** Claude Code がファイルを編集
+3. **整形する** Hooks が Prettier を実行
+
+</Flow>
+
+<Compare>
+<Side title="CLAUDE.md に「整形して」と書く" tone="bad">
+
+- 読ませる指示なので、忘れることがある
+
+</Side>
+<Side title="Hooks で Prettier を実行させる" tone="good">
+
+- 頼まなくても、毎回必ず実行される
+
+</Side>
+</Compare>
+
+<Facts icons="clock, package">
+
+- **所要時間** 10分
+- **用意するもの** Prettier を入れたプロジェクト、`jq`（`winget install jqlang.jq`）、Git for Windows
+
+</Facts>
 
 <Callout type="warning">
-  Windows では、Hooks のコマンドは Git Bash で実行されます。Git for Windows が入っていないと
-  PowerShell で実行されるため、この記事のコマンドは動きません。
+  Windows では、Hooks のコマンドは Git Bash で実行されます。Git for Windows がないと PowerShell
+  で実行され、この記事のコマンドは動きません。
 </Callout>
 
 ## 1. 設定を書く
@@ -64,17 +96,13 @@ import Callout from '../../../components/mdx/Callout.astro';
 }
 ```
 
-それぞれの項目の意味は次のとおりです。
-
-| 項目                            | 意味                                                             |
-| ------------------------------- | ---------------------------------------------------------------- |
-| `PostToolUse`                   | Claude Code がツールを使ったあとに実行します                     |
-| `matcher`                       | ファイルを書き換えるツール（Edit・Write）のときだけ実行します    |
-| `jq -r '.tool_input.file_path'` | Hooks に渡される情報から、書き換えたファイルの名前を取り出します |
+| 項目                            | 意味                                                         |
+| ------------------------------- | ------------------------------------------------------------ |
+| `PostToolUse`                   | ツールを使ったあとに実行する                                 |
+| `matcher`                       | ファイルを書き換えるツール（Edit・Write）のときだけ          |
+| `jq -r '.tool_input.file_path'` | Hooks に渡される情報から、書き換えたファイルの名前を取り出す |
 
 ## 2. 試す
-
-Claude Code に、次のように頼みます。
 
 ```text
 > src/sample.js に、シングルクォートの文字列を1行足して
@@ -82,10 +110,15 @@ Claude Code に、次のように頼みます。
 
 ## 3. 動いたか確かめる
 
-ファイルを開き、足された行の `'...'` が `"..."` に変わっていれば、Hooks が動いています。うまくいったときは、会話には何も表示されません。登録されている Hooks の一覧は、`/hooks` で確かめられます。
+<Points icons="circle-check, search">
+
+- 足された行の `'...'` が `"..."` に変われば、動いています（会話には何も出ません）。
+- 登録されている Hooks の一覧は `/hooks` で見られます。
+
+</Points>
 
 <Callout>
-  Claude Code が Bash のコマンドで書き換えたファイルは、この設定では整形されません。Edit・Write
+  Bash のコマンドで書き換えたファイルは整形されません。この設定は Edit・Write
   のツールを使ったときだけ動くためです。
 </Callout>
 

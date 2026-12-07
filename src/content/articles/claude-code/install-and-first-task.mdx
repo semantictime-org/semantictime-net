@@ -22,36 +22,58 @@ aiAssisted: draft
 ---
 
 import Callout from '../../../components/mdx/Callout.astro';
+import Facts from '../../../components/mdx/Facts.astro';
+import Flow from '../../../components/mdx/Flow.astro';
+import Points from '../../../components/mdx/Points.astro';
 
 ## 要点
 
-- PowerShell でコマンドを1つ実行すると、インストールが終わります。管理者として開く必要はありません。
-- 起動したらブラウザーで Claude のアカウントにログインします。使えるのは Pro・Max・Ultra・Team・Enterprise、または Console のアカウントで、無料プランでは使えません。
-- ファイルを書き換える前には、必ず許可を求められます。最初は内容を読んでから許可します。
+<Points>
+
+- PowerShell でコマンドを1つ実行すれば、インストールが終わります（管理者でなくてよい）。
+- 使えるのは Pro・Max・Ultra・Team・Enterprise か Console のアカウントです。無料プランでは使えません。
+- ファイルを書き換える前には、必ず許可を求められます。内容を読んでから許可します。
+
+</Points>
 
 ## たとえば
 
-作業したいフォルダーで `claude` と打ち、「このフォルダーに何があるか、ざっと説明して」と頼みます。Claude Code がファイルを読み、構成を説明してくれます。この記事は、そこまでたどり着くための手順です。
+<Flow icons="terminal, circle-check, key-round, message-square" caption="入れて、確かめて、ログインし、最初の作業を頼むまでの4段階">
 
-- 所要時間：10分
-- 用意するもの：Windows 10 1809 以降の PC、上のどれかのプランのアカウント
+1. **入れる** PowerShell でコマンドを1つ
+2. **確かめる** `claude --version`
+3. **ログイン** ブラウザーでアカウントに
+4. **頼む** 「このフォルダーに何があるか、ざっと説明して」
+
+</Flow>
+
+<Facts icons="clock, laptop">
+
+- **所要時間** 10分
+- **用意するもの** Windows 10 1809 以降の PC、上のどれかのプランのアカウント
+
+</Facts>
 
 ## 1. インストールする
 
-PowerShell を開き、次のコマンドを実行します。行の頭が `PS C:\` なら PowerShell です。
+PowerShell（行の頭が `PS C:\`）で、次を実行します。
 
 ```powershell
 irm https://claude.ai/install.ps1 | iex
 ```
 
-ダウンロードの途中は進み具合が表示されませんが、失敗ではありません。終わったら PowerShell を閉じて、開き直します。インストール先を PATH に読み込み直させるためです。
+<Points icons="clock, refresh-cw">
+
+- 途中で進み具合は出ませんが、失敗ではありません。
+- 終わったら PowerShell を開き直します。PATH を読み込み直させるためです。
+
+</Points>
 
 <Callout>
-  この方法で入れると、新しい版が出たときに自動で更新されます。WinGet
-  でも入れられますが、そちらは自動では更新されません。
+  この方法なら、新しい版が自動で入ります。WinGet でも入れられますが、自動では更新されません。
 </Callout>
 
-ほかの環境のコマンドは、公式の手順にあります（この記事では確かめていません）。
+ほかの環境のコマンドは公式の手順にあります（この記事では確かめていません）。
 
 | 環境              | コマンド                                                                                    |
 | ----------------- | ------------------------------------------------------------------------------------------- |
@@ -60,15 +82,17 @@ irm https://claude.ai/install.ps1 | iex
 
 ## 2. インストールできたか確かめる
 
-開き直した PowerShell で、版を表示させます。
-
 ```powershell
 claude --version
 ```
 
-`2.1.337 (Claude Code)` のように版が表示されれば、インストールできています。設定まで含めて点検したいときは、`claude doctor` を実行します。自動更新が有効かどうかも、ここで分かります。
+<Points icons="circle-check, settings, terminal">
 
-Git for Windows も入れておくことをおすすめします。入っていると、Claude Code はコマンドを Git Bash で実行します。入っていなければ PowerShell で実行します。
+- `2.1.337 (Claude Code)` のように版が出れば、入っています。
+- 設定や自動更新まで点検するなら、`claude doctor` を実行します。
+- Git for Windows も入れておくのがおすすめです。あればコマンドを Git Bash で、なければ PowerShell で実行します。
+
+</Points>
 
 ## 3. ログインする
 
@@ -82,7 +106,12 @@ Git for Windows も入れておくことをおすすめします。入ってい�
 > このフォルダーに何があるか、ざっと説明して
 ```
 
-読むだけの作業なら、そのまま進みます。ファイルを書き換えたりコマンドを実行したりする前には、許可を求められます。何をしようとしているかを読み、納得してから許可します。
+<Points icons="search, shield-check">
+
+- 読むだけの作業なら、そのまま進みます。
+- 書き換えやコマンドの実行の前には許可を求められます。何をするかを読み、納得してから許可します。
+
+</Points>
 
 ## うまくいかないとき
 
