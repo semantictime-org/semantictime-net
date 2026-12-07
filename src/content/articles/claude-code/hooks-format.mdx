@@ -9,12 +9,12 @@ verification: hands-on
 roles: [developer]
 level: intermediate
 features: [hooks]
-draft: true
-publishedAt: 2026-11-16
-verifiedAt: 2026-11-16
+draft: false
+publishedAt: 2026-12-07
+verifiedAt: 2026-12-07
 verifiedWith:
-  claudeCode: 2.1.325
-  version: macOS 26.7.2
+  claudeCode: 2.1.337
+  version: Windows 11 Pro 26300
 sources:
   - https://code.claude.com/docs/en/hooks-guide
   - https://code.claude.com/docs/en/hooks
@@ -39,11 +39,16 @@ Hooks       → 書き換えたファイルに Prettier を動かす（毎回、
 ```
 
 - 所要時間：10分
-- 用意するもの：Prettier が入ったプロジェクト、`jq` コマンド
+- 用意するもの：Prettier が入ったプロジェクト、`jq` コマンド（`winget install jqlang.jq`）、Git for Windows
+
+<Callout type="warning">
+  Windows では、Hooks のコマンドは Git Bash で動きます。Git for Windows がないと PowerShell
+  で動き、下のコマンドは動きません。
+</Callout>
 
 ## 1. 設定を書く
 
-プロジェクトの `.claude/settings.json` に、次を足します。
+プロジェクトの `.claude\settings.json` に、次を足します。
 
 ```json
 {
@@ -87,8 +92,9 @@ Hooks       → 書き換えたファイルに Prettier を動かす（毎回、
 
 ## 困ったとき
 
-| 症状                         | 見るところ                                 |
-| ---------------------------- | ------------------------------------------ |
-| 何も変わらない               | `jq` が入っているか（`jq --version`）      |
-| 一部のファイルだけ変わらない | Prettier が扱えない種類のファイルか        |
-| 設定が読まれていない         | `/hooks` で、登録された Hooks の一覧を見る |
+| 症状                         | 見るところ                                        |
+| ---------------------------- | ------------------------------------------------- |
+| 何も変わらない               | `jq` が入っているか（`jq --version`）             |
+| Windows で何も変わらない     | Git for Windows が入っているか（`git --version`） |
+| 一部のファイルだけ変わらない | Prettier が扱えない種類のファイルか               |
+| 設定が読まれていない         | `/hooks` で、登録された Hooks の一覧を見る        |

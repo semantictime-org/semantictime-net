@@ -1,28 +1,28 @@
 ---
 title: 第46週（11月9日〜15日）の公式の変更
-description: 2026年11月9日〜15日に各社が公式に発表した変更のうち、知っておきたい17件を一次情報で確かめてまとめました。対応が必要なのは、Claude API・Claude Code・Cowork・Codex の5件です。
+description: 2026年11月9日〜15日に各社が公式に発表した変更のうち、知っておきたい21件を一次情報で確かめてまとめました。対応が必要なのは、Claude API・Claude Code・Cowork・Codex の9件です。
 type: news
 verification: sources
 roles: [developer, business]
 level: beginner
-draft: true
-publishedAt: 2026-11-16
-verifiedAt: 2026-11-16
+draft: false
+publishedAt: 2026-12-07
+verifiedAt: 2026-12-07
 sources:
   - https://www.anthropic.com/news/claude-fable-and-mythos-5-2
   - https://platform.claude.com/docs/en/release-notes/overview.md
-  - https://code.claude.com/docs/en/changelog/rss.xml
+  - https://code.claude.com/docs/en/changelog
   - https://claude.com/docs/cowork/changelog.md
   - https://claude.com/resources/articles/sheets-whiteboards-data
   - https://claude.com/resources/articles/interactive-connectors-full-tool
   - https://claude.com/resources/articles/claude-meetings
   - https://openai.com/news/rss.xml
-  - https://github.com/openai/codex/releases.atom
+  - https://github.com/openai/codex/releases/tag/rust-v0.169.0
   - https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-carbon-now-available/
   - https://blog.google/innovation-and-ai/technology/developers-tools/gemini-decisions-api/
   - https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-hydrogen/
   - https://aistudio.google.com/docs/changelog.md
-  - https://github.com/google-gemini/gemini-cli/releases.atom
+  - https://github.com/google-gemini/gemini-cli/releases/tag/v0.68.0
 owner: shizukukai
 aiAssisted: draft
 changes:
@@ -43,7 +43,7 @@ changes:
     breaking: false
     category: change
     title: 既定の Fable が 5.2 になった
-    url: https://code.claude.com/docs/en/changelog/rss.xml
+    url: https://code.claude.com/docs/en/changelog#2-1-321
   - date: 2026-11-10
     product: claude-app
     breaking: false
@@ -68,24 +68,48 @@ changes:
     category: feature
     title: Managed Agents を自社の環境で動かせるようになった
     url: https://platform.claude.com/docs/en/release-notes/overview.md
+  - date: 2026-11-13
+    product: claude-api
+    breaking: true
+    category: change
+    title: Compliance API の Activity Feed が、検証済みのドメインのメンバーだけを記録するようになった
+    url: https://platform.claude.com/docs/en/release-notes/overview.md
   - date: 2026-11-12
     product: claude-app
     breaking: true
     category: change
     title: ネットワークを制限したタスクで git push ができなくなった
     url: https://claude.com/docs/cowork/changelog.md
+  - date: 2026-11-12
+    product: claude-app
+    breaking: true
+    category: change
+    title: 内蔵ブラウザーが、クライアント証明書を指定したサイトにだけ送るようになった
+    url: https://claude.com/docs/cowork/changelog.md
   - date: 2026-11-13
     product: claude-code
     breaking: true
     category: change
     title: サンドボックス内の Bash も、既定で許可を確認するようになった
-    url: https://code.claude.com/docs/en/changelog/rss.xml
-  - date: 2026-11-13
+    url: https://code.claude.com/docs/en/changelog#2-1-325
+  - date: 2026-11-12
     product: claude-code
     breaking: true
     category: change
     title: 未登録のモデル ID は、コンテキストを 1M とみなすようになった
-    url: https://code.claude.com/docs/en/changelog/rss.xml
+    url: https://code.claude.com/docs/en/changelog#2-1-323
+  - date: 2026-11-12
+    product: claude-code
+    breaking: true
+    category: change
+    title: macOS・Linux のサンドボックスで、git worktree の作成・移動・削除が失敗するようになった
+    url: https://code.claude.com/docs/en/changelog#2-1-323
+  - date: 2026-11-12
+    product: claude-code
+    breaking: true
+    category: change
+    title: sandbox のキーを持つ --settings のファイルが正しい JSON でないと、起動しなくなった
+    url: https://code.claude.com/docs/en/changelog#2-1-323
   - date: 2026-11-10
     product: chatgpt
     breaking: false
@@ -103,7 +127,7 @@ changes:
     breaking: true
     category: change
     title: 信頼していないフォルダの codex exec は、設定と MCP を読まない
-    url: https://github.com/openai/codex/releases.atom
+    url: https://github.com/openai/codex/releases/tag/rust-v0.169.0
   - date: 2026-11-10
     product: gemini-api
     breaking: false
@@ -127,13 +151,13 @@ changes:
     breaking: false
     category: feature
     title: v0.68.0 で拡張機能を検証するコマンドなどが加わった
-    url: https://github.com/google-gemini/gemini-cli/releases.atom
+    url: https://github.com/google-gemini/gemini-cli/releases/tag/v0.68.0
 ---
 
 ## 要点
 
 1. 新しいモデル：Claude Fable・Mythos 5.2 と Gemini 4 Hydrogen が出て、Gemini 4 Carbon が一般提供になった
-2. 対応が必要なのは5件。Claude API・Claude Code・Cowork・Codex を、仕事の自動化に使っている人が中心
+2. 対応が必要なのは9件。Claude API・Claude Code・Cowork・Codex を、仕事の自動化に使っている人が中心
 3. Claude には、Sheets・Whiteboards（ベータ）と、Google Meet の会議への参加（ベータ）が加わった
 4. ChatGPT には、事業者向けの Businesses in ChatGPT と、買い物を任せる ChatGPT Wallet が出た
 5. Midjourney・FLUX・Sora には、この週の公式の変更は見つからなかった
@@ -143,8 +167,13 @@ changes:
 | 使い方                                                         | すること                                                                                                        |
 | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | Claude API で Fable・Mythos 5.2 に切り替える                   | 古い computer tool（`computer_20251124`）を新しいものに移す。thinking を返す前に system や tools を書き換えない |
+| Claude API で Fable・Mythos 5.2 に切り替える（続き）           | advisor tool の advisor は Fable・Mythos 5.2 だけ。ゼロデータ保持（ZDR）の組織では使えない                      |
+| Claude API の Compliance API で、サインインなどを記録している  | ほかのドメインのメンバーも記録するなら、そのドメインを検証する                                                  |
 | Claude Code のサンドボックスで、確認なしに Bash を動かしていた | 確認なしに戻すなら、設定に `sandbox.autoAllowBashIfSandboxed: true` を書く                                      |
 | Claude Code で、未登録のモデル ID を使っている                 | コンテキストが小さいモデルなら、`CLAUDE_CODE_DISABLE_1M_CONTEXT=1` を設定する                                   |
+| Claude Code のサンドボックスで `git worktree` を使っている     | 作成・移動・削除はサンドボックスの外で行う                                                                      |
+| Claude Code を `--settings` のファイルで起動している           | ファイルが正しい JSON か確かめる                                                                                |
+| Claude のアプリの内蔵ブラウザーで、クライアント証明書を使う    | 管理者が `builtinBrowserClientCertificateHosts` にそのサイトを載せる                                            |
 | Cowork のネットワーク制限つきタスクで git push をしていた      | push・Git LFS・SSH のリモートは使えない。手元で push する                                                       |
 | CI などで `codex exec` を使っている                            | プロジェクトの設定と MCP を使うなら、`--trust` を付ける                                                         |
 

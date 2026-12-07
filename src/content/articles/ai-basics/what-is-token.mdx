@@ -8,9 +8,9 @@ series: { id: ai-glossary, no: 4 }
 verification: sources
 roles: [developer, business]
 level: beginner
-draft: true
-publishedAt: 2026-11-15
-verifiedAt: 2026-11-15
+draft: false
+publishedAt: 2026-12-07
+verifiedAt: 2026-12-07
 sources:
   - https://aistudio.google.com/docs/tokens
   - https://platform.claude.com/docs/en/build-with-claude/token-counting
@@ -35,13 +35,12 @@ aiAssisted: draft
 
 ## 文字数とは一致しない
 
-| 文章       | トークンの分かれ方（イメージ）                             |
-| ---------- | ---------------------------------------------------------- |
-| 短い英単語 | 1語で1トークンのことが多い                                 |
-| 長い英単語 | いくつかのトークンに分かれる                               |
-| 日本語     | 分かれ方は数え方しだい。下の「正確に数えるには」で確かめる |
+| 文章   | トークンの数の目安                                         |
+| ------ | ---------------------------------------------------------- |
+| 英語   | Gemini では、100トークンでおよそ60〜80語（Google の説明）  |
+| 日本語 | 分かれ方は数え方しだい。下の「正確に数えるには」で確かめる |
 
-正確な数は、会社やモデルの数え方（トークナイザー）で変わります。Google は、英語なら1トークンがおよそ4文字と説明しています。
+正確な数は、会社やモデルの数え方（トークナイザー）で変わります。Google は、Gemini では1トークンがおよそ4文字と説明しています。
 
 ## トークンで決まるもの
 
