@@ -8,7 +8,14 @@ import { checkArticlePath } from './schemas.ts';
 import type { ContentType } from './taxonomy.ts';
 
 /** .md 版で対応する Markdown に置き換えられるコンポーネント */
-export const ALLOWED_COMPONENTS: readonly string[] = ['Callout'];
+export const ALLOWED_COMPONENTS: readonly string[] = [
+  'Callout',
+  'Flow',
+  'Points',
+  'Facts',
+  'Compare',
+  'Side',
+];
 
 export interface LintTarget {
   readonly id: string;

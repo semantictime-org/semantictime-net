@@ -1,0 +1,36 @@
+---
+// 要点の一覧。各項目の先頭にアイコン（既定はチェック）を置き、面の色で囲む。
+import { parseIcons, withItemIcons } from '../../lib/icons';
+
+interface Props {
+  /** 項目ごとのアイコン（カンマ区切り。1つなら全項目に同じもの） */
+  icons?: string;
+}
+
+const names = parseIcons(Astro.props.icons);
+const html = withItemIcons(
+  await Astro.slots.render('default'),
+  names.length > 0 ? names : ['check'],
+);
+---
+
+<div class="points" set:html={html} />
+
+<style>
+  .points {
+    padding: var(--space-4) var(--space-6);
+    border-radius: var(--radius-card);
+    background: var(--color-surface-soft);
+  }
+
+  .points :global(ul),
+  .points :global(ol) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .points :global(li p) {
+    margin: 0;
+  }
+</style>

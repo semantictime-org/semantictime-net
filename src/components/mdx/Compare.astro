@@ -1,0 +1,13 @@
+---
+// 2つ（以上）を横に並べて比べる。中に <Side> を置く。狭い欄では縦に積む。
+---
+
+<div class="compare"><slot /></div>
+
+<style>
+  .compare {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14em, 1fr));
+    gap: var(--space-3);
+  }
+</style>

@@ -1,0 +1,61 @@
+---
+// <Compare> の片側。tone は bad（前・ないとき）か good（後・あるとき）。項目の先頭に × か ✓ を置く。
+import { parseIcons, withItemIcons } from '../../lib/icons';
+
+interface Props {
+  title: string;
+  tone?: 'bad' | 'good';
+  /** 項目ごとのアイコン。省略すると tone に合わせる */
+  icons?: string;
+}
+
+const { title, tone, icons } = Astro.props;
+const names = parseIcons(icons);
+const fallback = tone === 'bad' ? ['x'] : tone === 'good' ? ['check'] : [];
+const html = withItemIcons(
+  await Astro.slots.render('default'),
+  names.length > 0 ? names : fallback,
+);
+---
+
+<div class:list={['side', tone]}>
+  <p class="title">{title}</p>
+  <div set:html={html} />
+</div>
+
+<style>
+  .side {
+    padding: var(--space-4);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-card);
+    background: var(--color-surface-soft);
+  }
+
+  .good {
+    border-color: var(--color-key);
+    background: var(--color-surface-tint);
+  }
+
+  .title {
+    margin: 0 0 var(--space-2);
+    font-weight: 700;
+  }
+
+  .good .title {
+    color: var(--color-key);
+  }
+
+  .side :global(ul) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .side :global(li p) {
+    margin: 0;
+  }
+
+  .bad :global(.item-icon) {
+    color: var(--color-ink-muted);
+  }
+</style>

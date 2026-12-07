@@ -37,6 +37,35 @@ describe('toMarkdownExport（T053 .md 版）', () => {
     expect(md).not.toContain('<Callout');
   });
 
+  test('図と構造の部品は、包んでいる一覧だけを残す（題と図の説明は1行にする）', () => {
+    const out = toMarkdownExport({
+      title: 't',
+      description: 'd',
+      url: 'u',
+      verified: 'v',
+      sources: [],
+      body: [
+        '<Flow icons="message-square, zap" caption="頼むと、書き換えのあとに整形が走る">',
+        '',
+        '1. 頼む',
+        '2. 整形する',
+        '',
+        '</Flow>',
+        '',
+        '<Compare>',
+        '  <Side title="共通規格がないとき" tone="bad">',
+        '',
+        '  - アプリごとに作る',
+        '',
+        '  </Side>',
+        '</Compare>',
+      ].join('\n'),
+    });
+    expect(out).toContain('図：頼むと、書き換えのあとに整形が走る\n\n1. 頼む\n2. 整形する');
+    expect(out).toContain('**共通規格がないとき**\n\n- アプリごとに作る');
+    expect(out).not.toMatch(/<\/?(Flow|Compare|Side)/);
+  });
+
   test('題・URL・検証・出典を先頭に置く', () => {
     expect(md.startsWith('# Hooks で保存のたびに整形する\n')).toBe(true);
     expect(md).toContain('- URL: https://semantictime.net/claude-code/hooks-format/');

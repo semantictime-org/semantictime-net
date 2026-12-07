@@ -1,9 +1,14 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, test } from 'vitest';
 import DisclosureBox from '../../src/components/disclosure/DisclosureBox.astro';
+import Callout from '../../src/components/mdx/Callout.astro';
+import Flow from '../../src/components/mdx/Flow.astro';
+import Points from '../../src/components/mdx/Points.astro';
+import Side from '../../src/components/mdx/Side.astro';
 import StatusBanner from '../../src/components/status/StatusBanner.astro';
 import VerificationBadge from '../../src/components/verification/VerificationBadge.astro';
 import { disclosureOf, verificationRecordOf } from '../../src/lib/article-meta';
+import { iconSvg } from '../../src/lib/icons';
 
 const container = await AstroContainer.create();
 const NOW = new Date('2026-11-15T03:00:00+09:00');
@@ -65,4 +70,50 @@ describe('DisclosureBox（T079）', () => {
       expect(html).toContain('検証・編集：shizukukai／検証日 2026-11-01・Claude Code 2.1.325');
     },
   );
+});
+
+describe('図と構造の部品', () => {
+  const list = '<ol><li><strong>頼む</strong> 依頼を書く</li><li><strong>整形</strong> 自動で走る</li></ol>';
+
+  test('Flow は一覧を図にし、項目ごとのアイコンと図の説明を付ける', async () => {
+    const html = await container.renderToString(Flow, {
+      props: { icons: 'message-square, zap', caption: '頼むと整形が走る' },
+      slots: { default: list },
+    });
+    expect(html).toMatch(/<figure[^>]*class="flow/);
+    expect(html.match(/class="item-icon"/g)).toHaveLength(2);
+    expect(html).toContain('<figcaption');
+    expect(html).toContain('頼むと整形が走る');
+  });
+
+  test('Points はアイコンを指定しなければ、全項目にチェックを付ける', async () => {
+    const html = await container.renderToString(Points, {
+      slots: { default: '<ul><li>一</li><li>二</li></ul>' },
+    });
+    expect(html.match(/class="item-icon"/g)).toHaveLength(2);
+  });
+
+  test('Side は tone に合わせて × か ✓ を付け、題を出す', async () => {
+    const bad = await container.renderToString(Side, {
+      props: { title: '前', tone: 'bad' },
+      slots: { default: '<ul><li>一</li></ul>' },
+    });
+    const good = await container.renderToString(Side, {
+      props: { title: '後', tone: 'good' },
+      slots: { default: '<ul><li>一</li></ul>' },
+    });
+    expect(bad).toContain('前');
+    expect(bad).toContain(iconSvg('x'));
+    expect(good).toContain('後');
+    expect(good).toContain(iconSvg('check'));
+  });
+
+  test('Callout は種類のアイコンを、読み上げから隠して出す', async () => {
+    const html = await container.renderToString(Callout, {
+      props: { type: 'warning', title: '注意' },
+      slots: { default: '<p>本文</p>' },
+    });
+    expect(html).toContain('aria-hidden="true"');
+    expect(html).toContain('注意');
+  });
 });

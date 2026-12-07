@@ -66,6 +66,15 @@ describe('.md 版で扱えない JSX（T151）', () => {
     expect(rules('<Callout type="note">注意</Callout>')).toEqual([]);
   });
 
+  test('図と構造の部品（Flow・Points・Facts・Compare・Side）も通る', () => {
+    expect(rules('<Flow icons="clock">\n1. 頼む\n</Flow>')).toEqual([]);
+    expect(rules('<Points>\n- 要点\n</Points>')).toEqual([]);
+    expect(rules('<Facts icons="clock">\n- 所要時間：10分\n</Facts>')).toEqual([]);
+    expect(
+      rules('<Compare>\n<Side title="前" tone="bad">\n- 項目\n</Side>\n</Compare>'),
+    ).toEqual([]);
+  });
+
   test('許可していないコンポーネントは違反', () => {
     expect(rules('<Foo bar="1" />')).toEqual(['unsupported-jsx']);
   });

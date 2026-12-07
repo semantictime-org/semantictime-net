@@ -1,0 +1,48 @@
+---
+// 手順の前提（所要時間・用意するもの・前に読む記事など）を、アイコンつきの欄で並べる。
+// 各項目は「**所要時間** 10分」の形で書く。
+import { parseIcons, withItemIcons } from '../../lib/icons';
+
+interface Props {
+  /** 項目ごとのアイコン（カンマ区切り） */
+  icons?: string;
+}
+
+const html = withItemIcons(await Astro.slots.render('default'), parseIcons(Astro.props.icons));
+---
+
+<div class="facts" set:html={html} />
+
+<style>
+  .facts :global(ul) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14em, 1fr));
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .facts :global(ul > li) {
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    padding-inline-start: calc(var(--space-4) + var(--icon-size) + var(--space-2));
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-card);
+  }
+
+  .facts :global(li > .item-icon) {
+    inset-block-start: var(--space-3);
+    inset-inline-start: var(--space-4);
+  }
+
+  .facts :global(li p) {
+    margin: 0;
+  }
+
+  .facts :global(strong) {
+    display: block;
+    color: var(--color-ink-muted);
+    font-size: var(--text-small);
+  }
+</style>

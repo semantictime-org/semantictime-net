@@ -106,6 +106,10 @@
   --measure: 40em;
   /* 段落の間。行の間（字の大きさ × 0.8〜0.9）より広くし、段落の切れ目を見せる */
   --space-flow: 1.25em;
+  /* 本文の図と一覧のアイコン（Lucide。線の色は文字の色に従う） */
+  --icon-size: 1.15em;
+  --icon-size-figure: 28px;
+  --icon-badge: 52px;
 
   /* 動き */
   --duration-fast: 150ms;
