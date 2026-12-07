@@ -1,0 +1,143 @@
+---
+title: 第48週（11月23日〜29日）の公式の変更
+description: 2026年11月23日〜29日に各社が公式に発表した変更のうち、知っておきたい14件を一次情報で確かめてまとめました。対応が必要なのは、Claude Code・Claude アプリ の5件です。
+type: news
+verification: sources
+roles: [developer, business]
+level: beginner
+draft: true
+publishedAt: 2026-12-08
+verifiedAt: 2026-12-08
+sources:
+  - https://platform.claude.com/docs/en/release-notes/overview
+  - https://claude.com/resources/articles/zero-data-retention-with-enterprise-frontier-safeguards
+  - https://claude.com/resources/articles/introducing-claude-ship
+  - https://code.claude.com/docs/en/changelog
+  - https://github.com/openai/codex/releases/tag/rust-v0.172.0
+  - https://claude.com/resources/articles/install-as-app
+  - https://claude.com/resources/articles/skills-over-mcp-tasks-and-more
+  - https://claude.com/docs/cowork/changelog
+  - https://developers.openai.com/api/docs/models/chat-latest
+  - https://developers.openai.com/api/docs/pricing
+owner: shizukukai
+aiAssisted: draft
+changes:
+  - date: 2026-11-23
+    product: claude-api
+    breaking: false
+    category: deprecation
+    title: 'Opus 4.5 が非推奨になり、API での提供は2027年1月22日に終わる'
+    url: https://platform.claude.com/docs/en/release-notes/overview
+  - date: 2026-11-23
+    product: claude-api
+    breaking: false
+    category: feature
+    title: '最上位のモデルでもデータを残さない Enterprise Frontier Safeguards がベータに'
+    url: https://claude.com/resources/articles/zero-data-retention-with-enterprise-frontier-safeguards
+  - date: 2026-11-23
+    product: claude-code
+    breaking: false
+    category: feature
+    title: 'PR のレビューから承認までを手伝う Claude Ship が登場した'
+    url: https://claude.com/resources/articles/introducing-claude-ship
+  - date: 2026-11-23
+    product: claude-code
+    breaking: true
+    category: change
+    title: 'Windows で、レジストリの管理ポリシーが managed-settings.json より優先されるようになった'
+    url: https://code.claude.com/docs/en/changelog#2-1-331
+  - date: 2026-11-23
+    product: claude-code
+    breaking: true
+    category: change
+    title: '管理下のプラグインのマーケットプレイスが、11月30日から自動で更新される'
+    url: https://code.claude.com/docs/en/changelog#2-1-331
+  - date: 2026-11-23
+    product: codex
+    breaking: false
+    category: change
+    title: '使うまで起動しない MCP サーバーは、最初のツールの呼び出しで起動するようになった'
+    url: https://github.com/openai/codex/releases/tag/rust-v0.172.0
+  - date: 2026-11-23
+    product: codex
+    breaking: false
+    category: fix
+    title: 'codex exec resume が、保存したサンドボックスの権限を引き継ぐようになった'
+    url: https://github.com/openai/codex/releases/tag/rust-v0.172.0
+  - date: 2026-11-24
+    product: claude-app
+    breaking: false
+    category: feature
+    title: 'アーティファクトを Mac・Windows のアプリとして入れられるようになった（ベータ）'
+    url: https://claude.com/resources/articles/install-as-app
+  - date: 2026-11-24
+    product: claude-app
+    breaking: false
+    category: feature
+    title: 'MCP サーバーがスキルを配れるようになり、Tasks と Elicitation は正式版に'
+    url: https://claude.com/resources/articles/skills-over-mcp-tasks-and-more
+  - date: 2026-11-24
+    product: claude-app
+    breaking: true
+    category: change
+    title: 'macOS のプラグインの hook の動きが変わり、止める操作が増えた'
+    url: https://claude.com/docs/cowork/changelog
+  - date: 2026-11-24
+    product: claude-code
+    breaking: true
+    category: change
+    title: 'Agent Platform・Foundry で、sonnet の別名が Sonnet 5.5 を指すようになった'
+    url: https://code.claude.com/docs/en/changelog#2-1-332
+  - date: 2026-11-24
+    product: claude-code
+    breaking: true
+    category: change
+    title: 'デスクトップの Code タブで、OpenTelemetry のサービス名が変わった'
+    url: https://code.claude.com/docs/en/changelog#2-1-332
+  - date: 2026-11-24
+    product: openai-api
+    breaking: false
+    category: change
+    title: 'chat-latest が、ChatGPT の最新のモデルに更新された'
+    url: https://developers.openai.com/api/docs/models/chat-latest
+  - date: 2026-11-24
+    product: openai-api
+    breaking: false
+    category: feature
+    title: '医療向けのモデル構成が Responses API で使えるようになった'
+    url: https://developers.openai.com/api/docs/pricing#healthcare-model-configurations
+---
+
+import Points from '../../../components/mdx/Points.astro';
+
+## 要点
+
+<Points icons="clock, triangle-alert, sparkles, search">
+
+- Claude Opus 4.5 が非推奨になり、API での提供は2027年1月22日に終わります。
+- 対応が必要な変更は5件です。どれも Claude Code と Claude のデスクトップアプリを管理する人向けです。
+- PR のレビューを手伝う Claude Ship と、アーティファクトをアプリとして入れる機能が登場しました。
+- Google・FLUX・Sora には、この週の目立った公式の変更は見つかりませんでした。Midjourney は確かめられていません。
+
+</Points>
+
+## 対応が必要な人
+
+自分の使い方に当てはまる行があれば、右の対応をしてください。詳しい条件は、下の「公式の変更」の表から、各社の発表で確かめられます。
+
+| 当てはまる使い方                                                                                        | 対応                                                                                      |
+| ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Windows で、Claude Code の管理ポリシーをレジストリ（HKLM）と `managed-settings.json` の両方で配っている | 更新の前に両方を突き合わせ、食い違う値をそろえます                                        |
+| managed settings の `extraKnownMarketplaces` でマーケットプレイスを配り、版を固定したい                 | 固定したいマーケットプレイスに `"autoUpdate": false` を書きます                           |
+| Agent Platform・Foundry の Claude Code で、`sonnet`（Foundry では `opus` も）の別名でモデルを選んでいる | 前のモデルを使い続けるなら、完全なモデル ID を指定します                                  |
+| デスクトップの Code タブのテレメトリーを、`service.name` で絞り込んで集計している                       | 新しい名前 `claude-code-desktop` に合わせるか、`OTEL_SERVICE_NAME` で前の名前を指定します |
+| macOS の Claude のデスクトップアプリで、プラグインの hook を使っている                                  | 全員に配る前に、1台の Mac で hook の動きを試します                                        |
+
+## 日付の見方
+
+<Points icons="clock, list-checks">
+
+- 日付は、各社の発表に書かれた日付です。多くは米国時間なので、日本時間では翌日のことがあります。
+- 変更は日付の順に並べています。製品や破壊的な変更で絞り込めます。
+
+</Points>
