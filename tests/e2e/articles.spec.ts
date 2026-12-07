@@ -121,3 +121,34 @@ test('小さな文字も 13px を下回らない', async ({ page }) => {
   );
   expect(smallest).toBeGreaterThanOrEqual(13);
 });
+
+test('狭い画面では目次をたたみ、押すと開く。本文が1画面半より上から始まる', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/claude-code/hooks-format/');
+  const toc = page.getByRole('navigation', { name: 'このページでやること' });
+  const first = toc.getByRole('link').first();
+  await expect(first).toBeHidden();
+  await page.locator('.toc summary').click();
+  await expect(first).toBeVisible();
+  await page.locator('.toc summary').click();
+  const proseTop = await page.evaluate(
+    () => document.querySelector('.prose')?.getBoundingClientRect().top ?? Infinity,
+  );
+  expect(proseTop).toBeLessThan(844 * 1.5);
+});
+
+test('広い画面では目次を開いたまま横に置き、たたむボタンを出さない', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/claude-code/hooks-format/');
+  const toc = page.getByRole('navigation', { name: 'このページでやること' });
+  await expect(toc.getByRole('link').first()).toBeVisible();
+  await expect(page.locator('.toc summary')).toBeHidden();
+});
+
+test('等幅の欄の日本語は、日本語の書体で表示する（MS ゴシックに落とさない）', async ({ page }) => {
+  await page.goto('/claude-code/hooks-format/');
+  const family = await page.evaluate(
+    () => getComputedStyle(document.querySelector('code') ?? document.body).fontFamily,
+  );
+  expect(family).toMatch(/Plex Mono.*Noto Sans JP.*monospace/);
+});
