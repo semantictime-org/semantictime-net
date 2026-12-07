@@ -207,6 +207,11 @@ const filterable = changes.length > 1;
     text-decoration: underline;
   }
 
+  /* 題の最後の行に「た」の1字だけが残らないようにする */
+  td:last-child {
+    text-wrap: pretty;
+  }
+
   .breaking {
     display: inline-block;
     margin-inline-start: var(--space-2);
