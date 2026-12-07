@@ -1,0 +1,128 @@
+---
+// 仕組みの図。番号つきの一覧を、箱と矢印で左から右へ（狭い欄では上から下へ）並べる。
+// 各項目は「**題** 説明」の形で書く。.md 版では「図：説明」の1行と一覧になる（markdown-export）。
+import { parseIcons, withItemIcons } from '../../lib/icons';
+
+interface Props {
+  /** 項目ごとのアイコン（カンマ区切り。src/lib/icons.ts の名前） */
+  icons?: string;
+  /** 図の内容を一文で（代替テキストを兼ねる） */
+  caption: string;
+}
+
+const { icons, caption } = Astro.props;
+const html = withItemIcons(await Astro.slots.render('default'), parseIcons(icons));
+---
+
+<figure class="flow">
+  <div class="steps" set:html={html} />
+  <figcaption>{caption}</figcaption>
+</figure>
+
+<style>
+  .flow {
+    margin-inline: 0;
+  }
+
+  .steps :global(ol) {
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    gap: var(--space-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* 箱の中はふつうの文の流れにする（flex や grid にすると、文の中の code や太字が別の欄に割れる） */
+  .steps :global(ol > li) {
+    position: relative;
+    margin: 0;
+    padding: var(--space-4) var(--space-3);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    font-size: 0.9em;
+    line-height: var(--leading-body);
+    text-align: center;
+    word-break: auto-phrase;
+    text-wrap: balance;
+  }
+
+  .steps :global(li p) {
+    margin: 0;
+  }
+
+  .steps :global(strong) {
+    display: block;
+    color: var(--color-ink);
+    font-size: calc(1em / 0.9);
+  }
+
+  /* 箱の間の矢印（左の箱の中央の高さ。線と矢じりを1つの形で描く） */
+  .steps :global(li + li)::before {
+    content: '';
+    position: absolute;
+    inset-block-start: calc(var(--space-4) + var(--icon-badge) / 2);
+    inset-inline-start: calc(var(--space-8) / -2);
+    width: calc(var(--space-8) - var(--space-2));
+    height: var(--space-3);
+    background: var(--color-key);
+    clip-path: polygon(0 40%, 60% 40%, 60% 0, 100% 50%, 60% 100%, 60% 60%, 0 60%);
+    transform: translate(-50%, -50%);
+  }
+
+  .steps :global(li > .item-icon) {
+    position: static;
+    display: grid;
+    place-items: center;
+    margin: 0 auto var(--space-2);
+    width: var(--icon-badge);
+    height: var(--icon-badge);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-tint);
+  }
+
+  .steps :global(.item-icon svg) {
+    width: var(--icon-size-figure);
+    height: var(--icon-size-figure);
+  }
+
+  figcaption {
+    margin-block-start: var(--space-3);
+    color: var(--color-ink-muted);
+    font-size: var(--text-small);
+    text-align: center;
+  }
+
+  /* 狭い欄では縦に並べ、アイコンを左に置く。矢印は下を向ける */
+  @container prose (max-width: 560px) {
+    .steps :global(ol) {
+      grid-auto-flow: row;
+    }
+
+    .steps :global(ol > li) {
+      min-height: calc(var(--icon-badge) + var(--space-4) * 2);
+      padding-inline-start: calc(var(--space-3) * 2 + var(--icon-badge));
+      text-align: start;
+    }
+
+    .steps :global(li > .item-icon) {
+      position: absolute;
+      inset-block-start: 50%;
+      inset-inline-start: var(--space-3);
+      margin: 0;
+      transform: translateY(-50%);
+    }
+
+    .steps :global(li + li)::before {
+      inset-block-start: calc(var(--space-8) / -2);
+      inset-inline-start: calc(var(--space-3) + var(--icon-badge) / 2);
+      transform: translate(-50%, -50%) rotate(90deg);
+    }
+
+    figcaption {
+      text-align: start;
+    }
+  }
+</style>

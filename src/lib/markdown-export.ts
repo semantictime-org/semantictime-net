@@ -1,10 +1,15 @@
 // 記事の .md 版（エージェントが読むための版）を作る（T053）。純粋関数。
-// import の行を消し、本文で使える唯一のコンポーネント Callout を blockquote にする。
+// import の行を消し、Callout を blockquote にする。図と構造の部品（Flow など）は包んでいる一覧だけを残し、
+// 図の説明（caption）は「図：」の1行に、Side の題は太字の1行にする。
 // それ以外の JSX は content-lint（scripts/lint-content.ts）がビルドの前に止める。
 
 const IMPORT_LINE = /^import\s.+$\n?/gm;
 const CALLOUT = /<Callout\b([^>]*)>([\s\S]*?)<\/Callout>/g;
 const TITLE_ATTR = /\btitle="([^"]*)"/;
+const CAPTION_ATTR = /\bcaption="([^"]*)"/;
+const SIDE = /^[ \t]*<Side\b([^>]*)>([\s\S]*?)^[ \t]*<\/Side>/gm;
+const WRAPPER = /^[ \t]*<(Flow|Points|Facts|Compare)\b([^>]*)>([\s\S]*?)^[ \t]*<\/\1>/gm;
+const LEADING_SPACE = /^[ \t]*/;
 const EXTRA_BLANK_LINES = /\n{3,}/g;
 
 const quote = (lines: readonly string[]): string =>
@@ -17,6 +22,32 @@ const calloutToQuote = (_: string, attrs: string, inner: string): string => {
     .map((l) => l.trim())
     .filter(Boolean);
   return quote(title ? [`**${title}**`, '', ...lines] : lines);
+};
+
+// 部品の中の字下げを外す（一覧の入れ子の字下げは残す）
+const dedent = (text: string): string => {
+  const lines = text.split('\n');
+  const indents = lines
+    .filter((l) => l.trim())
+    .map((l) => LEADING_SPACE.exec(l)?.[0].length ?? 0);
+  const min = Math.min(...indents);
+  return lines
+    .map((l) => l.slice(min))
+    .join('\n')
+    .trim();
+};
+
+const block = (head: string | undefined, inner: string): string =>
+  `\n\n${head ? `${head}\n\n` : ''}${dedent(inner)}\n\n`;
+
+const sideToMarkdown = (_: string, attrs: string, inner: string): string => {
+  const title = TITLE_ATTR.exec(attrs)?.[1];
+  return block(title ? `**${title}**` : undefined, inner);
+};
+
+const wrapperToMarkdown = (_: string, _name: string, attrs: string, inner: string): string => {
+  const caption = CAPTION_ATTR.exec(attrs)?.[1];
+  return block(caption ? `図：${caption}` : undefined, inner);
 };
 
 export interface MarkdownExportInput {
@@ -34,6 +65,8 @@ export const toMarkdownExport = (input: MarkdownExportInput): string => {
   const body = input.body
     .replace(IMPORT_LINE, '')
     .replace(CALLOUT, calloutToQuote)
+    .replace(SIDE, sideToMarkdown)
+    .replace(WRAPPER, wrapperToMarkdown)
     .replace(EXTRA_BLANK_LINES, '\n\n')
     .trim();
   return [

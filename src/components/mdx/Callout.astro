@@ -1,21 +1,30 @@
 ---
-// 記事の本文で使える唯一のコンポーネント（content-lint の ALLOWED_COMPONENTS）。.md 版では blockquote になる。
+// 記事の本文で使う注記（content-lint の ALLOWED_COMPONENTS）。.md 版では blockquote になる。
+import { iconSvg } from '../../lib/icons';
+
 interface Props {
   type?: 'note' | 'warning';
   title?: string;
 }
 
 const { type = 'note', title } = Astro.props;
+const icon = iconSvg(type === 'warning' ? 'triangle-alert' : 'info');
 ---
 
 <aside class:list={['callout', type]}>
-  {title && <p class="title">{title}</p>}
-  <slot />
+  <span class="icon" set:html={icon} />
+  <div class="body">
+    {title && <p class="title">{title}</p>}
+    <slot />
+  </div>
 </aside>
 
 <style>
-  /* 面の色と細い枠で囲む（左だけの太い色の線は使わない）。種類は題の色で示す */
+  /* 面の色と細い枠で囲む（左だけの太い色の線は使わない）。種類はアイコンと題の色で示す */
   .callout {
+    display: grid;
+    grid-template-columns: var(--icon-size) 1fr;
+    gap: var(--space-3);
     padding: var(--space-4);
     border: 1px solid var(--color-rule);
     border-radius: var(--radius-card);
@@ -23,12 +32,25 @@ const { type = 'note', title } = Astro.props;
     overflow-wrap: anywhere;
   }
 
+  .icon {
+    display: inline-flex;
+    align-items: center;
+    height: calc(1em * var(--leading-prose));
+    color: var(--color-key);
+  }
+
+  .icon :global(svg) {
+    width: var(--icon-size);
+    height: var(--icon-size);
+  }
+
   .warning {
     border-color: var(--color-status-review-bg);
     background: var(--color-status-review-bg);
   }
 
-  .warning .title {
+  .warning .title,
+  .warning .icon {
     color: var(--color-status-review);
   }
 

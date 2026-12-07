@@ -177,3 +177,46 @@ test('狭い画面の検証票は、日付を大きいまま、次回の見直�
   expect(wide.sameLine).toBe(false);
   expect(narrow.dateSize).toBeGreaterThanOrEqual(40);
 });
+
+test('仕組みの図は、広い画面で箱を横に並べ、狭い画面で縦に積む。どちらもアイコンを出す', async ({
+  page,
+}) => {
+  const tops = async (): Promise<readonly number[]> =>
+    page
+      .locator('.flow li')
+      .evaluateAll((items) => items.map((li) => Math.round(li.getBoundingClientRect().top)));
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/claude-code/hooks-format/');
+  await expect(page.locator('.flow li')).toHaveCount(3);
+  await expect(page.locator('.flow .item-icon svg').first()).toBeVisible();
+  expect(new Set(await tops()).size).toBe(1);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const narrow = await tops();
+  expect(narrow[1]).toBeGreaterThan(narrow[0] ?? 0);
+  expect(narrow[2]).toBeGreaterThan(narrow[1] ?? 0);
+  await expect(page.locator('.flow figcaption')).toBeVisible();
+});
+
+test('要点・前提・比較の部品は、項目ごとにアイコンを出す', async ({ page }) => {
+  await page.goto('/claude-code/hooks-format/');
+  for (const selector of ['.points li', '.facts li', '.side li']) {
+    const items = page.locator(selector);
+    await expect(items.first()).toBeVisible();
+    const withIcon = await items.evaluateAll(
+      (lis) => lis.filter((li) => li.querySelector('.item-icon svg')).length,
+    );
+    expect(withIcon).toBe(await items.count());
+  }
+});
+
+test('前提の欄は、文の中のコードで文が割れない（狭い画面で各欄が2行に収まる）', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/claude-code/hooks-format/');
+  const heights = await page
+    .locator('div.facts li')
+    .evaluateAll((lis) => lis.map((li) => li.getBoundingClientRect().height));
+  expect(heights).toHaveLength(2);
+  for (const h of heights) expect(h).toBeLessThan(90);
+});

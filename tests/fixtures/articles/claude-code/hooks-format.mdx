@@ -21,11 +21,52 @@ aiAssisted: draft-and-edit
 ---
 
 import Callout from '../../../../src/components/mdx/Callout.astro';
+import Compare from '../../../../src/components/mdx/Compare.astro';
+import Facts from '../../../../src/components/mdx/Facts.astro';
+import Flow from '../../../../src/components/mdx/Flow.astro';
+import Points from '../../../../src/components/mdx/Points.astro';
+import Side from '../../../../src/components/mdx/Side.astro';
+
+## 要点
+
+<Points>
+
+- 保存のたびに整形が走る
+- 設定は1か所だけ
+
+</Points>
+
+## 仕組み
+
+<Flow icons="message-square, file-pen, zap" caption="頼むと、書き換えのあとに整形が自動で走る">
+
+1. **頼む** 書き換えを依頼する
+2. **書き換える** ファイルを保存する
+3. **整形する** Hooks が Prettier を走らせる
+
+</Flow>
+
+<Compare>
+  <Side title="Hooks がないとき" tone="bad">
+
+  - 毎回、整形を頼む
+
+  </Side>
+  <Side title="Hooks があるとき" tone="good">
+
+  - 頼まなくても整形される
+
+  </Side>
+</Compare>
 
 ## 用意する
 
-- Prettier が入ったプロジェクト
-- JSON を読み取る `jq`
+<Facts icons="clock, package">
+
+- **所要時間** 10分
+- **用意するもの** Prettier と `jq`
+
+</Facts>
 
 ## 設定を書く
 

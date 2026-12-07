@@ -144,3 +144,24 @@
   border-inline-start: 3px solid var(--color-rule);
   color: var(--color-ink-muted);
 }
+
+/* 図と一覧の部品（Flow・Points・Facts・Side）が項目の先頭に入れるアイコン。1行目の高さにそろえる */
+.prose .item-icon {
+  position: absolute;
+  inset-inline-start: 0;
+  display: inline-flex;
+  align-items: center;
+  height: calc(1em * var(--leading-prose));
+  color: var(--color-key);
+}
+
+/* 項目の文は、アイコンの幅だけ字下げして流す（grid にすると、文の中の code や太字が別の欄に割れる） */
+.prose li:has(> .item-icon) {
+  position: relative;
+  padding-inline-start: calc(var(--icon-size) + var(--space-2));
+}
+
+.prose .item-icon svg {
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
