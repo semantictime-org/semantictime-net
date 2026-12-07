@@ -147,3 +147,21 @@ export const FEATURE_STATUS_LABEL: Readonly<Record<FeatureStatus, string>> = {
   deprecated: '非推奨',
   removed: '提供終了',
 };
+
+export interface SourceParts {
+  /** www を除いたホスト名（例: anthropic.com） */
+  readonly site: string;
+  /** パス・クエリ・アンカー。末尾のスラッシュは除く。トップのページなら空 */
+  readonly path: string;
+}
+
+const TRAILING_SLASH = /\/$/;
+
+/** 出典の URL を、見出しにするサイト名と、小さく添えるパスに分ける */
+export const sourceParts = (url: string): SourceParts => {
+  const u = new URL(url);
+  return {
+    site: u.hostname.replace(/^www\./, ''),
+    path: `${u.pathname.replace(TRAILING_SLASH, '')}${u.search}${u.hash}`,
+  };
+};

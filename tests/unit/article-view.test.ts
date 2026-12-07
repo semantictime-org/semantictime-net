@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import {
   articleHref,
+  sourceParts,
   breadcrumbsOf,
   CHANGE_LABEL,
   FEATURE_STATUS_LABEL,
@@ -89,5 +90,28 @@ describe('変更の種類と機能の状態の表示名', () => {
   test('すべての値に日本語の名前がある', () => {
     for (const c of CHANGE_CATEGORIES) expect(CHANGE_LABEL[c]).toBeTruthy();
     for (const s of FEATURE_STATUS) expect(FEATURE_STATUS_LABEL[s]).toBeTruthy();
+  });
+});
+
+describe('sourceParts', () => {
+  test('出典の URL を、サイト名（www を除く）とパスに分ける', () => {
+    expect(sourceParts('https://www.anthropic.com/engineering/building-effective-agents')).toEqual({
+      site: 'anthropic.com',
+      path: '/engineering/building-effective-agents',
+    });
+  });
+
+  test('末尾のスラッシュを除き、トップのページはパスを空にする', () => {
+    expect(sourceParts('https://code.claude.com/docs/en/hooks/')).toEqual({
+      site: 'code.claude.com',
+      path: '/docs/en/hooks',
+    });
+    expect(sourceParts('https://example.com/')).toEqual({ site: 'example.com', path: '' });
+  });
+
+  test('アンカーとクエリも、パスのあとに残す', () => {
+    expect(sourceParts('https://code.claude.com/docs/en/changelog#2-1-321').path).toBe(
+      '/docs/en/changelog#2-1-321',
+    );
   });
 });
