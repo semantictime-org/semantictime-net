@@ -64,3 +64,38 @@ test('test 環境のビルドは canonical と JSON-LD を持ち、noindex も�
   await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
   await expect(page.locator('script[data-cf-beacon]')).toHaveCount(0);
 });
+
+test('書体を読み込む前も、欧文が大きく崩れない（代替の書体を日本語の書体の幅で拡大しない）', async ({
+  browser,
+}) => {
+  const measure = async (blockFonts: boolean) => {
+    const page = await browser.newPage();
+    if (blockFonts) await page.route('**/_astro/fonts/**', (route) => route.abort());
+    await page.goto('/');
+    const widths = await page.evaluate(async () => {
+      const width = async (font: string, text: string) => {
+        // 読み込めるときは読み込みを待つ（読み込めないときは失敗して代替の書体のまま測る）
+        await document.fonts.load(font, text).catch(() => []);
+        const span = document.createElement('span');
+        span.style.cssText = `position:absolute;white-space:nowrap;font:${font}`;
+        span.textContent = text;
+        document.body.append(span);
+        const w = span.getBoundingClientRect().width;
+        span.remove();
+        return w;
+      };
+      const body = getComputedStyle(document.body).fontFamily;
+      const heading = getComputedStyle(document.querySelector('h1') ?? document.body).fontFamily;
+      return {
+        body: await width(`16px ${body}`, 'PowerShell Claude Code'),
+        heading: await width(`900 32px ${heading}`, 'Claude Code'),
+      };
+    });
+    await page.close();
+    return widths;
+  };
+  const loaded = await measure(false);
+  const blocked = await measure(true);
+  expect(blocked.body / loaded.body).toBeLessThan(1.3);
+  expect(blocked.heading / loaded.heading).toBeLessThan(1.3);
+});

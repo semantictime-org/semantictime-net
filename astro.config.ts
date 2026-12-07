@@ -49,6 +49,9 @@ export default defineConfig({
       styles: ['normal'],
       subsets: ['japanese', 'latin'],
       fallbacks: ['sans-serif'],
+      // 代替の書体を、日本語の字の幅に合わせて拡大しない。Astro は Arial を約2倍に広げて合わせるため、
+      // 読み込み終わるまでの間、欧文だけが2倍ほどの大きさで出てしまう（日本語は OS の書体で出るので影響しない）
+      optimizedFallbacks: false,
     },
     {
       // 本文はかなを等幅で組む Noto Sans JP（デジタル庁のデザインシステムと同じ）。
@@ -60,6 +63,9 @@ export default defineConfig({
       styles: ['normal'],
       subsets: ['japanese', 'latin'],
       fallbacks: ['Hiragino Sans', 'Yu Gothic Medium', 'Meiryo', 'sans-serif'],
+      // 代替の書体を、日本語の字の幅に合わせて拡大しない。Astro は Arial を約2倍に広げて合わせるため、
+      // 読み込み終わるまでの間、欧文だけが2倍ほどの大きさで出てしまう（日本語は OS の書体で出るので影響しない）
+      optimizedFallbacks: false,
     },
     {
       name: 'IBM Plex Mono',
