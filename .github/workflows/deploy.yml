@@ -39,6 +39,7 @@ jobs:
         with:
           path: node_modules/.astro/fonts
           key: astro-fonts-${{ hashFiles('astro.config.ts') }}
+          restore-keys: astro-fonts-
       - name: Publish dates (deploy mode)
         run: |
           base="$(git rev-parse -q --verify refs/tags/deployed || git rev-list --max-parents=0 HEAD)"
