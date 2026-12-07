@@ -51,13 +51,15 @@ export default defineConfig({
       fallbacks: ['sans-serif'],
     },
     {
-      name: 'BIZ UDPGothic',
-      cssVariable: '--font-biz-ud-face',
+      // 本文はかなを等幅で組む Noto Sans JP（デジタル庁のデザインシステムと同じ）。
+      // 読み込めないときは OS の日本語書体を使う（Windows の游ゴシックは Medium を名指しする。Regular は細く見えるため）
+      name: 'Noto Sans JP',
+      cssVariable: '--font-noto-sans-jp-face',
       provider: fontProviders.google(),
       weights: [400, 700],
       styles: ['normal'],
       subsets: ['japanese', 'latin'],
-      fallbacks: ['sans-serif'],
+      fallbacks: ['Hiragino Sans', 'Yu Gothic Medium', 'Meiryo', 'sans-serif'],
     },
     {
       name: 'IBM Plex Mono',

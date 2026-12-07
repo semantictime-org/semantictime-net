@@ -20,6 +20,9 @@ body {
   font-family: var(--font-body);
   font-size: var(--text-body);
   line-height: var(--leading-body);
+  /* 行頭の禁則を厳しくし（「ー」「っ」を行頭に置かない）、和文と欧文・数字の間に四分アキを入れる（JLREQ 3.2.6） */
+  line-break: strict;
+  text-autospace: normal;
 }
 
 /* 本文が短いページでも、フッターを画面の下端に置く */
@@ -71,6 +74,7 @@ kbd,
 samp,
 pre {
   font-family: var(--font-data);
+  text-autospace: no-autospace;
 }
 
 /* 動きを減らす設定では、すべての動きを止めて完成した状態を見せる（T085） */

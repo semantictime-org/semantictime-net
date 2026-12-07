@@ -43,14 +43,17 @@
   /* 書体（--font-*-face と代替の書体は astro.config.ts の fonts が /fonts.css で定義する） */
   --font-display: var(--font-anton-face);
   --font-headline: var(--font-zen-kaku-face);
-  --font-body: var(--font-biz-ud-face);
+  --font-body: var(--font-noto-sans-jp-face);
   --font-data: var(--font-plex-mono-face);
   --weight-headline: 900;
   --tracking-display: 0.01em;
   --tracking-headline: -0.04em;
   --text-body: 16px;
+  /* 記事の本文は、広い画面で 1 段大きくする（デジタル庁のトークン Std-17N-170 と同じ 17px） */
+  --text-body-wide: 17px;
   --text-data: 13px;
-  --text-small: 12px;
+  /* 日本語は 12px だと画数の多い漢字がつぶれるので、小さな文字も 13px を下限にする */
+  --text-small: 13px;
   --text-tiny: 10px;
   --text-ticket-date: clamp(40px, 4.2cqi, 56px);
   --text-hero-en: clamp(56px, 9cqi, 120px);
@@ -64,13 +67,15 @@
   --text-station: 30px;
   --text-step: 26px;
   --text-lead: 16px;
-  --text-nav: 13px;
+  --text-nav: 14px;
   --text-brand: 25px;
   --text-brand-narrow: 21px;
   --tracking-brand: -0.06em;
-  --text-section-ja: 22px;
+  --text-section-ja: 24px;
   --text-section-en: clamp(52px, 7.6cqi, 104px);
-  --leading-body: 1.9;
+  --leading-body: 1.8;
+  /* 1行が40字に近い記事の本文は、行を追いやすいよう行間を広げる（JLREQ：行が長いほど全角アキに近づける） */
+  --leading-prose: 1.9;
   --leading-heading: 1.4;
 
   /* 角丸 */
@@ -97,6 +102,8 @@
   --space-8: 32px;
   --space-10: 44px;
   --measure: 40em;
+  /* 段落の間。行の間（字の大きさ × 0.8〜0.9）より広くし、段落の切れ目を見せる */
+  --space-flow: 1.25em;
 
   /* 動き */
   --duration-fast: 150ms;

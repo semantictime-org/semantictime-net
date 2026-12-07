@@ -111,6 +111,8 @@ const hasSide = Astro.slots.has('side');
     margin: var(--space-4) 0 0;
     color: var(--color-on-band-muted);
     font-size: var(--text-lead);
+    /* 短い説明文なので、語の途中（「ロ／グイン」）で折り返さず、文節で折り返す */
+    word-break: auto-phrase;
   }
 
   /* 帯そのもの（コンテナ自身）は自分の幅を問い合わせられないので、画面の幅で切り替える */

@@ -74,3 +74,50 @@ test('本文の表のセルに、列の見出しが付く', async ({ page }) => 
   const labels = await page.locator('.prose td[data-label]').count();
   expect(labels).toBeGreaterThan(0);
 });
+
+// 日本語の本文の組み方（DESIGN.md「Typography」）。デジタル庁のデザインシステムなどに合わせた値
+for (const [width, size] of [
+  [390, 16],
+  [1280, 17],
+] as const) {
+  test(`幅 ${width}px では、本文を ${size}px・1行40字以内・段落の間を行間より広く組む`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/claude-code/hooks-format/');
+    await expect(page.locator('.prose > * + p').first()).toBeVisible();
+    const p = await page.evaluate(() => {
+      const el = document.querySelector('.prose > * + p') ?? document.body;
+      const cs = getComputedStyle(el);
+      return {
+        size: parseFloat(cs.fontSize),
+        leading: parseFloat(cs.lineHeight) / parseFloat(cs.fontSize),
+        gap: parseFloat(cs.marginBlockStart),
+        width: el.getBoundingClientRect().width,
+        autospace: cs.getPropertyValue('text-autospace'),
+      };
+    });
+    expect(p.size).toBe(size);
+    expect(p.leading).toBeGreaterThanOrEqual(1.7);
+    expect(p.width / p.size).toBeLessThanOrEqual(40);
+    expect(p.gap).toBeGreaterThan(p.size * (p.leading - 1));
+    expect(p.autospace).toBe('normal');
+  });
+}
+
+test('小さな文字も 13px を下回らない', async ({ page }) => {
+  await page.goto('/claude-code/settings-reference/');
+  const smallest = await page.evaluate(() =>
+    Math.min(
+      ...[...document.querySelectorAll('main *, header *')]
+        .filter(
+          (e) =>
+            e.checkVisibility() &&
+            [...e.childNodes].some((n) => n.nodeType === 3 && (n.textContent ?? '').trim()),
+        )
+        .filter((e) => !e.closest('[aria-hidden="true"]'))
+        .map((e) => parseFloat(getComputedStyle(e).fontSize)),
+    ),
+  );
+  expect(smallest).toBeGreaterThanOrEqual(13);
+});

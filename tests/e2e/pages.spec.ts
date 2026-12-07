@@ -39,7 +39,7 @@ test('書体は外部の /fonts.css から読み込み、見出しと本文に D
     ).length,
   }));
   expect(families.heading).toContain('Zen Kaku Gothic New');
-  expect(families.body).toContain('BIZ UDPGothic');
+  expect(families.body).toContain('Noto Sans JP');
   expect(families.inlineFontFaces).toBe(0);
 });
 
