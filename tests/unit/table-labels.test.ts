@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { labelTableCells } from '../../src/lib/table-labels';
+import { keepCodeWords, labelTableCells } from '../../src/lib/table-labels';
 
 const table = (head: readonly string[], rows: readonly (readonly string[])[]): string =>
   `<thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead>` +
@@ -56,5 +56,23 @@ describe('表のセルに列の見出しを付ける（狭い画面で行ごと�
   test('見出しのない表はそのまま返す', () => {
     const html = '<tbody><tr><td>a</td></tr></tbody>';
     expect(labelTableCells(html)).toBe(html);
+  });
+});
+
+describe('セルの中のコードを、空白で区切った語ごとにまとめる（「-o」の「-」の後ろで折らないため）', () => {
+  test('語ごとに span で包み、間の空白は残す', () => {
+    expect(keepCodeWords('<td><code>curl -o a.cmd</code></td>')).toBe(
+      '<td><code><span class="code-word">curl</span> <span class="code-word">-o</span> <span class="code-word">a.cmd</span></code></td>',
+    );
+  });
+
+  test('文字の参照（&amp;）は1つの語の中に残す', () => {
+    expect(keepCodeWords('<code>a &amp;&amp; b</code>')).toBe(
+      '<code><span class="code-word">a</span> <span class="code-word">&amp;&amp;</span> <span class="code-word">b</span></code>',
+    );
+  });
+
+  test('コードの外の文字は変えない', () => {
+    expect(keepCodeWords('<td>a -o b</td>')).toBe('<td>a -o b</td>');
   });
 });
