@@ -262,3 +262,31 @@ test('広い画面の表は、本文の幅いっぱいに組む', async ({ page 
   ]);
   expect(Math.round(table?.width ?? 0)).toBe(Math.round(prose?.width ?? -1));
 });
+
+test('表の中のコマンドは、狭い画面でも語の途中（「-o」の「-」の後ろ）で折らない', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto('/claude-code/settings-reference/');
+  const words = page.locator('.prose td .code-word');
+  await expect(words.filter({ hasText: /^-o$/ })).toHaveCount(1);
+  const lines = await words.evaluateAll((spans) =>
+    spans.map((s) => [s.textContent, s.getClientRects().length] as const),
+  );
+  for (const [, count] of lines) expect(count).toBe(1);
+});
+
+test('狭い画面の記事は、帯の説明文を出さず、1画面目に要点の見出しと1つ目の項目の頭を入れる', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/claude-code/hooks-format/');
+  await expect(page.locator('.hero .lead')).toBeHidden();
+  const heading = await page.locator('.prose h2').first().boundingBox();
+  const first = await page.locator('.prose li').first().boundingBox();
+  expect((heading?.y ?? 9999) + (heading?.height ?? 0)).toBeLessThanOrEqual(844);
+  expect(first?.y ?? 9999).toBeLessThan(844);
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(page.locator('.hero .lead')).toBeVisible();
+});

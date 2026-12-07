@@ -29,3 +29,15 @@ export const labelTableCells = (html: string): string => {
       .join(''),
   );
 };
+
+const INLINE_CODE = /<code>([^<]*)<\/code>/g;
+const WORD = /\S+/g;
+
+/** セルの中のコードを、空白で区切った語ごとに span で包む。
+ * ブラウザーは「-」の後ろで行を折るので、狭い画面で「-o」が「-」と「o」に割れる。語の中では折らないよう CSS（prose.css の .code-word）で止める */
+export const keepCodeWords = (html: string): string =>
+  html.replace(
+    INLINE_CODE,
+    (_, code: string) =>
+      `<code>${code.replace(WORD, (word) => `<span class="code-word">${word}</span>`)}</code>`,
+  );

@@ -103,6 +103,13 @@
   overflow-wrap: anywhere;
 }
 
+/* セルの中のコードは語の中で折らない（「-o」を「-」と「o」に割らない）。1行に入らない長い語だけ、語の中で折る */
+.prose td .code-word {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
 /* 狭い欄では、表を行ごとのカードに組み替える。1つ目のセルを題にし、2つ目からは列の見出し（data-label）を上に添える */
 @container prose (max-width: 560px) {
   .prose table,
