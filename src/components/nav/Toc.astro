@@ -13,22 +13,30 @@ const { headings, title, numbered } = Astro.props;
 const items = headings.filter((h) => h.depth === 2);
 ---
 
-<nav class="toc" aria-label={title}>
-  <p class="toc-title">{title}</p>
-  <ol>
-    {items.map((h, i) => (
+<details class="toc">
+  <summary class="toc-title">
+    {title}
+    <span class="count">（{items.length + 1} 項目）</span>
+  </summary>
+  <p class="toc-title toc-title-wide" aria-hidden="true">
+    {title}
+  </p>
+  <nav aria-label={title}>
+    <ol>
+      {items.map((h, i) => (
+        <li>
+          <a href={`#${h.slug}`}>
+            {numbered && <span class="no">{String(i + 1).padStart(2, '0')}</span>}
+            {h.text}
+          </a>
+        </li>
+      ))}
       <li>
-        <a href={`#${h.slug}`}>
-          {numbered && <span class="no">{String(i + 1).padStart(2, '0')}</span>}
-          {h.text}
-        </a>
+        <a href="#history">検証の履歴・出典</a>
       </li>
-    ))}
-    <li>
-      <a href="#history">検証の履歴・出典</a>
-    </li>
-  </ol>
-</nav>
+    </ol>
+  </nav>
+</details>
 
 <style>
   .toc {
@@ -38,6 +46,67 @@ const items = headings.filter((h) => h.depth === 2);
   .toc-title {
     margin: 0 0 var(--space-3);
     font-weight: 700;
+  }
+
+  /* 狭い画面では、目次をたたんで本文を早く見せる（押すと開く） */
+  summary {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    min-height: 44px;
+    margin: 0;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::after {
+    content: '';
+    width: 0.5em;
+    height: 0.5em;
+    margin-inline-start: auto;
+    border-block-end: 2px solid currentColor;
+    border-inline-end: 2px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform var(--duration-fast) var(--ease-out-expo);
+  }
+
+  .toc[open] summary::after {
+    transform: rotate(-135deg);
+  }
+
+  .toc[open] summary {
+    margin-block-end: var(--space-3);
+  }
+
+  .count {
+    color: var(--color-ink-muted);
+    font-weight: 400;
+  }
+
+  .toc-title-wide {
+    display: none;
+  }
+
+  /* 広い画面では横に置くので、いつも開いておき、たたむボタンは出さない。
+     ::details-content に対応しないブラウザーでは、どの幅でもたたんだまま（押せば開く）にする */
+  @supports selector(::details-content) {
+    @container (min-width: 861px) {
+      summary {
+        display: none;
+      }
+
+      .toc::details-content {
+        content-visibility: visible;
+      }
+
+      .toc-title-wide {
+        display: block;
+      }
+    }
   }
 
   ol {

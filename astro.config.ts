@@ -68,7 +68,16 @@ export default defineConfig({
       weights: [400, 500],
       styles: ['normal'],
       subsets: ['latin'],
-      fallbacks: ['ui-monospace', 'monospace'],
+      // 等幅の欄（パンくず、記事の情報）に混じる日本語は、等幅の書体にないので代わりの書体で出る。
+      // monospace に任せると Windows では MS ゴシックになるため、本文と同じ日本語の書体を先に置く
+      fallbacks: [
+        'Noto Sans JP',
+        'Hiragino Sans',
+        'Yu Gothic Medium',
+        'Meiryo',
+        'ui-monospace',
+        'monospace',
+      ],
     },
   ],
 });
