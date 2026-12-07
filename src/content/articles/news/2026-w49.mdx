@@ -1,0 +1,267 @@
+---
+title: 第49週（11月30日〜12月6日）の公式の変更
+description: 2026年11月30日〜12月6日に各社が公式に発表した変更のうち、知っておきたい32件を一次情報で確かめてまとめました。対応が必要なのは、Claude API・Claude Code・Claude アプリ・OpenAI API・Codex・Gemini API・Gemini CLI の18件です。
+type: news
+verification: sources
+roles: [developer, business]
+level: beginner
+draft: true
+publishedAt: 2026-12-08
+verifiedAt: 2026-12-08
+sources:
+  - https://platform.claude.com/docs/en/release-notes/overview
+  - https://claude.com/resources/articles/claude-projects-beta-on-team-and-enterprise
+  - https://code.claude.com/docs/en/changelog
+  - https://developers.openai.com/api/docs/deprecations
+  - https://claude.com/resources/articles/claude-managed-agents-for-amazon-bedrock
+  - https://claude.com/docs/cowork/changelog
+  - https://github.com/openai/codex/releases/tag/rust-v0.173.0
+  - https://aistudio.google.com/docs/changelog
+  - https://openai.com/index/bringing-dots-to-more-people-in-chatgpt
+  - https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/
+  - https://github.com/google-gemini/gemini-cli/releases/tag/v0.72.0
+  - https://developers.openai.com/api/docs/guides/health-alerts
+  - https://github.com/openai/codex/releases/tag/rust-v0.174.0
+  - https://docs.bfl.ml/release-notes
+owner: shizukukai
+aiAssisted: draft
+changes:
+  - date: 2026-11-30
+    product: claude-api
+    breaking: true
+    category: removal
+    title: 'Sonnet 4.5 の提供が終わり、API で呼ぶとエラーになる'
+    url: https://platform.claude.com/docs/en/release-notes/overview
+  - date: 2026-11-30
+    product: claude-api
+    breaking: true
+    category: removal
+    title: 'Opus 4.8 の fast モードがなくなった'
+    url: https://platform.claude.com/docs/en/release-notes/overview
+  - date: 2026-11-30
+    product: claude-app
+    breaking: false
+    category: feature
+    title: '1つの依頼を並行して進める新しいプロジェクトが、Team・Enterprise でベータに'
+    url: https://claude.com/resources/articles/claude-projects-beta-on-team-and-enterprise
+  - date: 2026-11-30
+    product: claude-code
+    breaking: true
+    category: change
+    title: '--allowedTools に複数の値を並べると、起動が止まることがある'
+    url: https://code.claude.com/docs/en/changelog#2-1-333
+  - date: 2026-11-30
+    product: claude-code
+    breaking: true
+    category: change
+    title: 'SDK のセッションが、終わったあとにバックグラウンドの処理を止めるようになった'
+    url: https://code.claude.com/docs/en/changelog#2-1-333
+  - date: 2026-11-30
+    product: openai-api
+    breaking: true
+    category: removal
+    title: 'Prompts API・Evals・Agent Builder の提供が終わった'
+    url: https://developers.openai.com/api/docs/deprecations
+  - date: 2026-12-01
+    product: claude-api
+    breaking: false
+    category: feature
+    title: 'Amazon Bedrock で Claude Managed Agents がベータになった'
+    url: https://claude.com/resources/articles/claude-managed-agents-for-amazon-bedrock
+  - date: 2026-12-01
+    product: claude-code
+    breaking: false
+    category: change
+    title: '1M のコンテキストのモデルで、自動の圧縮が約40万トークンで始まるようになった'
+    url: https://code.claude.com/docs/en/changelog#2-1-334
+  - date: 2026-12-01
+    product: claude-app
+    breaking: true
+    category: change
+    title: 'デスクトップアプリのクラッシュの報告が、claude.ai に送られるようになった'
+    url: https://claude.com/docs/cowork/changelog
+  - date: 2026-12-01
+    product: claude-app
+    breaking: true
+    category: change
+    title: 'ローカルの MCP サーバーが、決まったフォルダで起動するようになった'
+    url: https://claude.com/docs/cowork/changelog
+  - date: 2026-12-01
+    product: claude-app
+    breaking: true
+    category: change
+    title: 'Bedrock の API キーで使うと、料金の高い地域のプロファイルが既定になった'
+    url: https://claude.com/docs/cowork/changelog
+  - date: 2026-12-01
+    product: openai-api
+    breaking: true
+    category: removal
+    title: 'gpt-image-1-mini と gpt-image-1.5 の提供が終わった'
+    url: https://developers.openai.com/api/docs/deprecations
+  - date: 2026-12-01
+    product: openai-api
+    breaking: true
+    category: deprecation
+    title: 'gpt-realtime-2 と gpt-live-1 が、2027年6月1日に終わる'
+    url: https://developers.openai.com/api/docs/deprecations
+  - date: 2026-12-01
+    product: codex
+    breaking: false
+    category: change
+    title: 'Codex が MCP の接続を共有し、hook の失敗でツールを止められるようになった'
+    url: https://github.com/openai/codex/releases/tag/rust-v0.173.0
+  - date: 2026-12-01
+    product: gemini-api
+    breaking: true
+    category: deprecation
+    title: 'gemini-2.5-pro の呼び出しが、Gemini 3.8 Flash に回されるようになった'
+    url: https://aistudio.google.com/docs/changelog
+  - date: 2026-12-01
+    product: gemini-api
+    breaking: true
+    category: deprecation
+    title: 'gemini-2.5-flash の呼び出しが、3.5 Flash-Lite に回されるようになった'
+    url: https://aistudio.google.com/docs/changelog
+  - date: 2026-12-01
+    product: gemini-api
+    breaking: true
+    category: deprecation
+    title: 'Gemini 4 Argon は、12月15日から Carbon に回される'
+    url: https://aistudio.google.com/docs/changelog
+  - date: 2026-12-01
+    product: gemini-api
+    breaking: false
+    category: change
+    title: 'Gemini 4 Carbon と Argon の導入価格が終わった'
+    url: https://aistudio.google.com/docs/changelog
+  - date: 2026-12-02
+    product: claude-code
+    breaking: true
+    category: change
+    title: 'ssh.bitbucket.org を Bitbucket Cloud として扱うようになった'
+    url: https://code.claude.com/docs/en/changelog#2-1-335
+  - date: 2026-12-02
+    product: chatgpt
+    breaking: false
+    category: feature
+    title: '先回りして手伝う dots が、世界中の Plus で使えるようになった'
+    url: https://openai.com/index/bringing-dots-to-more-people-in-chatgpt
+  - date: 2026-12-02
+    product: gemini-api
+    breaking: false
+    category: feature
+    title: '音声対話の Gemini 4 Live と、通訳の Live Translate が出た'
+    url: https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/
+  - date: 2026-12-02
+    product: gemini
+    breaking: false
+    category: feature
+    title: 'Gemini アプリの音声の会話が、Gemini 4 Live になった'
+    url: https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/
+  - date: 2026-12-02
+    product: gemini-cli
+    breaking: true
+    category: change
+    title: 'v0.72.0 で、A2A サーバーにトークンでの認証が必須になった'
+    url: https://github.com/google-gemini/gemini-cli/releases/tag/v0.72.0
+  - date: 2026-12-03
+    product: claude-api
+    breaking: false
+    category: feature
+    title: 'Claude Platform を Terraform で管理できるようになった（ベータ）'
+    url: https://platform.claude.com/docs/en/release-notes/overview
+  - date: 2026-12-03
+    product: openai-api
+    breaking: false
+    category: feature
+    title: '指標がしきい値を超えると知らせる Health alerts が加わった'
+    url: https://developers.openai.com/api/docs/guides/health-alerts
+  - date: 2026-12-03
+    product: codex
+    breaking: true
+    category: change
+    title: 'codex exec が、設定した承認のルールに従うようになった'
+    url: https://github.com/openai/codex/releases/tag/rust-v0.174.0
+  - date: 2026-12-03
+    product: codex
+    breaking: false
+    category: feature
+    title: 'codex --cloud で、ターミナルから Cloud のチャットを始められるようになった'
+    url: https://github.com/openai/codex/releases/tag/rust-v0.174.0
+  - date: 2026-12-03
+    product: gemini-api
+    breaking: false
+    category: feature
+    title: '会話の途中で、システムの指示やツールを差し替えられるようになった（プレビュー）'
+    url: https://aistudio.google.com/docs/changelog
+  - date: 2026-12-03
+    product: flux
+    breaking: false
+    category: feature
+    title: '画像の生成と編集の FLUX 3.1 Image が、API で一般提供になった'
+    url: https://docs.bfl.ml/release-notes
+  - date: 2026-12-04
+    product: claude-code
+    breaking: true
+    category: change
+    title: 'auto モードで確かめられない操作があると、claude -p が失敗として終わるようになった'
+    url: https://code.claude.com/docs/en/changelog#2-1-337
+  - date: 2026-12-04
+    product: claude-app
+    breaking: true
+    category: change
+    title: 'managedMcpServers のヘッダーを、指定した URL のホストにだけ送るようになった'
+    url: https://claude.com/docs/cowork/changelog
+  - date: 2026-12-04
+    product: gemini-api
+    breaking: false
+    category: change
+    title: 'Gemini 4 の暗黙のキャッシュが、最大12時間残るようになった'
+    url: https://aistudio.google.com/docs/changelog
+---
+
+import Points from '../../../components/mdx/Points.astro';
+
+## 要点
+
+<Points icons="triangle-alert, list-checks, sparkles, search">
+
+- Claude Sonnet 4.5 や、OpenAI の gpt-image-1.5 などの提供が終わりました。
+- 対応が必要な変更は18件です。古いモデルを API で呼んでいる人と、Claude のデスクトップアプリを管理する人が中心です。
+- Claude の新しいプロジェクト（ベータ）、音声の Gemini 4 Live、FLUX 3.1 Image が登場しました。
+- Sora には、この週の公式の変更は見つかりませんでした。Midjourney は、公式の更新情報を確かめられていません。
+
+</Points>
+
+## 対応が必要な人
+
+自分の使い方に当てはまる行があれば、右の対応をしてください。詳しい条件は、下の「公式の変更」の表から、各社の発表で確かめられます。
+
+| 当てはまる使い方                                                                            | 対応                                                                             |
+| ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Claude API で `claude-sonnet-4-5` を指定している                                            | モデル ID を Sonnet 5.5 に変えます                                               |
+| Claude API で `claude-opus-4-8` に `speed: "fast"` を付けている（Managed Agents を含む）    | `speed` を外すか、Opus 5.5 に移ります                                            |
+| Claude Code の `--allowedTools`・`--tools` に、複数の値を分けて渡している                   | `--allowedTools "Read,Edit"` のように、1つの値にまとめます                       |
+| SDK や `claude -p` で、呼び出し側が終わったあともバックグラウンドの処理を動かしている       | 前の動きが要るなら、`CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` を設定します        |
+| 自前のランナーで `--git-ssh-rewrite ssh.bitbucket.org` を使っている                         | 利用者の Claude Code より先に、ランナーを更新します                              |
+| `claude -p` や SDK を auto モードで動かし、終了コードで成否を見ている                       | 前の動きに戻すなら、`CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR=1` を設定します |
+| Claude のデスクトップアプリが外へ送る先を、社内の決まりで管理している                       | 送らせないなら、`disableEssentialTelemetry` を `true` にします                   |
+| Claude のデスクトップアプリのローカル MCP サーバーの設定に、相対パスを書いている            | パスをすべて絶対パスに書き換えます                                               |
+| Claude のデスクトップアプリを Bedrock の API キーで使い、`inferenceModels` を設定していない | 使うモデルとプロファイルを `inferenceModels` に書きます                          |
+| `managedMcpServers` の認証ヘッダーを、転送先の別のホストにも送る前提にしている              | 各 `url` を、認証が要るホストに直接向けます                                      |
+| OpenAI API の保存済みのプロンプト（`/v1/prompts`）・Evals・Agent Builder を使っていた       | プロンプトはコードに移します。エージェントは Agents SDK などで作り直します       |
+| OpenAI API で `gpt-image-1-mini`・`gpt-image-1.5`・`chatgpt-image-latest` を指定している    | `gpt-image-2.6-sunburst` か `gpt-image-2.6-flare` に替えます                     |
+| OpenAI API で `gpt-realtime-2`・`gpt-live-1` を指定している                                 | 2027年6月1日までに、`gpt-realtime-2.1`・`gpt-live-1.1` に替えます                |
+| CI などで、人の承認を求める設定のまま `codex exec` を動かしている                           | 承認を人に求めない設定になっているかを確かめます。対話が要る承認は断られます     |
+| Gemini API で `gemini-2.5-pro`・`gemini-2.5-flash` を指定している                           | 別のモデルに回され、その料金になっています。モデル名を書き換え、出力を確かめます |
+| Gemini API で `gemini-4-argon` を指定している                                               | 12月15日から Carbon に回されます。費用と応答の時間を見ておきます                 |
+| Gemini CLI の `a2a-server` を、ほかのツールから呼んでいる                                   | 呼び出し側に Bearer トークンを設定します                                         |
+
+## 日付の見方
+
+<Points icons="clock, list-checks">
+
+- 日付は、各社の発表に書かれた日付です。多くは米国時間なので、日本時間では翌日のことがあります。
+- 変更は日付の順に並べています。製品や破壊的な変更で絞り込めます。
+
+</Points>
