@@ -1,9 +1,9 @@
 ---
 // 本文の表（MDX の table を差し替える）。横にスクロールする枠で包み、キーボードでも届くようにする。
 // 狭い画面で行ごとのカードに組み替えるため、各セルに列の見出しを data-label として付ける（prose.css）。
-import { labelTableCells } from '../../lib/table-labels';
+import { keepCodeWords, labelTableCells } from '../../lib/table-labels';
 
-const rows = labelTableCells(await Astro.slots.render('default'));
+const rows = keepCodeWords(labelTableCells(await Astro.slots.render('default')));
 ---
 
 <div class="table-scroll" tabindex="0" role="group" aria-label="表（横にスクロールできます）">
