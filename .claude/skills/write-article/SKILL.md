@@ -68,7 +68,7 @@ aiAssisted: draft # Claude が下書きしたら draft。人が大きく書き�
     - 所要時間・用意するもの・前に読む記事 → `<Facts icons="clock, package, …">` で `**所要時間** 10分` の形の箇条書きを包む。
     - 前と後、ないときとあるとき → `<Compare>` の中に `<Side title="…" tone="bad">` と `<Side title="…" tone="good">`。
     - アイコンの名前は `src/lib/icons.ts` の一覧から選ぶ。知らない名前はビルドで失敗する。
-    - 部品の中の一覧の前後には空行を入れる（入れないと Markdown として読まれない）。部品はファイルの先頭で `import` する（例は `tests/fixtures/articles/claude-code/hooks-format.mdx`）。
+    - 部品の中の一覧の前後には空行を入れる（入れないと Markdown として読まれない）。`<Compare>` と `<Side>` は字下げしない（字下げと一覧の位置がずれると、MDX が読み違えてビルドが止まる）。部品はファイルの先頭で `import` する（例は `tests/fixtures/articles/claude-code/hooks-format.mdx`）。
   - 矢印や全角の空白でそろえたコードブロックの図は使わない（Flow にする）。
   - 表は2〜3列にとどめ、1列目を「その行の題」にする（狭い画面では行ごとのカードになる）。
   - 用語は読者が検索する言葉で書く（インストール、権限、外部ツール）。言い換えるなら、最初の1回は元の言葉を添える。
