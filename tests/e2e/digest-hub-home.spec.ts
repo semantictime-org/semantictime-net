@@ -30,6 +30,19 @@ test('「対応が必要な人」は行ごとに確認の印を付けられ、�
   await expect(progress).toHaveText('2 件すべて確認済み');
 });
 
+test('ニュースの冒頭に全体像の図：件数と、製品ごとの横棒（破壊的な変更を分けて）を出す', async ({
+  page,
+}) => {
+  await page.goto('/news/week-46/');
+  const overview = page.locator('[data-change-overview]');
+  await expect(overview.locator('.stats dd')).toHaveText(['3 件', '1 件', '3']);
+  await expect(overview.locator('.bars li')).toHaveCount(3);
+  await expect(overview.locator('.bars li').first()).toContainText('1 件（破壊的 1）');
+  const bar = await overview.locator('.bars rect.breaking').first().boundingBox();
+  expect(bar?.width ?? 0).toBeGreaterThan(10);
+  await expect(overview.locator('figcaption')).toHaveText('種類別：新機能 1・変更 1・削除 1');
+});
+
 test.describe('JS が無効のとき', () => {
   test.use({ javaScriptEnabled: false });
 
