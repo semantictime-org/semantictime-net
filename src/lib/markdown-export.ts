@@ -8,7 +8,7 @@ const CALLOUT = /<Callout\b([^>]*)>([\s\S]*?)<\/Callout>/g;
 const TITLE_ATTR = /\btitle="([^"]*)"/;
 const CAPTION_ATTR = /\bcaption="([^"]*)"/;
 const SIDE = /^[ \t]*<Side\b([^>]*)>([\s\S]*?)^[ \t]*<\/Side>/gm;
-const WRAPPER = /^[ \t]*<(Flow|Points|Facts|Compare)\b([^>]*)>([\s\S]*?)^[ \t]*<\/\1>/gm;
+const WRAPPER = /^[ \t]*<(Flow|Points|Facts|Compare|Stack|Nest)\b([^>]*)>([\s\S]*?)^[ \t]*<\/\1>/gm;
 const LEADING_SPACE = /^[ \t]*/;
 const EXTRA_BLANK_LINES = /\n{3,}/g;
 

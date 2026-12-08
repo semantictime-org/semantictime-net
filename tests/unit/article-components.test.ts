@@ -3,8 +3,10 @@ import { describe, expect, test } from 'vitest';
 import DisclosureBox from '../../src/components/disclosure/DisclosureBox.astro';
 import Callout from '../../src/components/mdx/Callout.astro';
 import Flow from '../../src/components/mdx/Flow.astro';
+import Nest from '../../src/components/mdx/Nest.astro';
 import Points from '../../src/components/mdx/Points.astro';
 import Side from '../../src/components/mdx/Side.astro';
+import Stack from '../../src/components/mdx/Stack.astro';
 import StatusBanner from '../../src/components/status/StatusBanner.astro';
 import VerificationBadge from '../../src/components/verification/VerificationBadge.astro';
 import { disclosureOf, verificationRecordOf } from '../../src/lib/article-meta';
@@ -73,7 +75,8 @@ describe('DisclosureBox（T079）', () => {
 });
 
 describe('図と構造の部品', () => {
-  const list = '<ol><li><strong>頼む</strong> 依頼を書く</li><li><strong>整形</strong> 自動で走る</li></ol>';
+  const list =
+    '<ol><li><strong>頼む</strong> 依頼を書く</li><li><strong>整形</strong> 自動で走る</li></ol>';
 
   test('Flow は一覧を図にし、項目ごとのアイコンと図の説明を付ける', async () => {
     const html = await container.renderToString(Flow, {
@@ -84,6 +87,27 @@ describe('図と構造の部品', () => {
     expect(html.match(/class="item-icon"/g)).toHaveLength(2);
     expect(html).toContain('<figcaption');
     expect(html).toContain('頼むと整形が走る');
+  });
+
+  test('Stack は一覧を積み重ねた層にし、空きの帯と図の説明を付ける', async () => {
+    const html = await container.renderToString(Stack, {
+      props: { icons: 'file-text, message-square', caption: '机に積み上がる', rest: 'まだ空き' },
+      slots: { default: '<ul><li>一</li><li>二</li></ul>' },
+    });
+    expect(html).toMatch(/<figure[^>]*class="stack/);
+    expect(html.match(/class="item-icon"/g)).toHaveLength(2);
+    expect(html).toContain('まだ空き');
+    expect(html).toContain('机に積み上がる');
+  });
+
+  test('Nest は入れ子の一覧を、入れ子の枠の図にする', async () => {
+    const html = await container.renderToString(Nest, {
+      props: { caption: '外ほど広く効く' },
+      slots: { default: '<ul><li>外<ul><li>内</li></ul></li></ul>' },
+    });
+    expect(html).toMatch(/<figure[^>]*class="nest/);
+    expect(html).toContain('<li>外<ul><li>内</li></ul></li>');
+    expect(html).toContain('外ほど広く効く');
   });
 
   test('Points はアイコンを指定しなければ、全項目にチェックを付ける', async () => {

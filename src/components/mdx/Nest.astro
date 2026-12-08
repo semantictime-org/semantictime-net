@@ -1,0 +1,78 @@
+---
+// 入れ子の図。入れ子の一覧を、外側の枠の中に内側の枠を並べた図にする（外ほど広い範囲）。
+// 各項目は「**題** 説明」の形で書く。.md 版では「図：説明」の1行と一覧になる（markdown-export）。
+import { parseIcons, withItemIcons } from '../../lib/icons';
+
+interface Props {
+  /** 項目ごとのアイコン（カンマ区切り。外の項目から順に） */
+  icons?: string;
+  /** 図の内容を一文で（代替テキストを兼ねる） */
+  caption: string;
+}
+
+const { icons, caption } = Astro.props;
+const html = withItemIcons(await Astro.slots.render('default'), parseIcons(icons));
+---
+
+<figure class="nest">
+  <div class="boxes" set:html={html} />
+  <figcaption>{caption}</figcaption>
+</figure>
+
+<style>
+  .nest {
+    margin-inline: 0;
+  }
+
+  .boxes :global(ul) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .boxes :global(li) {
+    margin: 0;
+    padding: var(--space-4);
+    padding-inline-start: calc(var(--space-4) + var(--icon-size) + var(--space-2));
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-card);
+    background: var(--color-surface-soft);
+    font-size: 0.93em;
+  }
+
+  .boxes :global(li li) {
+    border-color: var(--color-key);
+    background: var(--color-surface);
+    font-size: 1em;
+  }
+
+  .boxes :global(li > .item-icon) {
+    inset-block-start: var(--space-4);
+    inset-inline-start: var(--space-4);
+  }
+
+  /* 内側の枠は、広い欄では横に、狭い欄では縦に並べる */
+  .boxes :global(li > ul) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14em), 1fr));
+    gap: var(--space-3);
+    margin-block-start: var(--space-3);
+    /* 外の枠のアイコンの字下げを戻し、内側の枠を外の枠の余白いっぱいに広げる */
+    margin-inline-start: calc(-1 * (var(--icon-size) + var(--space-2)));
+  }
+
+  .boxes :global(li p) {
+    margin: 0;
+  }
+
+  .boxes :global(strong) {
+    display: block;
+    color: var(--color-ink);
+  }
+
+  figcaption {
+    margin-block-start: var(--space-2);
+    color: var(--color-ink-muted);
+    font-size: var(--text-small);
+  }
+</style>

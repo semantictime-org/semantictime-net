@@ -70,9 +70,14 @@ describe('.md 版で扱えない JSX（T151）', () => {
     expect(rules('<Flow icons="clock">\n1. 頼む\n</Flow>')).toEqual([]);
     expect(rules('<Points>\n- 要点\n</Points>')).toEqual([]);
     expect(rules('<Facts icons="clock">\n- 所要時間：10分\n</Facts>')).toEqual([]);
-    expect(
-      rules('<Compare>\n<Side title="前" tone="bad">\n- 項目\n</Side>\n</Compare>'),
-    ).toEqual([]);
+    expect(rules('<Compare>\n<Side title="前" tone="bad">\n- 項目\n</Side>\n</Compare>')).toEqual(
+      [],
+    );
+  });
+
+  test('積み重ねと入れ子の図（Stack・Nest）も通る', () => {
+    expect(rules('<Stack caption="積む">\n- **指示** 中身\n</Stack>')).toEqual([]);
+    expect(rules('<Nest caption="入れ子">\n- **外** 中身\n</Nest>')).toEqual([]);
   });
 
   test('許可していないコンポーネントは違反', () => {

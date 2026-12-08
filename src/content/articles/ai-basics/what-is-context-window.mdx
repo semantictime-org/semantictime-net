@@ -21,6 +21,7 @@ aiAssisted: draft
 import Callout from '../../../components/mdx/Callout.astro';
 import Flow from '../../../components/mdx/Flow.astro';
 import Points from '../../../components/mdx/Points.astro';
+import Stack from '../../../components/mdx/Stack.astro';
 
 ## 要点
 
@@ -46,12 +47,14 @@ import Points from '../../../components/mdx/Points.astro';
 
 ## 机の上に載るもの
 
-| 載るもの         | 中身                                     |
-| ---------------- | ---------------------------------------- |
-| 指示             | システムプロンプト、使えるツールの定義   |
-| これまでの会話   | 人の発言と、AI の返事                    |
-| 渡したもの       | ファイル、画像、ツールを使った結果       |
-| 今回の質問と返事 | 返事の中身と、返事を作るために考えた過程 |
+<Stack icons="settings, message-square, file-text, sparkles" rest="空き：会話が続くほど狭くなる" caption="返事を作るたびに、指示・これまでの会話・渡したもの・今回の分が、1つの机にまとめて載る">
+
+- **指示** システムプロンプト、使えるツールの定義
+- **これまでの会話** 人の発言と、AI の返事
+- **渡したもの** ファイル、画像、ツールを使った結果
+- **今回の質問と返事** 返事の中身と、返事を作るために考えた過程
+
+</Stack>
 
 <Points icons="layers, brain">
 
