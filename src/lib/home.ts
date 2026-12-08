@@ -22,7 +22,7 @@ export const buildFrontPage = <T extends Dated>(
   topCount: number,
 ): FrontPage<T> => {
   const sorted = items.toSorted(
-    (a, b) => b.publishedAt.getTime() - a.publishedAt.getTime() || a.id.localeCompare(b.id),
+    (a, b) => b.publishedAt.getTime() - a.publishedAt.getTime() || b.id.localeCompare(a.id),
   );
   const byDate = Map.groupBy(sorted.slice(topCount), (i) => toJstDate(i.publishedAt));
   return {
