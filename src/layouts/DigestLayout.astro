@@ -25,3 +25,96 @@ const { page, changes } = Astro.props;
   <ChangeTable slot="after-body" changes={changes} />
   <slot />
 </ArticleFrame>
+
+<script>
+  // 「対応が必要な人」の表の各行に確認の印を付け、全件中の何件を確かめたかを表の上に出す。
+  // 印はこのブラウザにだけ残す。スクリプトが動かないときは、ふつうの表のまま。
+  import { parseMarks, progressText, rowKey, serializeMarks, withMark } from '../lib/read-marks';
+
+  const heading = document.getElementById('対応が必要な人');
+  let block = heading?.nextElementSibling;
+  while (block && !block.matches('.table-scroll, h2')) block = block.nextElementSibling;
+  const rows = block?.matches('.table-scroll')
+    ? [...block.querySelectorAll<HTMLTableRowElement>('tbody tr')]
+    : [];
+
+  if (block && rows.length > 0) {
+    const storageKey = `semantictime:read-marks:${location.pathname}`;
+    const load = (): readonly string[] => {
+      try {
+        return parseMarks(localStorage.getItem(storageKey));
+      } catch {
+        return [];
+      }
+    };
+    const save = (marks: readonly string[]) => {
+      try {
+        localStorage.setItem(storageKey, serializeMarks(marks));
+      } catch {
+        // 保存できないブラウザでは、このページを開いている間だけ印が残る
+      }
+    };
+
+    let marks = load();
+    const progress = document.createElement('p');
+    progress.className = 'read-progress';
+    progress.setAttribute('aria-live', 'polite');
+    block.before(progress);
+
+    const items = rows.flatMap((row) => {
+      const cell = row.querySelector('td');
+      if (!cell) return [];
+      const key = rowKey(cell.textContent ?? '');
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.className = 'read-mark';
+      box.setAttribute('aria-label', `確認した：${key}`);
+      cell.prepend(box);
+      return [{ row, box, key }];
+    });
+
+    const render = () => {
+      for (const { row, box, key } of items) {
+        box.checked = marks.includes(key);
+        row.toggleAttribute('data-read', box.checked);
+      }
+      progress.textContent = progressText(items.filter((i) => i.box.checked).length, items.length);
+    };
+
+    for (const { box, key } of items) {
+      box.addEventListener('change', () => {
+        marks = withMark(marks, key, box.checked);
+        save(marks);
+        render();
+      });
+    }
+    render();
+  }
+</script>
+
+<style>
+  :global(.prose .read-progress) {
+    margin-block-end: var(--space-2);
+    color: var(--color-ink-muted);
+    font-size: var(--text-small);
+  }
+
+  :global(.prose .read-mark) {
+    inline-size: 1.15em;
+    block-size: 1.15em;
+    margin: 0 0.5em 0 0;
+    vertical-align: -0.15em;
+    accent-color: var(--color-key);
+    cursor: pointer;
+  }
+
+  /* 確かめ終えた行は薄くし、まだの行が目に入るようにする */
+  :global(.prose tr[data-read] td) {
+    color: var(--color-ink-muted);
+  }
+
+  :global(.prose tr[data-read] td:first-child) {
+    text-decoration: line-through;
+    text-decoration-color: var(--color-rule);
+  }
+</style>

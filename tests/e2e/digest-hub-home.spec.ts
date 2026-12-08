@@ -15,8 +15,29 @@ test.describe('T078: 変更表の絞り込み', () => {
   });
 });
 
+test('「対応が必要な人」は行ごとに確認の印を付けられ、件数と印が再読み込み後も残る', async ({
+  page,
+}) => {
+  await page.goto('/news/week-46/');
+  const progress = page.locator('.read-progress');
+  await expect(progress).toHaveText('2 件中 0 件を確認済み');
+  await page.getByLabel('確認した：ステータス行を自分で設定している').check();
+  await expect(progress).toHaveText('2 件中 1 件を確認済み');
+  await page.reload();
+  await expect(page.getByLabel('確認した：ステータス行を自分で設定している')).toBeChecked();
+  await expect(page.locator('tr[data-read]')).toHaveCount(1);
+  await page.getByLabel('確認した：旧セッション API を呼び出している').check();
+  await expect(progress).toHaveText('2 件すべて確認済み');
+});
+
 test.describe('JS が無効のとき', () => {
   test.use({ javaScriptEnabled: false });
+
+  test('「対応が必要な人」は、印と件数のない、ふつうの表のまま', async ({ page }) => {
+    await page.goto('/news/week-46/');
+    await expect(page.locator('#対応が必要な人 ~ .table-scroll tbody tr')).toHaveCount(2);
+    await expect(page.locator('.read-mark, .read-progress')).toHaveCount(0);
+  });
 
   test('T078: 絞り込みの欄は出さず、全件が見える', async ({ page }) => {
     await page.goto('/news/week-46/');
