@@ -1,5 +1,5 @@
 ---
-// ニュースの一覧（/news/）。新しい順。
+// ニュースの一覧（/news/）。新しい順。同じ日なら ID の逆順（新しい週が先）。
 import PageHero from '../../components/page/PageHero.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { articleHref, ROUTES } from '../../lib/article-view';
@@ -11,7 +11,10 @@ const LEAD = '各社の公式の変更のうち、知っておきたいものを
 
 const news = (await publishedArticles())
   .filter((a) => a.data.type === 'news')
-  .toSorted((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime())
+  .toSorted(
+    (a, b) =>
+      b.data.publishedAt.getTime() - a.data.publishedAt.getTime() || b.id.localeCompare(a.id),
+  )
   .map((a) => ({
     href: articleHref(a.id),
     title: a.data.title,

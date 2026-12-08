@@ -15,8 +15,42 @@ test.describe('T078: 変更表の絞り込み', () => {
   });
 });
 
+test('「対応が必要な人」は行ごとに確認の印を付けられ、件数と印が再読み込み後も残る', async ({
+  page,
+}) => {
+  await page.goto('/news/week-46/');
+  const progress = page.locator('.read-progress');
+  await expect(progress).toHaveText('2 件中 0 件を確認済み');
+  await page.getByLabel('確認した：ステータス行を自分で設定している').check();
+  await expect(progress).toHaveText('2 件中 1 件を確認済み');
+  await page.reload();
+  await expect(page.getByLabel('確認した：ステータス行を自分で設定している')).toBeChecked();
+  await expect(page.locator('tr[data-read]')).toHaveCount(1);
+  await page.getByLabel('確認した：旧セッション API を呼び出している').check();
+  await expect(progress).toHaveText('2 件すべて確認済み');
+});
+
+test('ニュースの冒頭に全体像の図：件数と、製品ごとの横棒（破壊的な変更を分けて）を出す', async ({
+  page,
+}) => {
+  await page.goto('/news/week-46/');
+  const overview = page.locator('[data-change-overview]');
+  await expect(overview.locator('.stats dd')).toHaveText(['3 件', '1 件', '3']);
+  await expect(overview.locator('.bars li')).toHaveCount(3);
+  await expect(overview.locator('.bars li').first()).toContainText('1 件（破壊的 1）');
+  const bar = await overview.locator('.bars rect.breaking').first().boundingBox();
+  expect(bar?.width ?? 0).toBeGreaterThan(10);
+  await expect(overview.locator('figcaption')).toHaveText('種類別：新機能 1・変更 1・削除 1');
+});
+
 test.describe('JS が無効のとき', () => {
   test.use({ javaScriptEnabled: false });
+
+  test('「対応が必要な人」は、印と件数のない、ふつうの表のまま', async ({ page }) => {
+    await page.goto('/news/week-46/');
+    await expect(page.locator('#対応が必要な人 ~ .table-scroll tbody tr')).toHaveCount(2);
+    await expect(page.locator('.read-mark, .read-progress')).toHaveCount(0);
+  });
 
   test('T078: 絞り込みの欄は出さず、全件が見える', async ({ page }) => {
     await page.goto('/news/week-46/');

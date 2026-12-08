@@ -107,40 +107,35 @@ describe('異常系', () => {
   });
 });
 
-describe('2 種類の印（T307〜T310）', () => {
+describe('2 種類の印と、ニュースの扱い（T307〜T310）', () => {
   test('T307: 実機で検証した記事だけなら、実機の印で合格', () => {
     expect(gate([published('claude-code/a')], body('x'), OWNER).passed).toBe(true);
   });
 
-  test('T308: ニュースだけなら、出典の印がなければ不合格（実機の印では代わらない）', () => {
-    expect(gate([news('news/a')], body('x'), OWNER).passed).toBe(false);
+  test('T308: ニュースだけなら、印がなくても合格（対象外）', () => {
+    const r = gate([news('news/a')], body(' '), null);
+    expect(r).toMatchObject({ required: false, passed: true });
   });
 
-  test('T308b: ニュースだけなら、出典の印で合格', () => {
-    expect(gate([news('news/a')], body(' ', 'x'), OWNER).passed).toBe(true);
-  });
-
-  test('T309: 両方の種類を含む PR は、実機の印だけでは不合格', () => {
-    const r = gate([published('claude-code/a'), news('news/a')], body('x'), OWNER);
+  test('T308b: ニュース以外で出典で確かめた記事は、出典の印が要る', () => {
+    const r = gate([news('ai-basics/a')], body('x'), OWNER);
     expect(r.passed).toBe(false);
     expect(r.reason).toContain('一次情報の出典を確かめた');
   });
 
-  test('T309b: 両方の種類を含む PR は、両方の印で合格', () => {
-    const r = gate([published('claude-code/a'), news('news/a')], body('x', 'x'), OWNER);
+  test('T309: ニュースと手順の記事を含む PR は、実機の印だけで合格', () => {
+    const r = gate([published('claude-code/a'), news('news/a')], body('x'), OWNER);
     expect(r.passed).toBe(true);
   });
 
-  test('下書きのニュースは出典の印を求めない', () => {
-    const r = gate(
-      [published('claude-code/a'), { ...news('news/a'), headDraft: true }],
-      body('x'),
-      OWNER,
-    );
-    expect(r.passed).toBe(true);
+  test('T309b: ニュースと手順の記事を含む PR は、印がなければ不合格（実機の印を求める）', () => {
+    const r = gate([published('claude-code/a'), news('news/a')], body(' '), OWNER);
+    expect(r.passed).toBe(false);
+    expect(r.reason).toContain('実機で検証した');
+    expect(r.reason).not.toContain('一次情報の出典を確かめた');
   });
 
-  test('T310: 両方の印があっても、付けたのがボットなら不合格', () => {
+  test('T310: 印があっても、付けたのがボットなら不合格', () => {
     const r = gate([published('claude-code/a'), news('news/a')], body('x', 'x'), BOT);
     expect(r.passed).toBe(false);
   });

@@ -1,0 +1,221 @@
+---
+// ニュースの冒頭の「全体像」の図。件数（全体・破壊的・製品）と、製品ごとの件数を、破壊的な変更とそれ以外に分けた横棒で見せる。
+// 数はすべて文字でも書く（色だけに頼らない）。棒は SVG の属性で幅を決める（CSP がインラインの style を許さないため）。1件ずつの中身は、下の「公式の変更」の表にある。
+import type { ChangeOverview } from '../../lib/change-overview';
+
+interface Props {
+  overview: ChangeOverview;
+}
+
+const { overview } = Astro.props;
+const max = Math.max(1, ...overview.products.map((p) => p.total));
+const share = (n: number) => `${(n / max) * 100}%`;
+---
+
+{overview.total > 0 && (
+  <figure class="overview" aria-labelledby="overview-title" data-change-overview>
+    <p class="title" id="overview-title">
+      この号の全体像
+    </p>
+    <dl class="stats">
+      <div>
+        <dt>変更</dt>
+        <dd>
+          <span class="num">{overview.total}</span> 件
+        </dd>
+      </div>
+      <div class="is-breaking">
+        <dt>うち破壊的</dt>
+        <dd>
+          <span class="num">{overview.breaking}</span> 件
+        </dd>
+      </div>
+      <div>
+        <dt>製品</dt>
+        <dd>
+          <span class="num">{overview.productCount}</span>
+        </dd>
+      </div>
+    </dl>
+
+    <div class="legend" aria-hidden="true">
+      <span>
+        <i class="swatch breaking" />
+        破壊的な変更
+      </span>
+      <span>
+        <i class="swatch other" />
+        そのほか
+      </span>
+    </div>
+    <ul class="bars">
+      {overview.products.map((p) => (
+        <li>
+          <span class="name">{p.name}</span>
+          <svg class="track" aria-hidden="true" width="100%" height="12">
+            {p.breaking > 0 && (
+              <rect class="breaking" x="0" y="0" width={share(p.breaking)} height="12" rx="2" />
+            )}
+            {p.total > p.breaking && (
+              <rect
+                class="other"
+                x={share(p.breaking)}
+                y="0"
+                width={share(p.total - p.breaking)}
+                height="12"
+                rx="2"
+              />
+            )}
+            {p.breaking > 0 && p.total > p.breaking && (
+              <rect class="gap" x={share(p.breaking)} y="0" width="2" height="12" />
+            )}
+          </svg>
+          <span class="count">
+            {p.total} 件
+            {p.breaking > 0 && <span class="count-breaking">（破壊的 {p.breaking}）</span>}
+          </span>
+        </li>
+      ))}
+    </ul>
+
+    <figcaption>
+      種類別：{overview.categories.map((c) => `${c.label} ${c.count}`).join('・')}
+    </figcaption>
+  </figure>
+)}
+
+<style>
+  .overview {
+    margin: 0 0 var(--space-8);
+    padding: var(--space-6);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-card);
+    background: var(--color-surface-soft);
+  }
+
+  .title {
+    margin: 0 0 var(--space-3);
+    font-family: var(--font-headline);
+    font-weight: var(--weight-headline);
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin: 0 0 var(--space-6);
+  }
+
+  .stats div {
+    padding: var(--space-3);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+
+  .stats dt {
+    color: var(--color-ink-muted);
+    font-size: var(--text-small);
+  }
+
+  .stats dd {
+    margin: 0;
+    color: var(--color-ink);
+  }
+
+  .num {
+    font-family: var(--font-data);
+    font-size: 1.75em;
+    line-height: 1.2;
+  }
+
+  .is-breaking .num {
+    color: var(--color-status-stale);
+  }
+
+  .legend {
+    display: flex;
+    gap: var(--space-4);
+    margin-block-end: var(--space-2);
+    color: var(--color-ink-muted);
+    font-size: var(--text-small);
+  }
+
+  .swatch {
+    display: inline-block;
+    inline-size: 10px;
+    block-size: 10px;
+    margin-inline-end: var(--space-1);
+    border-radius: 2px;
+  }
+
+  .bars {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .bars li {
+    display: grid;
+    grid-template-columns: 9em minmax(0, 1fr) 8.5em;
+    gap: var(--space-3);
+    align-items: center;
+    font-size: var(--text-small);
+  }
+
+  .name {
+    overflow-wrap: anywhere;
+  }
+
+  .track {
+    display: block;
+    overflow: visible;
+  }
+
+  .gap {
+    fill: var(--color-surface-soft);
+  }
+
+  .breaking {
+    background: var(--color-status-stale);
+    fill: var(--color-status-stale);
+  }
+
+  .other {
+    background: var(--color-key-on-band);
+    fill: var(--color-key-on-band);
+  }
+
+  .count {
+    color: var(--color-ink);
+    font-family: var(--font-data);
+    white-space: nowrap;
+  }
+
+  .count-breaking {
+    color: var(--color-ink-muted);
+  }
+
+  figcaption {
+    margin-block-start: var(--space-4);
+    color: var(--color-ink-muted);
+    font-size: var(--text-small);
+  }
+
+  @container (max-width: 560px) {
+    .overview {
+      padding: var(--space-4);
+    }
+
+    .bars li {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-1) var(--space-2);
+    }
+
+    .track {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+  }
+</style>

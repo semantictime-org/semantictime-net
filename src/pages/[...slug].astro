@@ -187,6 +187,7 @@ const changes = (data.changes ?? []).map((c) => ({
   product: c.product.id,
   productName: productNames.get(c.product.id) ?? c.product.id,
   breaking: c.breaking,
+  category: c.category,
   categoryLabel: CHANGE_LABEL[c.category],
   title: c.title,
   url: c.url,
