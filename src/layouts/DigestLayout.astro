@@ -1,8 +1,11 @@
 ---
 // ニュース（週次のダイジェストを含む）のテンプレート：1段。本文の前に変更表を置く。
+import ChangeOverview from '../components/changes/ChangeOverview.astro';
 import ChangeTable from '../components/changes/ChangeTable.astro';
 import ArticleFrame from '../components/page/ArticleFrame.astro';
 import type { ArticlePage } from '../lib/article-page';
+import { summarizeChanges } from '../lib/change-overview';
+import type { ChangeCategory } from '../lib/taxonomy';
 
 interface Props {
   page: ArticlePage;
@@ -11,6 +14,7 @@ interface Props {
     product: string;
     productName: string;
     breaking: boolean;
+    category: ChangeCategory;
     categoryLabel: string;
     title: string;
     url: string;
@@ -21,7 +25,8 @@ const { page, changes } = Astro.props;
 ---
 
 <ArticleFrame page={page} variant="digest">
-  <!-- 結論（3行でいうと・対応が必要な人）を先に読ませ、変更の一覧はその後に置く -->
+  <!-- 全体像の図を先に見せ、結論（要点・対応が必要な人）を読ませ、変更の一覧はその後に置く -->
+  <ChangeOverview slot="before-body" overview={summarizeChanges(changes)} />
   <ChangeTable slot="after-body" changes={changes} />
   <slot />
 </ArticleFrame>
