@@ -4,8 +4,12 @@
 import { parseArgs } from 'node:util';
 import { z } from 'astro/zod';
 import { SITE } from '../site.config.ts';
-import { evaluateGate, type ChangedArticle } from '../src/lib/verification-gate.ts';
-import { diffArticles, readFrontmatter, toId } from './lib/git-content.ts';
+import {
+  evaluateGate,
+  parseAgentReport,
+  type ChangedArticle,
+} from '../src/lib/verification-gate.ts';
+import { diffArticles, git, readFrontmatter, toId } from './lib/git-content.ts';
 import { fetchPullRequestBody } from './lib/pull-request.ts';
 
 const args = z
@@ -39,15 +43,32 @@ const changedArticles: readonly ChangedArticle[] = diffArticles(args.base, args.
   },
 );
 
+// エージェントの確認の結果は、PR の最後のコミット（main を取り込んだマージのコミットは除く）の末尾から読む
+const agent = SITE.agentVerification
+  ? parseAgentReport(git(['log', '--no-merges', '-1', '--format=%B', `${args.base}..${args.head}`]))
+  : null;
+
 const result = changedArticles.every((a) => a.headDraft)
-  ? evaluateGate({ changedArticles, body: '', editorLogin: null, codeOwner: SITE.codeOwner })
+  ? evaluateGate({
+      changedArticles,
+      body: '',
+      editorLogin: null,
+      codeOwner: SITE.codeOwner,
+      agent,
+    })
   : evaluateGate({
       changedArticles,
       ...fetchPullRequestBody(args.repo, args.pr),
       codeOwner: SITE.codeOwner,
+      agent,
     });
 
 console.log(`変更された記事: ${changedArticles.map((a) => a.id).join(', ') || 'なし'}`);
+if (agent) {
+  console.log(
+    `エージェントの確認: ${agent.verified.join(', ') || 'なし'}${agent.needsHuman ? `（人の確認が要る: ${agent.needsHuman}）` : ''}`,
+  );
+}
 console.log(`検証ゲート: ${result.passed ? '合格' : '不合格'}（${result.reason}）`);
 if (!result.passed) {
   console.error(

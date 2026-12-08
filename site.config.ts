@@ -26,4 +26,7 @@ export const SITE = {
   reportEmail: 'semantictime@gmail.com',
   // 検証ゲートで比べるログイン名。.github/CODEOWNERS と同じ値にする（CI で一致を確かめる）
   codeOwner: 'semantictime',
+  // 公開前の期間だけ、エージェントの確認（コミットの末尾の Agent-Verified）で検証ゲートを通す。
+  // 2026-12-08 ユーザーの判断。サイトの公開の前に false に戻す（戻すと、人の印だけで判定する）
+  agentVerification: true,
 } as const;
