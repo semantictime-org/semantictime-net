@@ -42,7 +42,7 @@ describe('buildFrontPage（ホームの新しい順の流れ）', () => {
 
   test('新しい順の先頭をトップに、残りを日付ごとに分ける（JST）', () => {
     const page = buildFrontPage(items, 2);
-    expect(page.top.map((i) => i.id)).toEqual(['b', 'd']);
+    expect(page.top.map((i) => i.id)).toEqual(['d', 'b']);
     expect(page.days.map((d) => [d.date, d.items.map((i) => i.id)])).toEqual([
       ['2026-11-14', ['c']],
       ['2026-11-13', ['a']],
@@ -50,10 +50,10 @@ describe('buildFrontPage（ホームの新しい順の流れ）', () => {
     ]);
   });
 
-  test('同じ日時なら ID の順で並びを固定する', () => {
+  test('同じ日時なら ID の逆順（週番号の新しいニュースが先）', () => {
     expect(
       buildFrontPage([item('z', '2026-11-15'), item('y', '2026-11-15')], 2).top.map((i) => i.id),
-    ).toEqual(['y', 'z']);
+    ).toEqual(['z', 'y']);
   });
 
   test('記事が 0 本なら、トップも流れも空', () => {
