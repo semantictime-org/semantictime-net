@@ -1,5 +1,7 @@
 // 検証ゲートの判定。副作用を持たない純粋関数だけを置く。
 // PR 本文の取得・更新は scripts/check-verification-gate.ts と scripts/reset-verification.ts で行う。
+// 公開前の期間（site.config.ts の agentVerification）は、エージェントがコミットの末尾に書いた確認の結果
+// （Agent-Verified / Needs-Human）でも通す。人の確認が要るときだけ、人の印を求める。
 import { NEWS_DIR } from './schemas.ts';
 import { VERIFICATION, type Verification } from './taxonomy.ts';
 
@@ -17,6 +19,15 @@ export interface GateInput {
   /** PR 本文を最後に編集したユーザーのログイン名。一度も編集されていなければ null */
   readonly editorLogin: string | null;
   readonly codeOwner: string;
+  /** エージェントの確認の結果。エージェントの確認を使わない期間は null */
+  readonly agent: AgentReport | null;
+}
+
+export interface AgentReport {
+  /** エージェントが確かめた種類 */
+  readonly verified: readonly Verification[];
+  /** 人に見てほしい理由。なければ null */
+  readonly needsHuman: string | null;
 }
 
 export interface GateResult {
@@ -41,11 +52,25 @@ const CHECKED_GLOBAL = new RegExp(
 
 const verificationSection = (body: string): string | undefined => SECTION.exec(body)?.[1];
 
+const AGENT_VERIFIED = /^Agent-Verified: *(.+)$/m;
+const NEEDS_HUMAN = /^Needs-Human: *(.+)$/m;
+const isVerification = (value: string): value is Verification =>
+  (VERIFICATION as readonly string[]).includes(value);
+
+/** コミットのメッセージの末尾（trailer）から、エージェントの確認の結果を読む */
+export const parseAgentReport = (message: string): AgentReport => ({
+  verified: (AGENT_VERIFIED.exec(message)?.[1] ?? '')
+    .split(',')
+    .map((v) => v.trim())
+    .filter(isVerification),
+  needsHuman: NEEDS_HUMAN.exec(message)?.[1]?.trim() ?? null,
+});
+
 /** ニュースは人の印を求めない（運用の判断）。ニュースは news/ にしか置けないことを schemas.ts が保証する */
 const needsMark = (a: ChangedArticle): boolean => !a.headDraft && !a.id.startsWith(`${NEWS_DIR}/`);
 
 export const evaluateGate = (input: GateInput): GateResult => {
-  const { changedArticles, body, editorLogin, codeOwner } = input;
+  const { changedArticles, agent } = input;
 
   const gated = changedArticles.filter(needsMark);
   if (gated.length === 0) {
@@ -56,6 +81,23 @@ export const evaluateGate = (input: GateInput): GateResult => {
     };
   }
 
+  const needed = VERIFICATION.filter((kind) => gated.some((a) => a.verification === kind));
+  if (agent && agent.needsHuman === null && needed.every((k) => agent.verified.includes(k))) {
+    return {
+      required: true,
+      passed: true,
+      reason: `エージェントが確認済み（${needed.map((k) => MARK_LABEL[k]).join('・')}）`,
+    };
+  }
+  const result = evaluateHumanMark(input, needed);
+  return agent?.needsHuman && !result.passed
+    ? { ...result, reason: `人の確認が要る（${agent.needsHuman}）。${result.reason}` }
+    : result;
+};
+
+/** 人（コードオーナー）が PR 本文に付けた印で判定する */
+const evaluateHumanMark = (input: GateInput, needed: readonly Verification[]): GateResult => {
+  const { body, editorLogin, codeOwner } = input;
   const section = verificationSection(body);
   if (section === undefined) {
     return {
@@ -64,9 +106,6 @@ export const evaluateGate = (input: GateInput): GateResult => {
       reason: 'PR 本文に検証の節（verification:start〜end）がない',
     };
   }
-  const needed = VERIFICATION.filter((kind) =>
-    gated.some((a) => a.verification === kind),
-  );
   const missing = needed.map((kind) => MARK_LABEL[kind]).filter((l) => !isChecked(section, l));
   if (missing.length > 0) {
     return {

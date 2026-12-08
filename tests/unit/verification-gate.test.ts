@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import {
   evaluateGate,
+  parseAgentReport,
   parseCodeOwners,
   uncheckVerification,
   type ChangedArticle,
@@ -36,7 +37,13 @@ const draft = (id: string): ChangedArticle => ({ id, headDraft: true, verificati
 const news = (id: string): ChangedArticle => ({ id, headDraft: false, verification: 'sources' });
 
 const gate = (changed: readonly ChangedArticle[], prBody: string, editorLogin: string | null) =>
-  evaluateGate({ changedArticles: changed, body: prBody, editorLogin, codeOwner: OWNER });
+  evaluateGate({
+    changedArticles: changed,
+    body: prBody,
+    editorLogin,
+    codeOwner: OWNER,
+    agent: null,
+  });
 
 describe('正常系', () => {
   test('T011: 人が印を付けていれば合格', () => {
@@ -138,6 +145,74 @@ describe('2 種類の印と、ニュースの扱い（T307〜T310）', () => {
   test('T310: 印があっても、付けたのがボットなら不合格', () => {
     const r = gate([published('claude-code/a'), news('news/a')], body('x', 'x'), BOT);
     expect(r.passed).toBe(false);
+  });
+});
+
+describe('parseAgentReport（コミットの末尾に書いたエージェントの確認の結果）', () => {
+  test('Agent-Verified に、確かめた種類をカンマ区切りで書く', () => {
+    const message =
+      'content: x\n\nbody\n\nAgent-Verified: hands-on, sources\nCo-Authored-By: a <b>';
+    expect(parseAgentReport(message)).toEqual({
+      verified: ['hands-on', 'sources'],
+      needsHuman: null,
+    });
+  });
+
+  test('Needs-Human に、人に見てほしい理由を書く', () => {
+    const message = 'content: x\n\nAgent-Verified: sources\nNeeds-Human: 公式のページが開けない';
+    expect(parseAgentReport(message)).toEqual({
+      verified: ['sources'],
+      needsHuman: '公式のページが開けない',
+    });
+  });
+
+  test('書いていなければ何も確かめていない。知らない種類は数えない', () => {
+    expect(parseAgentReport('content: x')).toEqual({ verified: [], needsHuman: null });
+    expect(parseAgentReport('x\n\nAgent-Verified: guess').verified).toEqual([]);
+  });
+});
+
+describe('エージェントの確認（公開前の期間）', () => {
+  const withAgent = (
+    changed: readonly ChangedArticle[],
+    agent: { verified: readonly ('hands-on' | 'sources')[]; needsHuman: string | null },
+    prBody = body(' '),
+    editorLogin: string | null = null,
+  ) =>
+    evaluateGate({ changedArticles: changed, body: prBody, editorLogin, codeOwner: OWNER, agent });
+
+  test('要る種類をすべてエージェントが確かめていれば、印なしで合格', () => {
+    const r = withAgent([published('claude-code/a'), news('ai-basics/a')], {
+      verified: ['hands-on', 'sources'],
+      needsHuman: null,
+    });
+    expect(r.passed).toBe(true);
+    expect(r.reason).toContain('エージェントが確認済み');
+  });
+
+  test('確かめていない種類があれば、人の印を求める', () => {
+    const r = withAgent([published('claude-code/a')], { verified: ['sources'], needsHuman: null });
+    expect(r.passed).toBe(false);
+    expect(r.reason).toContain('実機で検証した');
+  });
+
+  test('人に見てほしい理由があれば、確かめた種類があっても人の印を求め、理由を示す', () => {
+    const r = withAgent([news('ai-basics/a')], {
+      verified: ['sources'],
+      needsHuman: '公式のページが開けない',
+    });
+    expect(r.passed).toBe(false);
+    expect(r.reason).toContain('公式のページが開けない');
+  });
+
+  test('人に見てほしい理由があっても、コードオーナーが印を付ければ合格', () => {
+    const r = withAgent(
+      [news('ai-basics/a')],
+      { verified: [], needsHuman: '公式のページが開けない' },
+      body(' ', 'x'),
+      OWNER,
+    );
+    expect(r.passed).toBe(true);
   });
 });
 
