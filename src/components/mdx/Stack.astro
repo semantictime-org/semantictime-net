@@ -1,0 +1,88 @@
+---
+// 積み重ねの図。一覧の各項目を、1つの枠（机）の中に積んだ層にし、最後に空きの帯（rest）を置く。
+// 各項目は「**題** 説明」の形で書く。.md 版では「図：説明」の1行と一覧になる（markdown-export）。
+import { parseIcons, withItemIcons } from '../../lib/icons';
+
+interface Props {
+  /** 項目ごとのアイコン（カンマ区切り。src/lib/icons.ts の名前） */
+  icons?: string;
+  /** 最後の空きの帯に書く言葉。省略すると帯を出さない */
+  rest?: string;
+  /** 図の内容を一文で（代替テキストを兼ねる） */
+  caption: string;
+}
+
+const { icons, rest, caption } = Astro.props;
+const html = withItemIcons(await Astro.slots.render('default'), parseIcons(icons));
+---
+
+<figure class="stack">
+  <div class="frame">
+    <div class="layers" set:html={html} />
+    {rest && <p class="rest">{rest}</p>}
+  </div>
+  <figcaption>{caption}</figcaption>
+</figure>
+
+<style>
+  .stack {
+    margin-inline: 0;
+  }
+
+  .frame {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius-card);
+  }
+
+  .layers :global(ul),
+  .layers :global(ol) {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .layers :global(li) {
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    padding-inline-start: calc(var(--space-4) + var(--icon-size) + var(--space-2));
+    border-inline-start: 4px solid var(--color-key);
+    border-radius: var(--radius-control);
+    background: var(--color-surface-tint);
+    font-size: 0.93em;
+  }
+
+  .layers :global(li > .item-icon) {
+    inset-block-start: var(--space-3);
+    inset-inline-start: var(--space-4);
+  }
+
+  .layers :global(li p) {
+    margin: 0;
+  }
+
+  .layers :global(strong) {
+    margin-inline-end: 0.5em;
+    color: var(--color-ink);
+  }
+
+  .rest {
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    border: 1px dashed var(--color-ink-muted);
+    border-radius: var(--radius-control);
+    color: var(--color-ink-muted);
+    font-size: var(--text-small);
+    text-align: center;
+  }
+
+  figcaption {
+    margin-block-start: var(--space-2);
+    color: var(--color-ink-muted);
+    font-size: var(--text-small);
+  }
+</style>

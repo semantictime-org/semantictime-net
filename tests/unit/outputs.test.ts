@@ -66,6 +66,33 @@ describe('toMarkdownExport（T053 .md 版）', () => {
     expect(out).not.toMatch(/<\/?(Flow|Compare|Side)/);
   });
 
+  test('積み重ね（Stack）と入れ子（Nest）の図も、図の説明の1行と一覧に戻す', () => {
+    const out = toMarkdownExport({
+      title: 't',
+      description: 'd',
+      url: 'u',
+      verified: 'v',
+      sources: [],
+      body: [
+        '<Stack icons="file-text" caption="机の上に積み上がる" rest="空き">',
+        '',
+        '- **指示** システムプロンプト',
+        '',
+        '</Stack>',
+        '',
+        '<Nest caption="外ほど広く効く">',
+        '',
+        '- **全体** 全部',
+        '  - **一部** 一部だけ',
+        '',
+        '</Nest>',
+      ].join('\n'),
+    });
+    expect(out).toContain('図：机の上に積み上がる\n\n- **指示** システムプロンプト');
+    expect(out).toContain('図：外ほど広く効く\n\n- **全体** 全部\n  - **一部** 一部だけ');
+    expect(out).not.toMatch(/<\/?(Stack|Nest)/);
+  });
+
   test('題・URL・検証・出典を先頭に置く', () => {
     expect(md.startsWith('# Hooks で保存のたびに整形する\n')).toBe(true);
     expect(md).toContain('- URL: https://semantictime.net/claude-code/hooks-format/');

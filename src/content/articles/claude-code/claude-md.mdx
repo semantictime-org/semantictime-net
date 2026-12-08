@@ -25,6 +25,7 @@ import Callout from '../../../components/mdx/Callout.astro';
 import Compare from '../../../components/mdx/Compare.astro';
 import Facts from '../../../components/mdx/Facts.astro';
 import Flow from '../../../components/mdx/Flow.astro';
+import Nest from '../../../components/mdx/Nest.astro';
 import Points from '../../../components/mdx/Points.astro';
 import Side from '../../../components/mdx/Side.astro';
 
@@ -62,13 +63,15 @@ import Side from '../../../components/mdx/Side.astro';
 
 ## 1. 置き場所を決める
 
-| 置き場所                          | 効く範囲             | 共有                                  |
-| --------------------------------- | -------------------- | ------------------------------------- |
-| `%USERPROFILE%\.claude\CLAUDE.md` | 自分の全プロジェクト | 自分だけ                              |
-| プロジェクトの `CLAUDE.md`        | このプロジェクト     | Git に入れて、チームと共有する        |
-| プロジェクトの `CLAUDE.local.md`  | このプロジェクト     | 自分だけ（`.gitignore` に入れておく） |
+<Nest icons="layers, folder, user" caption="外の枠ほど広く効く。プロジェクトの中は、チームと共有するものと自分だけのものに分ける">
 
-macOS・Linux では、1行目の場所は `~/.claude/CLAUDE.md` です。
+- **自分の全プロジェクトに効く** `%USERPROFILE%\.claude\CLAUDE.md`（自分だけ）
+  - **このプロジェクト・チームと共有** プロジェクトの `CLAUDE.md`（Git に入れる）
+  - **このプロジェクト・自分だけ** プロジェクトの `CLAUDE.local.md`（`.gitignore` に入れておく）
+
+</Nest>
+
+macOS・Linux では、いちばん外の枠の場所は `~/.claude/CLAUDE.md` です。
 
 <Flow icons="user, folder, layers" caption="見つかったファイルは上書きされず、全体から順に足し合わされる（起動したフォルダーに近いほど後）">
 
