@@ -1,5 +1,6 @@
 // 検証ゲートの判定。副作用を持たない純粋関数だけを置く。
 // PR 本文の取得・更新は scripts/check-verification-gate.ts と scripts/reset-verification.ts で行う。
+import { NEWS_DIR } from './schemas.ts';
 import { VERIFICATION, type Verification } from './taxonomy.ts';
 
 export interface ChangedArticle {
@@ -40,14 +41,18 @@ const CHECKED_GLOBAL = new RegExp(
 
 const verificationSection = (body: string): string | undefined => SECTION.exec(body)?.[1];
 
+/** ニュースは人の印を求めない（運用の判断）。ニュースは news/ にしか置けないことを schemas.ts が保証する */
+const needsMark = (a: ChangedArticle): boolean => !a.headDraft && !a.id.startsWith(`${NEWS_DIR}/`);
+
 export const evaluateGate = (input: GateInput): GateResult => {
   const { changedArticles, body, editorLogin, codeOwner } = input;
 
-  if (changedArticles.every((a) => a.headDraft)) {
+  const gated = changedArticles.filter(needsMark);
+  if (gated.length === 0) {
     return {
       required: false,
       passed: true,
-      reason: '公開する記事の変更がないため対象外',
+      reason: '印の要る公開記事の変更がないため対象外（下書きとニュースは対象外）',
     };
   }
 
@@ -60,7 +65,7 @@ export const evaluateGate = (input: GateInput): GateResult => {
     };
   }
   const needed = VERIFICATION.filter((kind) =>
-    changedArticles.some((a) => !a.headDraft && a.verification === kind),
+    gated.some((a) => a.verification === kind),
   );
   const missing = needed.map((kind) => MARK_LABEL[kind]).filter((l) => !isChecked(section, l));
   if (missing.length > 0) {
