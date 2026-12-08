@@ -49,7 +49,7 @@ aiAssisted: draft # Claude が下書きしたら draft。人が大きく書き�
 - `changes` は `type: news` のときだけ書く。各項目の `product` は products.yaml の `id`。
 - 読む順は記事ではなく `products.yaml` の `route` に slug を足して決める。入れ替えても `stationNo` と URL は変えない（入れ替えた日を `routeUpdated` に書く）。
 - 公開のあとに確かめ直したら、`history` に1行足す（`- { date: 2026-12-20, note: 手元で再検証した。手順 3 を v2.2 に合わせて直した。 }`）。いちばん新しい `date` は `verifiedAt` と同じにする（違うとビルドで失敗する）。
-- `verifiedAt` と `verifiedWith` は、人が確かめた結果を書く欄。Claude が自分で動かしていない内容を「検証した」と書かない。分からないときは人に聞く。
+- `verifiedAt` と `verifiedWith` は、確かめた結果を書く欄。公開前の期間は、Claude が CLAUDE.md の「エージェントの確認」の手順で確かめた結果も書いてよい。Claude が自分で動かしていない内容を「検証した」と書かない。分からないときは人に聞く。
 
 ## 4. 書き方
 
@@ -84,7 +84,7 @@ aiAssisted: draft # Claude が下書きしたら draft。人が大きく書き�
 1. Claude：`draft: true` で下書きし、push する。
 2. 人：手元で手順を動かして確かめる。結果（確かめた日、版、直すべき点）を Claude に伝える。
 3. Claude：結果を反映し、`verifiedAt`・`verifiedWith` を更新し、公開するときは `draft: false` にして push する。
-4. 人：PR 本文の検証の節で、記事の verification に合う印（hands-on は「実機で検証した」、sources は「一次情報の出典を確かめた」）を付け、Squash でマージする。push のたびに印は自動で外れる。
+4. 人：PR 本文の検証の節で、記事の verification に合う印（hands-on は「実機で検証した」、sources は「一次情報の出典を確かめた」）を付け、Squash でマージする。push のたびに印は自動で外れる。公開前の期間は、Claude の確認（`Agent-Verified`）で通り、`Needs-Human` のときだけ人が印を付ける（CLAUDE.md）。
 
 ### まとめて公開するとき（サイトの公開前など）
 
