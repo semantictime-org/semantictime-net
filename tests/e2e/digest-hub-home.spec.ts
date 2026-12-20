@@ -191,3 +191,17 @@ test('ホームの「目的から探す」：アイコンのカードが行き�
   expect(columns).toBe(2);
   await expect(page.locator('[data-goals] .goal-desc').first()).toBeHidden();
 });
+
+test('ニュースの一覧はカード：変わった製品を札で並べ、狭い画面では 1 列', async ({ page }) => {
+  await page.goto('/news/');
+  const card = page.getByRole('link', { name: /第46週の公式の変更/ });
+  await expect(card.locator('.chip').first()).toBeVisible();
+  const names = await card.locator('.chip').allTextContents();
+  expect(new Set(names).size).toBe(names.length);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const columns = await page
+    .locator('.list')
+    .evaluate((ol) => getComputedStyle(ol).gridTemplateColumns.split(' ').length);
+  expect(columns).toBe(1);
+});
