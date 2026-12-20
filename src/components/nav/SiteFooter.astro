@@ -1,6 +1,14 @@
 ---
-// サイトのフッター（DESIGN.md v11、キャンバスの FreshFooter）
-import { ABOUT_PAGES } from '../../lib/article-view';
+// サイトのフッター（DESIGN.md v11、キャンバスの FreshFooter）。サイトの名前と、「探す」「このサイトについて」の列を並べる
+import { ABOUT_PAGES, ROUTES } from '../../lib/article-view';
+
+const FIND = [
+  { label: '製品の一覧', href: ROUTES.products },
+  { label: '連載', href: ROUTES.series },
+  { label: 'ニュース', href: ROUTES.news },
+  { label: 'バックナンバー', href: ROUTES.archive },
+  { label: '記事検索', href: ROUTES.search },
+] as const;
 
 const YEAR = new Date().getFullYear();
 ---
@@ -13,22 +21,33 @@ const YEAR = new Date().getFullYear();
           semantictime.net
         </a>
         <p class="copy">AI の使い方と変化を、確かめて整理する。</p>
+        <p class="credit">
+          運営・検証・執筆：shizukukai
+          <br />
+          各社から独立した、個人の非公式ガイド。
+        </p>
       </div>
-      <p class="credit">
-        運営・検証・執筆：shizukukai
-        <br />
-        各社から独立した、個人の非公式ガイド。
-      </p>
+      <nav class="col" aria-labelledby="footer-find">
+        <p id="footer-find" class="col-title">探す</p>
+        <ul>
+          {FIND.map((p) => (
+            <li>
+              <a href={p.href}>{p.label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <nav class="col" aria-labelledby="footer-about">
+        <p id="footer-about" class="col-title">このサイトについて</p>
+        <ul>
+          {ABOUT_PAGES.map((p) => (
+            <li>
+              <a href={p.href}>{p.label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </div>
-    <nav class="about" aria-label="このサイトについて">
-      <ul>
-        {ABOUT_PAGES.map((p) => (
-          <li>
-            <a href={p.href}>{p.label}</a>
-          </li>
-        ))}
-      </ul>
-    </nav>
     <div class="bottom">
       <span>© {YEAR} shizukukai</span>
       <span>各社の AI を、同じ物差しで。</span>
@@ -52,10 +71,10 @@ const YEAR = new Date().getFullYear();
   }
 
   .top {
-    display: flex;
-    align-items: start;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
     gap: var(--space-8);
+    align-items: start;
   }
 
   .logo {
@@ -70,25 +89,29 @@ const YEAR = new Date().getFullYear();
   }
 
   .credit {
-    margin: 0;
-    text-align: end;
+    margin: var(--space-4) 0 0;
+    color: var(--color-ink-muted);
   }
 
-  .about ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-6);
-    margin: var(--space-8) 0 0;
+  .col-title {
+    margin: 0 0 var(--space-3);
+    font-weight: 700;
+  }
+
+  .col ul {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .about a {
+  .col a {
     color: var(--color-ink);
     text-decoration: none;
   }
 
-  .about a:hover {
+  .col a:hover {
     color: var(--color-key);
   }
 
@@ -110,12 +133,12 @@ const YEAR = new Date().getFullYear();
     }
 
     .top {
-      display: block;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-6);
     }
 
-    .credit {
-      margin-block-start: var(--space-6);
-      text-align: start;
+    .top > :first-child {
+      grid-column: 1 / -1;
     }
 
     .bottom {
