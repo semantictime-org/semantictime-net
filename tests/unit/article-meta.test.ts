@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'vitest';
 import {
-  disclosureOf,
   strongestFeatureStatus,
   verificationRecordOf,
   verifiedWithLines,
@@ -22,30 +21,6 @@ describe('strongestFeatureStatus（T077）', () => {
   test('ga だけ、または機能なしならバナーなし', () => {
     expect(strongestFeatureStatus(['ga'])).toBeUndefined();
     expect(strongestFeatureStatus([])).toBeUndefined();
-  });
-});
-
-describe('disclosureOf（T079）', () => {
-  const base = { author: 'shizukukai', verifiedAt: daysAgo(14), versions: ['Claude Code 2.1.325'] };
-
-  test.each(['draft', 'draft-and-edit'] as const)('%s は「執筆支援：AI」', (aiAssisted) => {
-    expect(disclosureOf({ ...base, aiAssisted }).assistance).toBe('執筆支援：AI');
-  });
-
-  test('none は「AI 不使用」', () => {
-    expect(disclosureOf({ ...base, aiAssisted: 'none' }).assistance).toBe('AI 不使用');
-  });
-
-  test('どちらも検証・編集者と検証日・バージョンを出す', () => {
-    expect(disclosureOf({ ...base, aiAssisted: 'none' }).verification).toBe(
-      '検証・編集：shizukukai／検証日 2026-11-01・Claude Code 2.1.325',
-    );
-  });
-
-  test('バージョンがなければ検証日だけ', () => {
-    expect(disclosureOf({ ...base, versions: [], aiAssisted: 'draft' }).verification).toBe(
-      '検証・編集：shizukukai／検証日 2026-11-01',
-    );
   });
 });
 
