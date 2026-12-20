@@ -1,0 +1,12 @@
+---
+// 変更の action（こうする）の文。`…` で囲んだところをコードとして出す。
+import { splitCode } from '../../lib/news-cards';
+
+interface Props {
+  text: string;
+}
+
+const parts = splitCode(Astro.props.text);
+---
+
+{parts.map((p) => (p.code ? <code>{p.text}</code> : p.text))}

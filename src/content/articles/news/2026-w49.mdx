@@ -32,12 +32,15 @@ changes:
     category: removal
     title: 'Sonnet 4.5 の提供が終わり、API で呼ぶとエラーになる'
     url: https://platform.claude.com/docs/en/release-notes/overview
+    action: '`claude-sonnet-4-5` を指定しているなら、モデル ID を Sonnet 5.5 に変えます'
+    pick: true
   - date: 2026-11-30
     product: claude-api
     breaking: true
     category: removal
     title: 'Opus 4.8 の fast モードがなくなった'
     url: https://platform.claude.com/docs/en/release-notes/overview
+    action: '`claude-opus-4-8` に `speed: "fast"` を付けているなら（Managed Agents を含む）、`speed` を外すか、Opus 5.5 に移ります'
   - date: 2026-11-30
     product: claude-app
     breaking: false
@@ -50,18 +53,21 @@ changes:
     category: change
     title: '--allowedTools に複数の値を並べると、起動が止まることがある'
     url: https://code.claude.com/docs/en/changelog#2-1-333
+    action: '`--allowedTools`・`--tools` に複数の値を分けて渡しているなら、`--allowedTools "Read,Edit"` のように1つの値にまとめます'
   - date: 2026-11-30
     product: claude-code
     breaking: true
     category: change
     title: 'SDK のセッションが、終わったあとにバックグラウンドの処理を止めるようになった'
     url: https://code.claude.com/docs/en/changelog#2-1-333
+    action: 'SDK や `claude -p` で、呼び出し側が終わったあともバックグラウンドの処理を動かしていて、前の動きが要るなら、`CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` を設定します'
   - date: 2026-11-30
     product: openai-api
     breaking: true
     category: removal
     title: 'Prompts API・Evals・Agent Builder の提供が終わった'
     url: https://developers.openai.com/api/docs/deprecations
+    action: '保存済みのプロンプト（`/v1/prompts`）・Evals・Agent Builder を使っていたなら、プロンプトはコードに移し、エージェントは Agents SDK などで作り直します'
   - date: 2026-12-01
     product: claude-api
     breaking: false
@@ -80,30 +86,36 @@ changes:
     category: change
     title: 'デスクトップアプリのクラッシュの報告が、claude.ai に送られるようになった'
     url: https://claude.com/docs/cowork/changelog
+    action: '外へ送る先を社内の決まりで管理していて、送らせないなら、`disableEssentialTelemetry` を `true` にします'
   - date: 2026-12-01
     product: claude-app
     breaking: true
     category: change
     title: 'ローカルの MCP サーバーが、決まったフォルダで起動するようになった'
     url: https://claude.com/docs/cowork/changelog
+    action: 'ローカル MCP サーバーの設定に相対パスを書いているなら、すべて絶対パスに書き換えます'
   - date: 2026-12-01
     product: claude-app
     breaking: true
     category: change
     title: 'Bedrock の API キーで使うと、料金の高い地域のプロファイルが既定になった'
     url: https://claude.com/docs/cowork/changelog
+    action: 'Bedrock の API キーで使い、`inferenceModels` を設定していないなら、使うモデルとプロファイルを `inferenceModels` に書きます'
   - date: 2026-12-01
     product: openai-api
     breaking: true
     category: removal
     title: 'gpt-image-1-mini と gpt-image-1.5 の提供が終わった'
     url: https://developers.openai.com/api/docs/deprecations
+    action: '`gpt-image-1-mini`・`gpt-image-1.5`・`chatgpt-image-latest` を指定しているなら、`gpt-image-2.6-sunburst` か `gpt-image-2.6-flare` に替えます'
+    pick: true
   - date: 2026-12-01
     product: openai-api
     breaking: true
     category: deprecation
     title: 'gpt-realtime-2 と gpt-live-1 が、2027年6月1日に終わる'
     url: https://developers.openai.com/api/docs/deprecations
+    action: '`gpt-realtime-2`・`gpt-live-1` を指定しているなら、2027年6月1日までに `gpt-realtime-2.1`・`gpt-live-1.1` に替えます'
   - date: 2026-12-01
     product: codex
     breaking: false
@@ -116,18 +128,22 @@ changes:
     category: deprecation
     title: 'gemini-2.5-pro の呼び出しが、Gemini 3.8 Flash に回されるようになった'
     url: https://aistudio.google.com/docs/changelog
+    action: '`gemini-2.5-pro` を指定しているなら、別のモデルの料金になっています。モデル名を書き換え、出力を確かめます'
+    pick: true
   - date: 2026-12-01
     product: gemini-api
     breaking: true
     category: deprecation
     title: 'gemini-2.5-flash の呼び出しが、3.5 Flash-Lite に回されるようになった'
     url: https://aistudio.google.com/docs/changelog
+    action: '`gemini-2.5-flash` を指定しているなら、別のモデルの料金になっています。モデル名を書き換え、出力を確かめます'
   - date: 2026-12-01
     product: gemini-api
     breaking: true
     category: deprecation
     title: 'Gemini 4 Argon は、12月15日から Carbon に回される'
     url: https://aistudio.google.com/docs/changelog
+    action: '`gemini-4-argon` を指定しているなら、12月15日から Carbon に回されるので、費用と応答の時間を見ておきます'
   - date: 2026-12-01
     product: gemini-api
     breaking: false
@@ -140,6 +156,7 @@ changes:
     category: change
     title: 'ssh.bitbucket.org を Bitbucket Cloud として扱うようになった'
     url: https://code.claude.com/docs/en/changelog#2-1-335
+    action: '自前のランナーで `--git-ssh-rewrite ssh.bitbucket.org` を使っているなら、利用者の Claude Code より先にランナーを更新します'
   - date: 2026-12-02
     product: chatgpt
     breaking: false
@@ -164,6 +181,7 @@ changes:
     category: change
     title: 'v0.72.0 で、A2A サーバーにトークンでの認証が必須になった'
     url: https://github.com/google-gemini/gemini-cli/releases/tag/v0.72.0
+    action: '`a2a-server` をほかのツールから呼んでいるなら、呼び出し側に Bearer トークンを設定します'
   - date: 2026-12-03
     product: claude-api
     breaking: false
@@ -182,6 +200,7 @@ changes:
     category: change
     title: 'codex exec が、設定した承認のルールに従うようになった'
     url: https://github.com/openai/codex/releases/tag/rust-v0.174.0
+    action: 'CI などで、人の承認を求める設定のまま `codex exec` を動かしているなら、承認を人に求めない設定かを確かめます。対話が要る承認は断られます'
   - date: 2026-12-03
     product: codex
     breaking: false
@@ -206,12 +225,14 @@ changes:
     category: change
     title: 'auto モードで確かめられない操作があると、claude -p が失敗として終わるようになった'
     url: https://code.claude.com/docs/en/changelog#2-1-337
+    action: '`claude -p` や SDK を auto モードで動かし、終了コードで成否を見ていて、前の動きに戻すなら、`CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR=1` を設定します'
   - date: 2026-12-04
     product: claude-app
     breaking: true
     category: change
     title: 'managedMcpServers のヘッダーを、指定した URL のホストにだけ送るようになった'
     url: https://claude.com/docs/cowork/changelog
+    action: '`managedMcpServers` の認証ヘッダーを転送先の別のホストにも送る前提にしているなら、各 `url` を認証が要るホストに直接向けます'
   - date: 2026-12-04
     product: gemini-api
     breaking: false
@@ -232,30 +253,6 @@ import Points from '../../../components/mdx/Points.astro';
 - Sora には、この週の公式の変更は見つかりませんでした。Midjourney は、公式の更新情報を確かめられていません。
 
 </Points>
-
-## 対応が必要な人
-
-自分の使い方に当てはまる行があれば、右の対応をしてください。詳しい条件は、下の「公式の変更」の表から、各社の発表で確かめられます。
-
-| 当てはまる使い方                                                                            | 対応                                                                             |
-| ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Claude API で `claude-sonnet-4-5` を指定している                                            | モデル ID を Sonnet 5.5 に変えます                                               |
-| Claude API で `claude-opus-4-8` に `speed: "fast"` を付けている（Managed Agents を含む）    | `speed` を外すか、Opus 5.5 に移ります                                            |
-| Claude Code の `--allowedTools`・`--tools` に、複数の値を分けて渡している                   | `--allowedTools "Read,Edit"` のように、1つの値にまとめます                       |
-| SDK や `claude -p` で、呼び出し側が終わったあともバックグラウンドの処理を動かしている       | 前の動きが要るなら、`CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` を設定します        |
-| 自前のランナーで `--git-ssh-rewrite ssh.bitbucket.org` を使っている                         | 利用者の Claude Code より先に、ランナーを更新します                              |
-| `claude -p` や SDK を auto モードで動かし、終了コードで成否を見ている                       | 前の動きに戻すなら、`CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR=1` を設定します |
-| Claude のデスクトップアプリが外へ送る先を、社内の決まりで管理している                       | 送らせないなら、`disableEssentialTelemetry` を `true` にします                   |
-| Claude のデスクトップアプリのローカル MCP サーバーの設定に、相対パスを書いている            | パスをすべて絶対パスに書き換えます                                               |
-| Claude のデスクトップアプリを Bedrock の API キーで使い、`inferenceModels` を設定していない | 使うモデルとプロファイルを `inferenceModels` に書きます                          |
-| `managedMcpServers` の認証ヘッダーを、転送先の別のホストにも送る前提にしている              | 各 `url` を、認証が要るホストに直接向けます                                      |
-| OpenAI API の保存済みのプロンプト（`/v1/prompts`）・Evals・Agent Builder を使っていた       | プロンプトはコードに移します。エージェントは Agents SDK などで作り直します       |
-| OpenAI API で `gpt-image-1-mini`・`gpt-image-1.5`・`chatgpt-image-latest` を指定している    | `gpt-image-2.6-sunburst` か `gpt-image-2.6-flare` に替えます                     |
-| OpenAI API で `gpt-realtime-2`・`gpt-live-1` を指定している                                 | 2027年6月1日までに、`gpt-realtime-2.1`・`gpt-live-1.1` に替えます                |
-| CI などで、人の承認を求める設定のまま `codex exec` を動かしている                           | 承認を人に求めない設定になっているかを確かめます。対話が要る承認は断られます     |
-| Gemini API で `gemini-2.5-pro`・`gemini-2.5-flash` を指定している                           | 別のモデルに回され、その料金になっています。モデル名を書き換え、出力を確かめます |
-| Gemini API で `gemini-4-argon` を指定している                                               | 12月15日から Carbon に回されます。費用と応答の時間を見ておきます                 |
-| Gemini CLI の `a2a-server` を、ほかのツールから呼んでいる                                   | 呼び出し側に Bearer トークンを設定します                                         |
 
 ## 日付の見方
 

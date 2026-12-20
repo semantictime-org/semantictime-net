@@ -32,12 +32,15 @@ changes:
     category: feature
     title: Claude Fable 5.2 と Mythos 5.2 が登場した
     url: https://www.anthropic.com/news/claude-fable-and-mythos-5-2
+    action: 'ゼロデータ保持（ZDR）の組織では、Anthropic が個別に認めた場合を除き、Fable・Mythos 5.2 は使えません。今のモデルを使い続けます'
+    pick: true
   - date: 2026-11-09
     product: claude-api
     breaking: true
     category: change
     title: Fable・Mythos 5.2 では古い computer tool などが 400 エラーになる
     url: https://platform.claude.com/docs/en/release-notes/overview.md
+    action: 'Fable・Mythos 5.2 に切り替えるなら、古い computer tool（`computer_20251124`）を新しいものに移し、thinking を返す前に system や tools を書き換えないようにします。advisor tool の advisor には Fable・Mythos 5.2 しか指定できません'
   - date: 2026-11-09
     product: claude-code
     breaking: false
@@ -68,6 +71,7 @@ changes:
     category: feature
     title: Gemini 4 Carbon が一般提供になった
     url: https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-carbon-now-available/
+    pick: true
   - date: 2026-11-10
     product: gemini-cli
     breaking: false
@@ -98,30 +102,35 @@ changes:
     category: change
     title: ネットワークを制限したタスクで git push ができなくなった
     url: https://claude.com/docs/cowork/changelog.md
+    action: 'Cowork のネットワーク制限つきのタスクで git push をしていたなら、push は手元で行います。Git LFS と SSH のリモートも使えません'
   - date: 2026-11-12
     product: claude-app
     breaking: true
     category: change
     title: 内蔵ブラウザーが、クライアント証明書を指定したサイトにだけ送るようになった
     url: https://claude.com/docs/cowork/changelog.md
+    action: 'アプリの内蔵ブラウザーでクライアント証明書を使うなら、管理者がそのサイトを `builtinBrowserClientCertificateHosts` に載せます'
   - date: 2026-11-12
     product: claude-code
     breaking: true
     category: change
     title: 未登録のモデル ID は、コンテキストを 1M とみなすようになった
     url: https://code.claude.com/docs/en/changelog#2-1-323
+    action: '未登録のモデル ID でコンテキストが小さいモデルを使っているなら、`CLAUDE_CODE_DISABLE_1M_CONTEXT=1` を設定します'
   - date: 2026-11-12
     product: claude-code
     breaking: true
     category: change
     title: macOS・Linux のサンドボックスで、git worktree の作成・移動・削除が失敗するようになった
     url: https://code.claude.com/docs/en/changelog#2-1-323
+    action: 'macOS・Linux のサンドボックスで `git worktree` を使っているなら、作成・移動・削除はサンドボックスの外で行います'
   - date: 2026-11-12
     product: claude-code
     breaking: true
     category: change
     title: sandbox のキーを持つ --settings のファイルが正しい JSON でないと、起動しなくなった
     url: https://code.claude.com/docs/en/changelog#2-1-323
+    action: '`sandbox` を含む `--settings` のファイルで起動しているなら、そのファイルが正しい JSON かを確かめます'
   - date: 2026-11-12
     product: gemini
     breaking: false
@@ -134,12 +143,15 @@ changes:
     category: change
     title: Compliance API の Activity Feed が、検証済みのドメインのメンバーだけを記録するようになった
     url: https://platform.claude.com/docs/en/release-notes/overview.md
+    action: 'Compliance API でサインインなどの記録を見ているなら、記録したいドメインを検証します。検証していないドメインのメンバーは記録されません'
   - date: 2026-11-13
     product: claude-code
     breaking: true
     category: change
     title: サンドボックス内の Bash も、既定で許可を確認するようになった
     url: https://code.claude.com/docs/en/changelog#2-1-325
+    action: 'サンドボックスで確認なしに Bash を実行させていたなら、設定に `sandbox.autoAllowBashIfSandboxed: true` を書くと前の動きに戻ります'
+    pick: true
   - date: 2026-11-13
     product: chatgpt
     breaking: false
@@ -152,6 +164,7 @@ changes:
     category: change
     title: 信頼していないフォルダの codex exec は、設定と MCP を読まない
     url: https://github.com/openai/codex/releases/tag/rust-v0.169.0
+    action: 'CI などで `codex exec` を使い、プロジェクトの設定と MCP を読ませたいなら、`--trust` を付けます'
 ---
 
 import Points from '../../../components/mdx/Points.astro';
@@ -167,23 +180,6 @@ import Points from '../../../components/mdx/Points.astro';
 - Midjourney・FLUX・Sora には、この週の公式の変更は見つかりませんでした。
 
 </Points>
-
-## 対応が必要な人
-
-自分の使い方に当てはまる行があれば、右の対応をしてください。詳しい条件は、下の「公式の変更」の表から、各社の発表で確かめられます。
-
-| 当てはまる使い方                                                       | 対応                                                                                                                                                                                                |
-| ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Claude API で、Fable・Mythos 5.2 に切り替える                          | 古い computer tool（`computer_20251124`）を新しいものに移します。thinking を返す前に、system や tools を書き換えないようにします。advisor tool の advisor には Fable・Mythos 5.2 しか指定できません |
-| Claude API を、ゼロデータ保持（ZDR）の組織で使っている                 | Fable・Mythos 5.2 は使えません（Anthropic が個別に認めた場合を除く）                                                                                                                                |
-| Claude API の Compliance API で、サインインなどの記録を見ている        | 検証していないドメインのメンバーは記録されなくなります。記録したいなら、そのドメインを検証します                                                                                                    |
-| Claude Code のサンドボックスで、確認なしに Bash を実行させていた       | 確認なしに戻すなら、設定に `sandbox.autoAllowBashIfSandboxed: true` を書きます                                                                                                                      |
-| Claude Code で、未登録のモデル ID を使っている                         | コンテキストが小さいモデルなら、`CLAUDE_CODE_DISABLE_1M_CONTEXT=1` を設定します                                                                                                                     |
-| macOS・Linux の Claude Code のサンドボックスで `git worktree` を使う   | 作成・移動・削除は、サンドボックスの外で行います                                                                                                                                                    |
-| Claude Code を、`sandbox` を含む `--settings` のファイルで起動している | ファイルが正しい JSON かを確かめます。正しくないと起動しません                                                                                                                                      |
-| Claude のアプリの内蔵ブラウザーで、クライアント証明書を使う            | 管理者が、そのサイトを `builtinBrowserClientCertificateHosts` に載せます                                                                                                                            |
-| Cowork のネットワーク制限つきのタスクで、git push をしていた           | push・Git LFS・SSH のリモートは使えなくなりました。push は手元で行います                                                                                                                            |
-| CI などで `codex exec` を使っている                                    | プロジェクトの設定と MCP を使うなら、`--trust` を付けます                                                                                                                                           |
 
 ## 日付の見方
 
