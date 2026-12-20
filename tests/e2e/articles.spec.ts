@@ -334,3 +334,18 @@ test('プロンプトの枠（text）は淡い地に本文の書体で組み、�
   expect(prompt.bg).not.toBe(code.bg);
   expect(code.font).not.toBe(body.font);
 });
+
+test('プロンプトの枠には「プロンプト」の見出し帯があり、コピーのボタンは帯の中にある', async ({ page }) => {
+  await page.goto('/claude-code/hooks-format/');
+  const block = page.locator('.prose .code-block.prompt').first();
+  const label = block.locator('.label');
+  await expect(label).toContainText('プロンプト');
+  const [labelBox, buttonBox] = await Promise.all([
+    label.boundingBox(),
+    block.getByRole('button', { name: 'コピー' }).boundingBox(),
+  ]);
+  expect(labelBox && buttonBox).toBeTruthy();
+  if (!labelBox || !buttonBox) return;
+  expect(buttonBox.y).toBeGreaterThanOrEqual(labelBox.y);
+  expect(buttonBox.y + buttonBox.height).toBeLessThanOrEqual(labelBox.y + labelBox.height);
+});
