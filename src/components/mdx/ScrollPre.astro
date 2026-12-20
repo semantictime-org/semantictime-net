@@ -1,6 +1,51 @@
 ---
 // 本文のコードのブロック（MDX の pre を差し替える）。横にスクロールするので、キーボードでも届くようにする。
+// 右上にコピーのボタンを置く（中身をそのまま写す）。スクリプトが動かないときはボタンを出さない。
 const { class: className, ...rest } = Astro.props;
 ---
 
-<pre class={className} {...rest} tabindex="0"><slot /></pre>
+<div class="code-block">
+  <pre class={className} {...rest} tabindex="0"><slot /></pre>
+  <button type="button" class="copy" hidden data-copy>コピー</button>
+</div>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+    const pre = button.parentElement?.querySelector('pre');
+    if (!pre || !navigator.clipboard) continue;
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(pre.textContent ?? "");
+      button.textContent = 'コピーしました';
+      setTimeout(() => (button.textContent = 'コピー'), 2000);
+    });
+  }
+</script>
+
+<style>
+  .code-block {
+    position: relative;
+  }
+
+  .copy {
+    position: absolute;
+    inset-block-start: var(--space-2);
+    inset-inline-end: var(--space-2);
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--color-band-rule);
+    border-radius: var(--radius-control);
+    background: var(--color-band-card);
+    color: var(--color-on-band);
+    font-size: var(--text-small);
+    cursor: pointer;
+  }
+
+  .copy:hover {
+    border-color: var(--color-key-on-band);
+  }
+
+  .copy:focus-visible {
+    outline: 2px solid var(--color-key-on-band);
+    outline-offset: 2px;
+  }
+</style>

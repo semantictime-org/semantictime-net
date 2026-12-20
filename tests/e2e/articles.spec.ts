@@ -290,3 +290,16 @@ test('狭い画面の記事は、帯の説明文を出さず、1画面目に要�
   await page.setViewportSize({ width: 1280, height: 900 });
   await expect(page.locator('.hero .lead')).toBeVisible();
 });
+
+test('本文のコードのブロックに、中身をそのまま写すコピーのボタンがある', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/claude-code/hooks-format/');
+  const block = page.locator('.prose .code-block').first();
+  const button = block.getByRole('button', { name: 'コピー' });
+  await expect(button).toBeVisible();
+  await button.click();
+  await expect(block.getByRole('button', { name: 'コピーしました' })).toBeVisible();
+  // Windows のクリップボードは改行を CRLF にして返すので、LF にそろえて比べる
+  const copied = (await page.evaluate(() => navigator.clipboard.readText())).replaceAll('\r\n', '\n');
+  expect(copied).toBe(await block.locator('pre').textContent());
+});
