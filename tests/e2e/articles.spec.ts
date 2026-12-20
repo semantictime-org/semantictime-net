@@ -129,7 +129,7 @@ for (const [width, size] of [
   });
 }
 
-test('広い画面では、図とコード・プロンプトの枠を文の1行より広く、欄の幅いっぱいに使う', async ({
+test('広い画面では、図・コードとプロンプト・注意の枠を文の1行より広く、欄の幅いっぱいに使う', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -141,11 +141,13 @@ test('広い画面では、図とコード・プロンプトの枠を文の1行�
       p: width('.prose > p'),
       figure: width('.prose > .points'),
       code: width('.prose pre'),
+      callout: width('.prose > .callout'),
     };
   });
   expect(w.figure).toBeGreaterThan(w.p + 100);
   expect(w.figure).toBeCloseTo(w.prose, 0);
   expect(w.code).toBeGreaterThan(w.prose - 2);
+  expect(w.callout).toBeCloseTo(w.prose, 0);
 });
 
 test('小さな文字も 13px を下回らない', async ({ page }) => {
