@@ -318,3 +318,19 @@ test('コピーのボタンは、狭い画面でもコードの1行目に重な�
   });
   expect(gap).toBeGreaterThanOrEqual(0);
 });
+
+test('プロンプトの枠（text）は淡い地に本文の書体で組み、コードの枠は黒い地のまま', async ({ page }) => {
+  await page.goto('/claude-code/hooks-format/');
+  const style = (selector: string) =>
+    page.locator(selector).first().evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return { bg: cs.backgroundColor, font: cs.fontFamily, size: parseFloat(cs.fontSize) };
+    });
+  const body = await style('.prose > p');
+  const prompt = await style('.prose pre.language-text');
+  const code = await style('.prose pre.language-json');
+  expect(prompt.font).toBe(body.font);
+  expect(prompt.size).toBeGreaterThanOrEqual(15);
+  expect(prompt.bg).not.toBe(code.bg);
+  expect(code.font).not.toBe(body.font);
+});

@@ -53,4 +53,19 @@ const { class: className, ...rest } = Astro.props;
     outline: 2px solid var(--color-key-on-band);
     outline-offset: 2px;
   }
+
+  /* プロンプトの枠（淡い地）の上では、白い地に青い字のボタンにする */
+  .code-block:has(pre.language-text) .copy {
+    border-color: var(--color-rule);
+    background: var(--color-surface);
+    color: var(--color-key);
+  }
+
+  .code-block:has(pre.language-text) .copy:hover {
+    border-color: var(--color-key);
+  }
+
+  .code-block:has(pre.language-text) .copy:focus-visible {
+    outline-color: var(--color-key);
+  }
 </style>
