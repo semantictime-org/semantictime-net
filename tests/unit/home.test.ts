@@ -2,12 +2,10 @@ import { describe, expect, test } from 'vitest';
 import { isChangeVisible } from '../../src/lib/change-filter';
 import {
   changeFlow,
-  pickHeroTicket,
   vendorActivity,
   buildFrontPage,
   groupByMonth,
   verificationStats,
-  type HeroCandidate,
 } from '../../src/lib/home';
 
 describe('isChangeVisible（T078 の絞り込み）', () => {
@@ -101,35 +99,6 @@ describe('verificationStats（数字の段）', () => {
 
   test('0 本なら最新の検証日はない', () => {
     expect(verificationStats([])).toEqual({ count: 0, needsReview: 0, latest: undefined });
-  });
-});
-
-describe('pickHeroTicket（帯に重ねる検証票）', () => {
-  const a = (id: string, verifiedAt: string, over: Partial<HeroCandidate> = {}): HeroCandidate => ({
-    id,
-    verifiedAt: new Date(verifiedAt),
-    verification: 'hands-on',
-    type: 'how-to',
-    ...over,
-  });
-
-  test('実機で検証した記事のうち、検証日がいちばん新しいもの', () => {
-    expect(
-      pickHeroTicket([a('x', '2026-11-01'), a('y', '2026-11-20'), a('z', '2026-11-10')])?.id,
-    ).toBe('y');
-  });
-  test('ニュースと出典だけの記事は選ばない', () => {
-    expect(
-      pickHeroTicket([
-        a('news', '2026-12-01', { type: 'news', verification: 'sources' }),
-        a('src', '2026-12-01', { verification: 'sources' }),
-        a('old', '2026-10-01'),
-      ])?.id,
-    ).toBe('old');
-  });
-  test('同じ日なら ID の順。候補がなければ undefined', () => {
-    expect(pickHeroTicket([a('b', '2026-11-01'), a('a', '2026-11-01')])?.id).toBe('a');
-    expect(pickHeroTicket([])).toBeUndefined();
   });
 });
 

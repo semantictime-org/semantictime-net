@@ -60,11 +60,13 @@
   --text-small: 13px;
   --text-tiny: 10px;
   --text-ticket-date: clamp(40px, 4.2cqi, 56px);
-  --text-hero-en: clamp(56px, 9cqi, 120px);
+  --text-hero-en: clamp(48px, 6cqi, 80px);
   --text-hero-en-narrow: 17cqi;
   /* 記事の冒頭（compact）。題と検証票を先に見せるため、種類の英字は控えめにする */
   --text-hero-en-compact: clamp(32px, 4.4cqi, 56px);
   --text-hero-title: clamp(28px, 4.2cqi, 52px);
+  /* 記事の題（帯を低くするため一覧の題より小さい） */
+  --text-hero-title-compact: clamp(24px, 3cqi, 36px);
   /* 390px の画面で約 28px（Qiita・デジタル庁の記事の題と同じくらい） */
   --text-hero-title-narrow: 7.2cqi;
   --text-watermark: clamp(150px, 26cqi, 340px);
@@ -91,7 +93,7 @@
 
   /* 余白と幅 */
   --page-max: 1184px;
-  --header-height: 80px;
+  --header-height: 56px;
   --toc-width: 185px;
   --ticket-width: 290px;
   /* 狭い画面のヘッダーの1段目。Qiita（約 45px）やデジタル庁（72px で1段だけ）と比べ、2段組みなので低めにする */

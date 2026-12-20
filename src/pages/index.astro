@@ -12,7 +12,6 @@ import {
   buildFrontPage,
   changeFlow,
   EMPTY_VENDOR,
-  pickHeroTicket,
   vendorActivity,
   verificationStats,
 } from '../lib/home';
@@ -26,8 +25,6 @@ import {
   upstreamFor,
 } from '../queries/upstream';
 import ChangelogBand from '../components/home/ChangelogBand.astro';
-import HomeTicket from '../components/home/HomeTicket.astro';
-import { verifiedWithLines } from '../lib/article-meta';
 
 const TOP_COUNT = 3;
 
@@ -77,17 +74,6 @@ const checked = upstream.checkedAt && {
   total: upstream.sources.length,
 };
 
-// 帯に重ねる検証票：実機で検証した記事のうち、検証日がいちばん新しいもの
-const heroArticle = pickHeroTicket(
-  listed.map((a) => ({
-    id: a.id,
-    verifiedAt: a.entry.data.verifiedAt,
-    verification: a.entry.data.verification,
-    type: a.entry.data.type,
-    summary: a,
-  })),
-)?.summary;
-
 // 扱う製品を映画のクレジットのように1行で（会社の順。記事のある製品はリンク）
 const credits = directory.flatMap((g) => g.products);
 
@@ -125,7 +111,7 @@ const changelog = checked &&
 
 <BaseLayout title={SITE.tagline} description={SITE.description}>
   <section class="hero" aria-labelledby="home-title">
-    <div class:list={['inner', { 'with-ticket': heroArticle }]}>
+    <div class="inner">
       <div class="copy">
         <h1 id="home-title">AI の使い方と変化を、ひとつの場所で。</h1>
         <p class="lead">
@@ -161,17 +147,6 @@ const changelog = checked &&
           </ul>
         )}
       </div>
-      {heroArticle && (
-        <div class="hero-ticket">
-          <HomeTicket
-            href={heroArticle.href}
-            title={heroArticle.title}
-            station={heroArticle.station}
-            record={heroArticle.record}
-            versions={verifiedWithLines(heroArticle.entry.data.verifiedWith)}
-          />
-        </div>
-      )}
       <ul class="credits" aria-label="扱う製品">
         {credits.map((p) => (
           <li>{p.href ? <a href={p.href}>{p.name}</a> : <span>{p.name}</span>}</li>
@@ -299,7 +274,7 @@ const changelog = checked &&
 <style>
   .hero {
     container-type: inline-size;
-    padding-block: var(--space-10) var(--space-6);
+    padding-block: var(--space-6) var(--space-4);
     background: var(--color-band);
     color: var(--color-on-band);
   }
@@ -311,25 +286,13 @@ const changelog = checked &&
     margin-inline: auto;
   }
 
-  /* 帯：左に見出しと数字、右に検証票を重ねる。下に製品のクレジット */
-  .inner.with-ticket {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
-    gap: var(--space-8) var(--space-10);
-    align-items: center;
-  }
-
-  .hero-ticket {
-    padding-block: var(--space-4);
-  }
-
   .credits {
     display: flex;
     flex-wrap: wrap;
     grid-column: 1 / -1;
     gap: var(--space-1) 0;
-    margin: var(--space-6) 0 0;
-    padding: var(--space-4) 0 0;
+    margin: var(--space-4) 0 0;
+    padding: var(--space-3) 0 0;
     border-block-start: 1px solid var(--color-band-rule);
     list-style: none;
     color: var(--color-on-band-faint);
@@ -406,8 +369,8 @@ const changelog = checked &&
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2) var(--space-8);
-    margin: var(--space-6) 0 0;
-    padding: var(--space-4) 0 0;
+    margin: var(--space-4) 0 0;
+    padding: var(--space-3) 0 0;
     border-block-start: 1px solid var(--color-band-rule);
     list-style: none;
   }
@@ -613,13 +576,15 @@ const changelog = checked &&
   }
 
   @media (max-width: 700px) {
-    .inner.with-ticket {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
     .inner,
     .body {
       width: calc(100% - 2 * var(--gutter-narrow));
+    }
+
+    /* 狭い画面では、帯を1画面の半分ほどに収める。製品の一覧はヘッダーの「製品」から、取得の件数は検証のしかたから見られる */
+    .credits,
+    .checked .count {
+      display: none;
     }
 
     .top,

@@ -1,6 +1,5 @@
 // ホームの新しい順の流れを組み立てる（AI Watch 型）。純粋関数。
 import { addDays, toJstDate } from './dates.ts';
-import type { ContentType, Verification } from './taxonomy.ts';
 
 export const EMPTY_VENDOR = '記事は準備中です。';
 
@@ -66,20 +65,6 @@ export const verificationStats = (
     .toSorted()
     .at(-1),
 });
-
-export interface HeroCandidate {
-  readonly id: string;
-  readonly verifiedAt: Date;
-  readonly verification: Verification;
-  readonly type: ContentType;
-}
-
-/** 帯に重ねる検証票の記事：実機で検証した記事（ニュースを除く）のうち、検証日がいちばん新しいもの */
-export const pickHeroTicket = <T extends HeroCandidate>(items: readonly T[]): T | undefined =>
-  items
-    .filter((i) => i.verification === 'hands-on' && i.type !== 'news')
-    .toSorted((a, b) => b.verifiedAt.getTime() - a.verifiedAt.getTime() || a.id.localeCompare(b.id))
-    .at(0);
 
 export interface VendorActivity {
   readonly id: string;
