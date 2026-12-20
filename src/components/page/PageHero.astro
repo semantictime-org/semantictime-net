@@ -21,7 +21,7 @@ const { crumbs, en, title, lead, watermark, indexed = false, compact = false } =
 const hasSide = Astro.slots.has('side');
 ---
 
-<header class="hero" data-watermark={watermark}>
+<header class:list={['hero', { compact }]} data-watermark={compact ? undefined : watermark}>
   <div class:list={['inner', { 'with-side': hasSide }]}>
     <div class="main">
       <Breadcrumbs items={crumbs} />
@@ -51,7 +51,7 @@ const hasSide = Astro.slots.has('side');
     isolation: isolate;
     overflow: hidden;
     container-type: inline-size;
-    padding-block: var(--space-8) var(--space-band);
+    padding-block: var(--space-6) var(--space-8);
     background: var(--color-band);
     color: var(--color-on-band);
   }
@@ -94,8 +94,18 @@ const hasSide = Astro.slots.has('side');
     white-space: nowrap;
   }
 
+  /* 記事の冒頭：種類の英字（飾り）と透かしを出さず、題と本文を早く見せる（2026-12-20）。
+     種類は帯のメタ（Claude アプリ / 現行仕様）に出ている */
   .en.compact {
-    font-size: var(--text-hero-en-compact);
+    display: none;
+  }
+
+  .hero.compact {
+    padding-block: var(--space-4) var(--space-6);
+  }
+
+  .hero.compact h1 {
+    font-size: var(--text-hero-title-compact);
   }
 
   h1 {

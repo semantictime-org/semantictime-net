@@ -127,16 +127,14 @@ const { record, versions, historyHref } = Astro.props;
       margin-block: var(--space-2) var(--space-1);
     }
 
-    .details,
     .upstream {
       margin-block-start: var(--space-3);
       padding-block-start: var(--space-2);
     }
 
+    /* 次回の見直しと履歴へのリンクは、狭い画面では出さない（同じものが本文の最後の「検証の履歴」にある） */
     .details {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0 var(--space-4);
+      display: none;
     }
 
     /* 版と環境は、入るなら1行に並べる（入らなければ折り返す） */
