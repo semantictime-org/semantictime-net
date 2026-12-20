@@ -16,7 +16,8 @@ import {
   verificationStats,
 } from '../lib/home';
 import { loadCatalog, type ArticleSummary } from '../queries/catalog';
-import { loadSeriesDirectory, productDirectory } from '../queries/directory';
+import { iconSvg } from '../lib/icons';
+import { loadGoals, loadSeriesDirectory, productDirectory } from '../queries/directory';
 import {
   checkedLabel,
   loadJudgments,
@@ -64,6 +65,7 @@ const vendors = directory
   .filter((g) => g.products.length > 0);
 const pendingCount = directory.flatMap((g) => g.products).filter((p) => p.count === 0).length;
 const series = await loadSeriesDirectory(catalog);
+const goals = await loadGoals(catalog);
 
 // 今朝の確認：取得できた変更履歴の本数と時刻。取得していないビルドでは出さない
 const upstream = await loadUpstream();
@@ -154,6 +156,26 @@ const changelog = checked &&
       </ul>
     </div>
   </section>
+
+  {goals.length > 0 && (
+    <section class="goals" aria-labelledby="goals-title">
+      <h2 id="goals-title" class="label">
+        目的から探す
+      </h2>
+      <ul data-goals>
+        {goals.map((g) => (
+          <li>
+            <a href={g.href}>
+              <span class="goal-icon" set:html={iconSvg(g.icon)} />
+              <span class="goal-name">{g.name}</span>
+              <span class="goal-desc">{g.description}</span>
+              <span class="goal-count">記事 {g.count} 本 →</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
 
   <div class="body">
     <div class="main">
@@ -280,6 +302,7 @@ const changelog = checked &&
   }
 
   .inner,
+  .goals,
   .body {
     width: calc(100% - 2 * var(--gutter-wide));
     max-width: var(--page-max);
@@ -387,6 +410,72 @@ const changelog = checked &&
     color: var(--color-key-on-band);
     font: 400 var(--text-station) / 1 var(--font-display);
     letter-spacing: var(--tracking-display);
+  }
+
+  /* 目的から探す：アイコンのカード 4 枚（狭い画面では 2×2、説明は省く） */
+  .goals {
+    padding-block-start: var(--space-8);
+  }
+
+  .goals ul {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .goals a {
+    display: grid;
+    gap: var(--space-1);
+    justify-items: center;
+    block-size: 100%;
+    padding: var(--space-6) var(--space-4);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .goals a:hover {
+    border-color: var(--color-key);
+  }
+
+  .goal-icon {
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    margin-block-end: var(--space-2);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-tint);
+    color: var(--color-key);
+  }
+
+  .goal-icon :global(svg) {
+    width: 1.625rem;
+    height: 1.625rem;
+  }
+
+  .goal-name {
+    font-size: var(--text-lead);
+    font-weight: 700;
+  }
+
+  .goal-desc {
+    color: var(--color-ink-muted);
+    font-size: var(--text-small);
+    line-height: 1.6;
+  }
+
+  .goal-count {
+    margin-block-start: var(--space-2);
+    color: var(--color-key);
+    font-size: var(--text-small);
+    font-weight: 700;
   }
 
   .body {
@@ -577,8 +666,26 @@ const changelog = checked &&
 
   @media (max-width: 700px) {
     .inner,
+    .goals,
     .body {
       width: calc(100% - 2 * var(--gutter-narrow));
+    }
+
+    .goals {
+      padding-block-start: var(--space-6);
+    }
+
+    .goals ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-3);
+    }
+
+    .goals a {
+      padding: var(--space-4) var(--space-3);
+    }
+
+    .goal-desc {
+      display: none;
     }
 
     /* 狭い画面では、帯を1画面の半分ほどに収める。製品の一覧はヘッダーの「製品」から、取得の件数は検証のしかたから見られる */
