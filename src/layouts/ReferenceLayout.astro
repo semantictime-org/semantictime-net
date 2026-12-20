@@ -15,7 +15,10 @@ const { page, siblings } = Astro.props;
 
 <ArticleFrame page={page} variant="reference">
   <Fragment slot="aside">
-    <Sidebar title={`${page.productName ?? ''} の現行仕様`} items={siblings} />
+    {/* 1 本だけなら自分へのリンクしかないので出さない（狭い画面では本文の前に来て、本文を押し下げる） */}
+    {siblings.length > 1 && (
+      <Sidebar title={`${page.productName ?? ''} の現行仕様`} items={siblings} />
+    )}
     <Toc headings={page.headings} title="このページの項目" numbered={false} />
   </Fragment>
   <slot />

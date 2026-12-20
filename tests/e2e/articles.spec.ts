@@ -52,9 +52,10 @@ test('T051: test 環境のビルドに下書きのページはない', async ({ 
   expect(response?.status()).toBe(404);
 });
 
-test('現行仕様の一覧で、いまのページに印が付く', async ({ page }) => {
+test('現行仕様が 1 本だけの製品では、自分へのリンクだけの一覧を出さない', async ({ page }) => {
   await page.goto('/claude-code/settings-reference/');
-  await expect(page.locator('a[aria-current="page"]', { hasText: 'settings.json' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Claude Code の現行仕様' })).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'このページの項目' })).toBeVisible();
 });
 
 for (const path of ['/claude-code/settings-reference/', '/news/week-46/'] as const) {

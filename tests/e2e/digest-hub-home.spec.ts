@@ -170,3 +170,24 @@ test('狭い画面の新着：状態の札は題の下（2列目）に置き、�
     .evaluateAll((spans) => spans.map((s) => s.getClientRects().length));
   for (const lines of heights) expect(lines).toBe(1);
 });
+
+test('ホームの「目的から探す」：アイコンのカードが行き先と本数を示し、狭い画面では 2 列', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const cards = page.locator('[data-goals] a');
+  expect(await cards.count()).toBeGreaterThan(0);
+  for (const card of await cards.all()) {
+    await expect(card.locator('svg')).toBeVisible();
+    await expect(card).toContainText(/記事 [1-9]\d* 本/);
+    const href = await card.getAttribute('href');
+    expect((await page.request.get(href ?? '')).status()).toBe(200);
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const columns = await page
+    .locator('[data-goals]')
+    .evaluate((ul) => getComputedStyle(ul).gridTemplateColumns.split(' ').length);
+  expect(columns).toBe(2);
+  await expect(page.locator('[data-goals] .goal-desc').first()).toBeHidden();
+});
