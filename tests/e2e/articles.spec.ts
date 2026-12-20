@@ -129,15 +129,23 @@ for (const [width, size] of [
   });
 }
 
-test('広い画面では、図を文の1行より広く、欄の幅いっぱいに使う', async ({ page }) => {
+test('広い画面では、図とコード・プロンプトの枠を文の1行より広く、欄の幅いっぱいに使う', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/claude-code/hooks-format/');
   const w = await page.evaluate(() => {
     const width = (sel: string) => document.querySelector(sel)?.getBoundingClientRect().width ?? 0;
-    return { prose: width('.prose'), p: width('.prose > p'), figure: width('.prose > .points') };
+    return {
+      prose: width('.prose'),
+      p: width('.prose > p'),
+      figure: width('.prose > .points'),
+      code: width('.prose pre'),
+    };
   });
   expect(w.figure).toBeGreaterThan(w.p + 100);
   expect(w.figure).toBeCloseTo(w.prose, 0);
+  expect(w.code).toBeGreaterThan(w.prose - 2);
 });
 
 test('小さな文字も 13px を下回らない', async ({ page }) => {

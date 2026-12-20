@@ -3,8 +3,8 @@
   container: prose / inline-size;
 }
 
-/* 文の1行は46字まで。図・表・事実の一覧は欄の幅いっぱいに使い、記事を短くする */
-.prose > :is(p, ul, ol, h2, h3, h4, blockquote, pre, .code-block, .callout) {
+/* 文の1行は46字まで。図・表・事実の一覧・プロンプトは欄の幅いっぱいに使い、記事を短くする */
+.prose > :is(p, ul, ol, h2, h3, h4, blockquote, .callout) {
   max-width: var(--measure);
 }
 
