@@ -303,3 +303,18 @@ test('本文のコードのブロックに、中身をそのまま写すコピ�
   const copied = (await page.evaluate(() => navigator.clipboard.readText())).replaceAll('\r\n', '\n');
   expect(copied).toBe(await block.locator('pre').textContent());
 });
+
+test('コピーのボタンは、狭い画面でもコードの1行目に重ならない', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto('/claude-code/hooks-format/');
+  const gap = await page.locator('.prose .code-block').first().evaluate((block) => {
+    const button = block.querySelector('button');
+    const pre = block.querySelector('pre');
+    if (!button || !pre) return -1;
+    const range = document.createRange();
+    range.selectNodeContents(pre);
+    const firstLine = range.getClientRects()[0];
+    return firstLine ? firstLine.top - button.getBoundingClientRect().bottom : -1;
+  });
+  expect(gap).toBeGreaterThanOrEqual(0);
+});
