@@ -28,6 +28,8 @@ changes:
     category: deprecation
     title: 'Opus 4.5 が非推奨になり、API での提供は2027年1月22日に終わる'
     url: https://platform.claude.com/docs/en/release-notes/overview
+    action: 'API で `claude-opus-4-5` を指定しているなら、2027年1月22日までに新しいモデルに移ります'
+    pick: true
   - date: 2026-11-23
     product: claude-api
     breaking: false
@@ -40,18 +42,21 @@ changes:
     category: feature
     title: 'PR のレビューから承認までを手伝う Claude Ship が登場した'
     url: https://claude.com/resources/articles/introducing-claude-ship
+    pick: true
   - date: 2026-11-23
     product: claude-code
     breaking: true
     category: change
     title: 'Windows で、レジストリの管理ポリシーが managed-settings.json より優先されるようになった'
     url: https://code.claude.com/docs/en/changelog#2-1-331
+    action: 'Windows で管理ポリシーをレジストリ（HKLM）と `managed-settings.json` の両方で配っているなら、更新の前に両方を突き合わせ、食い違う値をそろえます'
   - date: 2026-11-23
     product: claude-code
     breaking: true
     category: change
     title: '管理下のプラグインのマーケットプレイスが、11月30日から自動で更新される'
     url: https://code.claude.com/docs/en/changelog#2-1-331
+    action: '`extraKnownMarketplaces` で配るマーケットプレイスの版を固定したいなら、そのマーケットプレイスに `"autoUpdate": false` を書きます'
   - date: 2026-11-23
     product: codex
     breaking: false
@@ -70,6 +75,7 @@ changes:
     category: feature
     title: 'アーティファクトを Mac・Windows のアプリとして入れられるようになった（ベータ）'
     url: https://claude.com/resources/articles/install-as-app
+    pick: true
   - date: 2026-11-24
     product: claude-app
     breaking: false
@@ -82,18 +88,21 @@ changes:
     category: change
     title: 'macOS のプラグインの hook の動きが変わり、止める操作が増えた'
     url: https://claude.com/docs/cowork/changelog
+    action: 'macOS のデスクトップアプリでプラグインの hook を使っているなら、全員に配る前に、1台の Mac で hook の動きを試します'
   - date: 2026-11-24
     product: claude-code
     breaking: true
     category: change
     title: 'Agent Platform・Foundry で、sonnet の別名が Sonnet 5.5 を指すようになった'
     url: https://code.claude.com/docs/en/changelog#2-1-332
+    action: 'Agent Platform・Foundry で `sonnet`（Foundry では `opus` も）の別名でモデルを選んでいて、前のモデルを使い続けるなら、完全なモデル ID を指定します'
   - date: 2026-11-24
     product: claude-code
     breaking: true
     category: change
     title: 'デスクトップの Code タブで、OpenTelemetry のサービス名が変わった'
     url: https://code.claude.com/docs/en/changelog#2-1-332
+    action: 'テレメトリーを `service.name` で絞り込んで集計しているなら、新しい名前 `claude-code-desktop` に合わせるか、`OTEL_SERVICE_NAME` で前の名前を指定します'
   - date: 2026-11-24
     product: openai-api
     breaking: false
@@ -120,18 +129,6 @@ import Points from '../../../components/mdx/Points.astro';
 - Google・FLUX・Sora には、この週の目立った公式の変更は見つかりませんでした。Midjourney は確かめられていません。
 
 </Points>
-
-## 対応が必要な人
-
-自分の使い方に当てはまる行があれば、右の対応をしてください。詳しい条件は、下の「公式の変更」の表から、各社の発表で確かめられます。
-
-| 当てはまる使い方                                                                                        | 対応                                                                                      |
-| ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Windows で、Claude Code の管理ポリシーをレジストリ（HKLM）と `managed-settings.json` の両方で配っている | 更新の前に両方を突き合わせ、食い違う値をそろえます                                        |
-| managed settings の `extraKnownMarketplaces` でマーケットプレイスを配り、版を固定したい                 | 固定したいマーケットプレイスに `"autoUpdate": false` を書きます                           |
-| Agent Platform・Foundry の Claude Code で、`sonnet`（Foundry では `opus` も）の別名でモデルを選んでいる | 前のモデルを使い続けるなら、完全なモデル ID を指定します                                  |
-| デスクトップの Code タブのテレメトリーを、`service.name` で絞り込んで集計している                       | 新しい名前 `claude-code-desktop` に合わせるか、`OTEL_SERVICE_NAME` で前の名前を指定します |
-| macOS の Claude のデスクトップアプリで、プラグインの hook を使っている                                  | 全員に配る前に、1台の Mac で hook の動きを試します                                        |
 
 ## 日付の見方
 

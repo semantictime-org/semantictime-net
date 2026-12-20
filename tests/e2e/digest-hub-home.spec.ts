@@ -1,59 +1,106 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('T078: 変更表の絞り込み', () => {
-  test('製品と破壊的な変更で絞り込める', async ({ page }) => {
+  test('表は「表で見る」にたたみ、開くと製品と破壊的な変更で絞り込める', async ({ page }) => {
     await page.goto('/news/week-46/');
     const rows = page.locator('[data-change-table] tbody tr:visible');
+    await expect(rows).toHaveCount(0);
+    await page.getByText('表で見る（3 件）').click();
     await expect(rows).toHaveCount(3);
-    await page.getByLabel('Codex').check();
+    const filter = page.locator('[data-change-filter]');
+    await filter.getByLabel('Codex').check();
     await expect(rows).toHaveCount(1);
-    await page.getByLabel('Codex').uncheck();
-    await page.getByLabel('破壊的な変更だけ').check();
+    await filter.getByLabel('Codex').uncheck();
+    await filter.getByLabel('破壊的な変更だけ').check();
     await expect(rows).toHaveCount(1);
     await expect(rows.first()).toContainText('旧セッション API が削除された');
     await expect(page.locator('[data-change-count]')).toHaveText('3 件中 1 件を表示');
   });
 });
 
-test('「対応が必要な人」は行ごとに確認の印を付けられ、件数と印が再読み込み後も残る', async ({
+test('ニュースの冒頭「今週はこの3つ」：pick の変更を 3 枚までのカードにし、こうするを添える', async ({
   page,
 }) => {
   await page.goto('/news/week-46/');
-  const progress = page.locator('.read-progress');
-  await expect(progress).toHaveText('2 件中 0 件を確認済み');
-  await page.getByLabel('確認した：ステータス行を自分で設定している').check();
-  await expect(progress).toHaveText('2 件中 1 件を確認済み');
-  await page.reload();
-  await expect(page.getByLabel('確認した：ステータス行を自分で設定している')).toBeChecked();
-  await expect(page.locator('tr[data-read]')).toHaveCount(1);
-  await page.getByLabel('確認した：旧セッション API を呼び出している').check();
-  await expect(progress).toHaveText('2 件すべて確認済み');
+  const cards = page.locator('[data-change-top] li');
+  expect(await cards.count()).toBeLessThanOrEqual(3);
+  await expect(cards).toHaveCount(2);
+  await expect(cards.first()).toContainText('終わった');
+  await expect(cards.first().locator('.action')).toContainText('新しいセッション API に移します');
+  await expect(cards.first().locator('svg')).toBeVisible();
+  await expect(cards.nth(1)).toContainText('新しく');
+  await expect(cards.nth(1).locator('.action')).toContainText('対応は不要です');
+  await expect(cards.nth(1)).toContainText('Codex');
 });
 
-test('ニュースの冒頭に全体像の図：件数と、製品ごとの横棒（破壊的な変更を分けて）を出す', async ({
-  page,
-}) => {
+test('使っているものを選ぶ：札で絞り込み、選んだ製品は再読み込みしても残る', async ({ page }) => {
   await page.goto('/news/week-46/');
-  const overview = page.locator('[data-change-overview]');
-  await expect(overview.locator('.stats dd')).toHaveText(['3 件', '1 件', '3']);
-  await expect(overview.locator('.bars li')).toHaveCount(3);
-  await expect(overview.locator('.bars li').first()).toContainText('1 件（破壊的 1）');
-  const bar = await overview.locator('.bars rect.breaking').first().boundingBox();
-  expect(bar?.width ?? 0).toBeGreaterThan(10);
-  await expect(overview.locator('figcaption')).toHaveText('種類別：新機能 1・変更 1・削除 1');
+  const picker = page.locator('[data-change-picker]');
+  const cards = picker.locator('li:visible');
+  await expect(cards).toHaveCount(3);
+  await expect(picker.getByRole('button', { name: /Claude API/ })).toContainText('要対応 1');
+  // すること（action）のある変更は「こうする」と赤茶の線、ないものは「対応は不要」
+  await expect(picker.locator('li.urgent')).toHaveCount(2);
+  await expect(picker.locator('li.urgent').first()).toContainText('こうする：');
+  await expect(picker.locator('li.urgent code')).toHaveText(['statusLine']);
+
+  const codex = picker.getByRole('button', { name: /Codex/ });
+  await expect(codex).toHaveAttribute('aria-pressed', 'false');
+  await codex.click();
+  await expect(codex).toHaveAttribute('aria-pressed', 'true');
+  await expect(cards).toHaveCount(1);
+  await expect(cards.first()).toContainText('知っておくと便利（対応は不要）');
+  await expect(cards.first().getByRole('link')).toHaveAttribute(
+    'href',
+    'https://developers.openai.com/api/docs/changelog',
+  );
+
+  await page.reload();
+  await expect(codex).toHaveAttribute('aria-pressed', 'true');
+  await expect(cards).toHaveCount(1);
+  const more = picker.getByRole('button', { name: 'ほかの製品の変更 2 件も見る' });
+  await more.click();
+  await expect(cards).toHaveCount(3);
+  await expect(more).toBeHidden();
+
+  // 選んだ札を外すと、全製品に戻る
+  await codex.click();
+  await expect(codex).toHaveAttribute('aria-pressed', 'false');
+  await expect(cards).toHaveCount(3);
 });
+
+for (const width of [320, 390]) {
+  test(`ニュースは ${width}px の画面で横にはみ出さない`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/news/week-46/');
+    await page.getByText('表で見る（3 件）').click();
+    await page
+      .locator('[data-change-picker]')
+      .getByRole('button', { name: /Claude Code/ })
+      .click();
+    const [scroll, inner] = await page.evaluate(() => [
+      document.scrollingElement?.scrollWidth ?? 0,
+      window.innerWidth,
+    ]);
+    expect(scroll).toBeLessThanOrEqual(inner);
+  });
+}
 
 test.describe('JS が無効のとき', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('「対応が必要な人」は、印と件数のない、ふつうの表のまま', async ({ page }) => {
+  test('製品の札は出さず、全製品の変更のカードが製品ごとに見える', async ({ page }) => {
     await page.goto('/news/week-46/');
-    await expect(page.locator('#対応が必要な人 ~ .table-scroll tbody tr')).toHaveCount(2);
-    await expect(page.locator('.read-mark, .read-progress')).toHaveCount(0);
+    const picker = page.locator('[data-change-picker]');
+    await expect(picker.locator('li:visible')).toHaveCount(3);
+    await expect(picker.locator('h3')).toHaveCount(3);
+    await expect(page.locator('[data-picker-chips]')).toBeHidden();
+    await expect(picker.getByRole('button', { name: /ほかの製品/ })).toBeHidden();
   });
 
-  test('T078: 絞り込みの欄は出さず、全件が見える', async ({ page }) => {
+  test('T078: 表は開け、絞り込みの欄は出さず、全件が見える', async ({ page }) => {
     await page.goto('/news/week-46/');
+    await page.getByText('表で見る（3 件）').click();
     await expect(page.locator('[data-change-table] tbody tr:visible')).toHaveCount(3);
     await expect(page.locator('[data-change-filter]')).toBeHidden();
   });
@@ -137,14 +184,23 @@ test('製品のハブは読者向けの言葉で書き、作る側の決まり�
   await expect(page.getByRole('heading', { name: '読む順に並べた記事' })).toBeVisible();
 });
 
-test('ニュースは本文（要点）を先に、変更の一覧を後に置く', async ({ page }) => {
+test('ニュースは「今週はこの3つ」→ 本文（要点）→ 製品ごとの変更 → たたんだ表の順に置く', async ({
+  page,
+}) => {
   await page.goto('/news/week-46/');
+  const y = async (selector: string) => (await page.locator(selector).boundingBox())?.y ?? 0;
+  const topY = await y('[data-change-top]');
   const summaryY = (await page.getByRole('heading', { name: '要するに' }).boundingBox())?.y ?? 0;
-  const tableY = (await page.locator('[data-change-table]').boundingBox())?.y ?? 0;
-  expect(summaryY).toBeLessThan(tableY);
+  const pickerY = await y('[data-change-picker]');
+  const tableY = await y('[data-change-details]');
+  expect(topY).toBeLessThan(summaryY);
+  expect(summaryY).toBeLessThan(pickerY);
+  expect(pickerY).toBeLessThan(tableY);
 });
 
-test('ホームの帯に扱う製品、下に公式の変更の帯を出す（帯を低くするため、検証票は帯に重ねない）', async ({ page }) => {
+test('ホームの帯に扱う製品、下に公式の変更の帯を出す（帯を低くするため、検証票は帯に重ねない）', async ({
+  page,
+}) => {
   await page.goto('/');
   await expect(page.locator('.hero-ticket')).toHaveCount(0);
   await expect(page.getByRole('list', { name: '扱う製品' })).toContainText('Claude Code');

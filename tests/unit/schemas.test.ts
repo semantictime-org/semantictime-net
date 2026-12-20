@@ -101,6 +101,21 @@ describe('article schema', () => {
     expect(parse({ ...news, changes: newsChanges, verifiedWith: undefined }).success).toBe(true);
   });
 
+  test('news の「今週はこの3つ」（pick）は 3 件まで', () => {
+    const picked = (n: number) =>
+      Array.from({ length: n }, () => ({ ...newsChanges[0], pick: true }));
+    expect(parse({ ...news, changes: picked(3) }).success).toBe(true);
+    expect(parse({ ...news, changes: picked(4) }).success).toBe(false);
+  });
+
+  test('破壊的な変更には action（こうする）が要る', () => {
+    const breaking = { ...newsChanges[0], breaking: true };
+    expect(parse({ ...news, changes: [breaking] }).success).toBe(false);
+    expect(parse({ ...news, changes: [{ ...breaking, action: '設定を直します' }] }).success).toBe(
+      true,
+    );
+  });
+
   test('T304: news を hands-on にすると失敗する', () => {
     expect(parse({ ...news, changes: newsChanges, verification: 'hands-on' }).success).toBe(false);
   });

@@ -62,6 +62,10 @@ for (const path of ['/claude-code/settings-reference/', '/news/week-46/'] as con
   test(`${path} の表は、幅 320px で横にスクロールせずに読める`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 900 });
     await page.goto(path);
+    // ニュースの変更表は「表で見る」にたたんであるので、開いてから測る
+    await page
+      .locator('[data-change-details]')
+      .evaluateAll((ds) => ds.forEach((d) => d.setAttribute('open', '')));
     const scrolls = await page.evaluate(() =>
       [...document.querySelectorAll('.table-scroll')].map((e) => e.scrollWidth - e.clientWidth),
     );

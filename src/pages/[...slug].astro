@@ -37,6 +37,7 @@ import { loadCatalog } from '../queries/catalog';
 import { upstreamFor } from '../queries/upstream';
 import { articleNav } from '../lib/related';
 import { buildHub } from '../queries/hub';
+import { productDirectory } from '../queries/directory';
 
 export const getStaticPaths = (async () => {
   const articles = await publishedArticles();
@@ -184,7 +185,17 @@ const changes = (data.changes ?? []).map((c) => ({
   categoryLabel: CHANGE_LABEL[c.category],
   title: c.title,
   url: c.url,
+  action: c.action,
+  pick: c.pick,
 }));
+// 製品の札は、ホームの「会社と製品」と同じ順にそろえる
+const changeProducts =
+  changes.length > 0
+    ? productDirectory(await loadCatalog())
+        .flatMap((g) => g.products)
+        .filter((p) => changes.some((c) => c.product === p.id))
+        .map((p) => ({ id: p.id, name: p.name }))
+    : [];
 const hub = template === 'hub' && product ? buildHub(product.id, await loadCatalog()) : undefined;
 ---
 
@@ -193,7 +204,7 @@ const hub = template === 'hub' && product ? buildHub(product.id, await loadCatal
     <Content components={components} />
   </HubLayout>
 ) : template === 'digest' ? (
-  <DigestLayout page={page} changes={changes}>
+  <DigestLayout page={page} changes={changes} products={changeProducts}>
     <Content components={components} />
   </DigestLayout>
 ) : template === 'reference' ? (

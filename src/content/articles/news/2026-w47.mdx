@@ -34,12 +34,14 @@ changes:
     category: change
     title: 'サンドボックスが、ホームの一部のフォルダに書き込めなくなった'
     url: https://code.claude.com/docs/en/changelog#2-1-326
+    action: 'macOS・Linux・WSL のサンドボックスで、ホームの設定や認証のフォルダに書き込むコマンドを使うなら、必要なフォルダだけを `sandbox.filesystem.allowWrite` に足します'
   - date: 2026-11-16
     product: claude-code
     breaking: true
     category: change
     title: 'hook が返す block の判定が、より多くの場面で効くようになった'
     url: https://code.claude.com/docs/en/changelog#2-1-326
+    action: 'いつも block を返す hook を置いているなら、止めたいときだけ block を返すように hook を見直します'
   - date: 2026-11-16
     product: claude-api
     breaking: false
@@ -64,6 +66,7 @@ changes:
     category: change
     title: 'macOS で、マシン単位の構成プロファイルがあるとユーザー単位のものを無視するようになった'
     url: https://claude.com/docs/cowork/changelog
+    action: 'macOS のデスクトップアプリをユーザー単位とマシン単位の両方の構成プロファイルで管理しているなら、更新の前に必要な設定をマシン単位のプロファイルへ移します'
   - date: 2026-11-17
     product: openai-api
     breaking: false
@@ -76,12 +79,14 @@ changes:
     category: change
     title: 'GPT-6.2 に切り替えると、temperature などが使えず、instructions の扱いも変わる'
     url: https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.2-astra#gpt-6.2-astra-migration-quickstart
+    action: 'アプリのモデルを GPT-6.2 に切り替えるなら、`temperature`・`top_p` などを外し、固定の指示を `input` の先頭の developer メッセージに移します'
   - date: 2026-11-17
     product: chatgpt
     breaking: false
     category: feature
     title: 'ChatGPT で GPT-6.2 Astra と Sol を選べるようになった'
     url: https://learn.chatgpt.com/docs/whats-new/gpt-62-astra-sol
+    pick: true
   - date: 2026-11-17
     product: chatgpt
     breaking: false
@@ -94,12 +99,14 @@ changes:
     category: feature
     title: 'Gemini のタスク機能が、日本でも無料で使えるようになった'
     url: https://gemini.google/release-notes/
+    pick: true
   - date: 2026-11-18
     product: openai-api
     breaking: true
     category: deprecation
     title: 'EU データ所在地の fast・priority 処理が、2027年1月11日に終わる'
     url: https://developers.openai.com/api/docs/deprecations
+    action: 'EU データ所在地のプロジェクトで GPT-5.2・5.4 を fast か priority で呼んでいるなら、2027年1月11日までに `service_tier` を default にするか、GPT-6.2 に移ります'
   - date: 2026-11-18
     product: gemini-api
     breaking: false
@@ -124,6 +131,7 @@ changes:
     category: change
     title: '他社のクラウドの Opus・Sonnet 4.6 で、auto モードが既定になった'
     url: https://code.claude.com/docs/en/changelog#2-1-328
+    action: 'Bedrock などの他社のクラウドで Opus・Sonnet 4.6 を権限モードの指定なしで使っていて、前の動きに戻すなら、managed settings で `disableAutoMode` を設定します'
   - date: 2026-11-19
     product: claude-code
     breaking: false
@@ -136,30 +144,36 @@ changes:
     category: change
     title: '以前に保存した定期タスクの多くは、登録し直しが必要になった'
     url: https://code.claude.com/docs/en/changelog#2-1-329
+    action: '以前の版で保存した定期タスクを使っているなら、登録し直します。元のセッションを `--resume` で再開すれば、そのまま動きます'
+    pick: true
   - date: 2026-11-19
     product: claude-code
     breaking: true
     category: change
     title: 'Code Mode で、PreToolUse の hook が失敗しても呼び出しを止めなくなった'
     url: https://code.claude.com/docs/en/changelog#2-1-329
+    action: 'Code Mode で PreToolUse の hook の失敗を「拒否」として当てにしているなら、止めたい hook に `"onFailure": "block"` を付けます'
   - date: 2026-11-19
     product: claude-app
     breaking: true
     category: change
     title: 'デスクトップの SSH セッションが、手元のプロジェクトのプラグイン設定を読まなくなった'
     url: https://claude.com/docs/cowork/changelog
+    action: 'デスクトップの SSH セッションで手元のプロジェクトのプラグイン設定に頼っているなら、接続先でプラグインの設定が効いているかを確かめます'
   - date: 2026-11-19
     product: claude-app
     breaking: true
     category: change
     title: 'Gateway 経由の auto モードが、安全の判定を5分待って止まるようになった'
     url: https://claude.com/docs/cowork/changelog
+    action: 'Gateway 経由で auto モードを使い、判定が返らずに止まるなら、`inferenceGatewayAutoModeServerChecks` を `false` にします'
   - date: 2026-11-19
     product: claude-app
     breaking: true
     category: change
     title: '個人のマーケットプレイスを無効にすると、skills フォルダのプラグインを読まなくなった'
     url: https://claude.com/docs/cowork/changelog
+    action: '`userPluginMarketplacesEnabled` を無効にした組織で skills フォルダにプラグインを置いているなら、必要なプラグインを組織の配布の仕組みで配ります'
   - date: 2026-11-19
     product: openai-api
     breaking: false
@@ -190,6 +204,7 @@ changes:
     category: change
     title: 'v0.70.0 で、ポリシーの照合と MCP サーバーの読み込みが厳しくなった'
     url: https://github.com/google-gemini/gemini-cli/releases/tag/v0.70.0
+    action: 'ポリシーで `commandPrefix`・`commandRegex` を使うか、システムの設定で MCP サーバーを登録しているなら、v0.70.0 に上げたあと規則が効くかを確かめます。読み込まれない MCP サーバーは、設定ファイルの権限を見直します'
   - date: 2026-11-20
     product: claude-code
     breaking: false
@@ -217,25 +232,6 @@ import Points from '../../../components/mdx/Points.astro';
 - FLUX・Sora には、この週の公式の変更は見つかりませんでした。Midjourney は、公式の更新情報を確かめられていません。
 
 </Points>
-
-## 対応が必要な人
-
-自分の使い方に当てはまる行があれば、右の対応をしてください。詳しい条件は、下の「公式の変更」の表から、各社の発表で確かめられます。
-
-| 当てはまる使い方                                                                                                  | 対応                                                                                                                    |
-| ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| macOS・Linux・WSL の Claude Code のサンドボックスで、ホームの設定や認証のフォルダに書き込むコマンドを使う         | 必要なフォルダだけを `sandbox.filesystem.allowWrite` に足します                                                         |
-| Claude Code で、いつも block を返す hook を置いている                                                             | 止めたいときだけ block を返すように、hook を見直します                                                                  |
-| Bedrock などの他社のクラウドで、Claude Code の Opus・Sonnet 4.6 を権限モードの指定なしで使う                      | 前の動きに戻すなら、managed settings で `disableAutoMode` を設定します                                                  |
-| Claude Code の以前の版で保存した定期タスクを使っている                                                            | タスクを登録し直します。元のセッションを `--resume` で再開すれば、そのまま動きます                                      |
-| Claude Code の Code Mode で、PreToolUse の hook の失敗を「拒否」として当てにしている                              | 止めたい hook に `"onFailure": "block"` を付けます                                                                      |
-| Claude のデスクトップアプリ（macOS）を、ユーザー単位とマシン単位の構成プロファイルの両方で管理している            | 更新の前に、必要な設定をマシン単位のプロファイルへ移します                                                              |
-| Claude のデスクトップアプリの SSH セッションで、手元のプロジェクトのプラグイン設定に頼っている                    | 接続先で、プラグインの設定が効いているかを確かめます                                                                    |
-| Claude のデスクトップアプリを Gateway 経由で使い、auto モードを有効にしている                                     | 判定が返らずに止まるなら、`inferenceGatewayAutoModeServerChecks` を `false` にします                                    |
-| `userPluginMarketplacesEnabled` を無効にした組織で、skills フォルダにプラグインを置いている                       | 必要なプラグインは、組織の配布の仕組みで配ります                                                                        |
-| OpenAI API のアプリのモデルを、GPT-6.2 に切り替える                                                               | `temperature`・`top_p` などを外します。固定の指示は、`input` の先頭の developer メッセージに移します                    |
-| EU データ所在地のプロジェクトで、GPT-5.2・5.4 を fast か priority で呼んでいる                                    | 2027年1月11日までに、`service_tier` を default にするか、GPT-6.2 に移ります                                             |
-| Gemini CLI のポリシーで `commandPrefix`・`commandRegex` を使う。またはシステムの設定で MCP サーバーを登録している | v0.70.0 に上げたら、規則が意図どおりに効くかを確かめます。読み込まれない MCP サーバーは、設定ファイルの権限を見直します |
 
 ## 日付の見方
 

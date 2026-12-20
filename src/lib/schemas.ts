@@ -18,6 +18,8 @@ const TITLE_MAX = 80;
 const STATION_MIN = 1;
 const SERIES_NO_MIN = 1;
 const STATION_MAX = 99;
+/** ニュースの冒頭「今週はこの3つ」に選べる変更の数 */
+const MAX_PICKS = 3;
 const SEMVER = /^\d+\.\d+\.\d+$/;
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const PRODUCT_CODE = /^[A-Z]{2}$/;
@@ -99,6 +101,10 @@ export const buildArticleSchema = <
             category: z.enum(CHANGE_CATEGORIES),
             title: z.string().min(1),
             url: httpUrl(),
+            // 読者がすること（「こうする」の一文）。破壊的な変更には必ず書く
+            action: z.string().min(1).optional(),
+            // 冒頭の「今週はこの3つ」に出す
+            pick: z.boolean().default(false),
           }),
         )
         .optional(),
@@ -108,6 +114,12 @@ export const buildArticleSchema = <
         ctx.addIssue({ code: 'custom', path: [path], message });
       if (a.type === 'news') {
         if (!a.changes) issue('changes', 'news には changes が必要');
+        if ((a.changes ?? []).filter((c) => c.pick).length > MAX_PICKS) {
+          issue('changes', `pick: true は ${MAX_PICKS} 件まで（今週はこの3つ）`);
+        }
+        if (a.changes?.some((c) => c.breaking && !c.action)) {
+          issue('changes', '破壊的な変更（breaking: true）には action（こうする）を書く');
+        }
         if (a.verification !== 'sources') {
           issue('verification', 'news は実機で検証できないので verification: sources にする');
         }

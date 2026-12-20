@@ -1,0 +1,155 @@
+---
+// ニュースの冒頭「今週はこの3つ」。読む人の多い変更を 3 枚のカードにし、すること（こうする）を灰色の箱で添える。
+// 選ぶのは記事の changes の pick: true（3 件まで。スキーマで検査する）。
+import ActionText from './ActionText.astro';
+import { iconSvg } from '../../lib/icons';
+import { changeKind } from '../../lib/news-cards';
+import type { ChangeCategory } from '../../lib/taxonomy';
+
+interface Change {
+  productName: string;
+  breaking: boolean;
+  category: ChangeCategory;
+  title: string;
+  url: string;
+  action: string | undefined;
+  pick: boolean;
+}
+
+interface Props {
+  changes: readonly Change[];
+}
+
+const picks = Astro.props.changes.filter((c) => c.pick);
+---
+
+{picks.length > 0 && (
+  <section class="top" aria-labelledby="top-title" data-change-top>
+    <h2 id="top-title">今週はこの3つ</h2>
+    <ol>
+      {picks.map((c) => {
+        const kind = changeKind(c.category, c.breaking);
+        return (
+          <li class:list={['card', { alert: kind.icon === 'triangle-alert' }]}>
+            <p class="kind">
+              <span class="icon" set:html={iconSvg(kind.icon)} />
+              {kind.label}
+            </p>
+            <a class="title" href={c.url} rel="noopener noreferrer">
+              {c.title}
+            </a>
+            <p class="action">
+              <span class="label">こうする</span>
+              {c.action ? <ActionText text={c.action} /> : '対応は不要です'}
+            </p>
+            <p class="product">{c.productName}</p>
+          </li>
+        );
+      })}
+    </ol>
+  </section>
+)}
+
+<style>
+  .top {
+    container: top / inline-size;
+    margin-block-end: var(--space-8);
+  }
+
+  .top h2 {
+    margin: 0 0 var(--space-3);
+    font-size: var(--text-section-ja);
+  }
+
+  ol {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-card);
+  }
+
+  .kind {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin: 0;
+    color: var(--color-key);
+    font-size: var(--text-small);
+    font-weight: 700;
+  }
+
+  .alert .kind {
+    color: var(--color-status-stale);
+  }
+
+  .icon {
+    display: inline-flex;
+  }
+
+  .icon :global(svg) {
+    inline-size: 1.25em;
+    block-size: 1.25em;
+  }
+
+  .title {
+    color: var(--color-ink);
+    font-weight: 700;
+    text-decoration: none;
+    word-break: auto-phrase;
+    text-wrap: pretty;
+  }
+
+  .title:hover {
+    color: var(--color-key);
+    text-decoration: underline;
+  }
+
+  .action {
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-control);
+    background: var(--color-surface-soft);
+    font-size: var(--text-nav);
+    overflow-wrap: anywhere;
+  }
+
+  .action :global(code) {
+    /* コードは途中で折らず丸ごと次の行へ送る。欄より長いときだけ折る */
+    display: inline-block;
+    max-inline-size: 100%;
+    padding: 0.1em 0.35em;
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    font-size: 0.9em;
+  }
+
+  .label {
+    display: block;
+    color: var(--color-ink-muted);
+    font-size: var(--text-small);
+    font-weight: 700;
+  }
+
+  .product {
+    margin: auto 0 0;
+    color: var(--color-ink-muted);
+    font-size: var(--text-small);
+  }
+
+  @container top (max-width: 700px) {
+    ol {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
