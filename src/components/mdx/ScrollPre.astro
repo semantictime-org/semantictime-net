@@ -1,19 +1,12 @@
 ---
 // 本文のコードのブロック（MDX の pre を差し替える）。横にスクロールするので、キーボードでも届くようにする。
 // 右上にコピーのボタンを置く（中身をそのまま写す）。スクリプトが動かないときはボタンを出さない。
-// プロンプト（```text）は、紺の見出し帯「プロンプト」「コピーして使う」を付け、ボタンを帯の中に置く（図の枠と見分けるため）。
+// プロンプト（```text）は見出しの文字を付けず、プロンプトだけの地の色（--color-prompt）と枠で図や注記と見分ける。
 const { class: className, ...rest } = Astro.props;
 const isPrompt = typeof className === 'string' && className.split(' ').includes('language-text');
 ---
 
 <div class:list={['code-block', { prompt: isPrompt }]}>
-  {
-    isPrompt && (
-      <div class="label">
-        プロンプト<span class="hint">コピーして使う</span>
-      </div>
-    )
-  }
   <pre class={className} {...rest} tabindex="0"><slot /></pre>
   <button type="button" class="copy" hidden data-copy>コピー</button>
 </div>
@@ -63,45 +56,26 @@ const isPrompt = typeof className === 'string' && className.split(' ').includes(
     outline-offset: 2px;
   }
 
-  /* プロンプト：紺の枠と見出し帯。ボタンは帯の中（白い地に紺の字） */
+  /* プロンプト：専用の淡い青の地と枠。ボタンは白地に青の字で右上 */
   .prompt {
     overflow: hidden;
-    border: 1px solid var(--color-ink);
+    border: 1px solid var(--color-prompt-rule);
     border-radius: var(--radius-card);
-  }
-
-  .label {
-    display: flex;
-    gap: var(--space-3);
-    align-items: center;
-    min-block-size: var(--space-10);
-    padding-inline: var(--space-4);
-    background: var(--color-ink);
-    color: var(--color-surface);
-    font-size: var(--text-small);
-    font-weight: 700;
-  }
-
-  .hint {
-    font-weight: 400;
-  }
-
-  .prompt pre {
-    padding-block-start: var(--space-4);
+    background: var(--color-prompt);
   }
 
   .prompt .copy {
-    border-color: var(--color-surface);
+    border-color: var(--color-prompt-rule);
     background: var(--color-surface);
-    color: var(--color-ink);
+    color: var(--color-key);
     font-weight: 700;
   }
 
   .prompt .copy:hover {
-    border-color: var(--color-rule);
+    border-color: var(--color-key);
   }
 
   .prompt .copy:focus-visible {
-    outline-color: var(--color-surface);
+    outline-color: var(--color-key);
   }
 </style>

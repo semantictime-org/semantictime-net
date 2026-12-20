@@ -18,6 +18,9 @@
   --color-surface: #ffffff;
   --color-surface-soft: #f4f6fb;
   --color-surface-tint: #eef2ff;
+  /* プロンプト（```text）の地と枠。図（surface-soft）や注記（surface-tint）より一段濃い青で見分ける */
+  --color-prompt: #e1e8ff;
+  --color-prompt-rule: #a9b9ff;
   --color-rule: #dde2ef;
 
   /* 差し色は青1色 */

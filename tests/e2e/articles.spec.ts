@@ -335,17 +335,25 @@ test('プロンプトの枠（text）は淡い地に本文の書体で組み、�
   expect(code.font).not.toBe(body.font);
 });
 
-test('プロンプトの枠には「プロンプト」の見出し帯があり、コピーのボタンは帯の中にある', async ({ page }) => {
+test('プロンプトは見出しの文字なしで、図や注記と違う地の色にし、コピーのボタンは右上に置く', async ({ page }) => {
   await page.goto('/claude-code/hooks-format/');
   const block = page.locator('.prose .code-block.prompt').first();
-  const label = block.locator('.label');
-  await expect(label).toContainText('プロンプト');
-  const [labelBox, buttonBox] = await Promise.all([
-    label.boundingBox(),
+  await expect(block.locator('.label')).toHaveCount(0);
+  const bg = (sel: string) =>
+    page.locator(sel).first().evaluate((el) => getComputedStyle(el).backgroundColor);
+  const [prompt, points, callout] = await Promise.all([
+    bg('.prose .code-block.prompt'),
+    bg('.prose .points'),
+    bg('.prose .callout'),
+  ]);
+  expect(prompt).not.toBe(points);
+  expect(prompt).not.toBe(callout);
+  const [blockBox, buttonBox] = await Promise.all([
+    block.boundingBox(),
     block.getByRole('button', { name: 'コピー' }).boundingBox(),
   ]);
-  expect(labelBox && buttonBox).toBeTruthy();
-  if (!labelBox || !buttonBox) return;
-  expect(buttonBox.y).toBeGreaterThanOrEqual(labelBox.y);
-  expect(buttonBox.y + buttonBox.height).toBeLessThanOrEqual(labelBox.y + labelBox.height);
+  expect(blockBox && buttonBox).toBeTruthy();
+  if (!blockBox || !buttonBox) return;
+  expect(blockBox.x + blockBox.width - (buttonBox.x + buttonBox.width)).toBeLessThan(24);
+  expect(buttonBox.y - blockBox.y).toBeLessThan(24);
 });
