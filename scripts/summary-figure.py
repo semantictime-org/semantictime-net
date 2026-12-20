@@ -371,6 +371,39 @@ def install_and_first_task(p):
          ['・読むだけの作業は、そのまま進む', '・書き換えやコマンドの実行の前に止まる', '・何をするかを読み、納得してから許可する'])
 
 
+def claude_101_prompts(p):
+    heading(p, 'Claude 101 のプロンプト集', '頼む・直す・試す・残す')
+
+    # 左上：頼む（3つの要素）
+    panel(p, 36, 110, 560, 300, '頼む：3つの要素を入れる')
+    for i, (k, v) in enumerate([('状況', '誰が、何のために頼むのか'), ('タスク', '何をしてほしいのか'), ('ルール', '形式・長さ・トーン')]):
+        y = 168 + i * 58
+        p.box(60, y, 112, 46, KEY, TINT, 2, 10)
+        p.text(116, y + 32, k, 'node', 'middle', KEY)
+        p.text(192, y + 31, v, 'small')
+    p.text(60, 382, '足りない情報は、先に聞き返してもらう', 'small', color=MUTED)
+
+    # 右上：直す（出力は草案）
+    panel(p, 614, 110, 550, 300, '直す：出力は草案')
+    card(p, 638, 166, 502, 100, '平凡なら、情報を足す', ['読者・役割・制約・長さ'], muted_lines=True)
+    card(p, 638, 282, 502, 100, '直しは具体的に頼む', ['場所と直し方を書く'], muted_lines=True)
+
+    # 左下：試す（任せてよいか）
+    panel(p, 36, 430, 680, 206, '試す：任せてよいか')
+    for i, s in enumerate(['集める', '作らせる', '並べる', '直す']):
+        x = 60 + i * 168
+        p.box(x, 494, 128, 56, KEY if i == 3 else INK, TINT if i == 3 else '#ffffff', 2.5)
+        p.text(x + 64, 531, s, 'node', 'middle', KEY if i == 3 else INK)
+        if i < 3:
+            p.arrow(x + 134, 522, x + 162, 522, KEY, 3)
+    p.text(60, 604, '正解が分かる過去の仕事と並べて試す', 'small', color=MUTED)
+
+    # 右下：残す（前提と手順）
+    panel(p, 734, 430, 430, 206, '残す：前提と手順')
+    card(p, 758, 486, 186, 126, 'プロジェクト', ['毎回の前提'], key=True)
+    card(p, 958, 486, 182, 126, 'Skill', ['決まった手順'], key=True)
+
+
 FIGURES = {
     'what-is-agent': what_is_agent,
     'what-is-context-window': what_is_context_window,
@@ -379,6 +412,7 @@ FIGURES = {
     'claude-md': claude_md,
     'hooks-format': hooks_format,
     'install-and-first-task': install_and_first_task,
+    'claude-101-prompts': claude_101_prompts,
 }
 
 if __name__ == '__main__':
