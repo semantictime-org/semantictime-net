@@ -6,6 +6,7 @@ import Nest from '../../src/components/mdx/Nest.astro';
 import Points from '../../src/components/mdx/Points.astro';
 import Side from '../../src/components/mdx/Side.astro';
 import Stack from '../../src/components/mdx/Stack.astro';
+import Summary from '../../src/components/mdx/Summary.astro';
 import StatusBanner from '../../src/components/status/StatusBanner.astro';
 import VerificationBadge from '../../src/components/verification/VerificationBadge.astro';
 import { verificationRecordOf } from '../../src/lib/article-meta';
@@ -118,5 +119,23 @@ describe('図と構造の部品', () => {
     });
     expect(html).toContain('aria-hidden="true"');
     expect(html).toContain('注意');
+  });
+});
+
+describe('要点の図（Summary）', () => {
+  test('描いた SVG をページに埋め込み、要点の一覧は読み上げ用に残す', async () => {
+    const html = await container.renderToString(Summary, {
+      props: { name: 'what-is-agent' },
+      slots: { default: '<ul><li>要点の文</li></ul>' },
+    });
+    expect(html).toMatch(/<svg[^>]*aria-hidden="true"/);
+    expect(html).toContain('エージェントとは？');
+    expect(html).toMatch(/<figcaption[^>]*>.*要点の文.*<\/figcaption>/s);
+  });
+
+  test('図がない名前はビルドを止める', async () => {
+    await expect(
+      container.renderToString(Summary, { props: { name: 'no-such-figure' } }),
+    ).rejects.toThrow('要点の図がない');
   });
 });

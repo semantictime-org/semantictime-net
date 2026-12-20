@@ -93,6 +93,19 @@ describe('toMarkdownExport（T053 .md 版）', () => {
     expect(out).not.toMatch(/<\/?(Stack|Nest)/);
   });
 
+  test('要点の図（Summary）は、中の要点の一覧だけを残す', () => {
+    const out = toMarkdownExport({
+      title: 't',
+      description: 'd',
+      url: 'u',
+      verified: 'v',
+      sources: [],
+      body: ['<Summary name="what-is-agent">', '', '- 要点の文', '', '</Summary>'].join('\n'),
+    });
+    expect(out).toContain('- 要点の文');
+    expect(out).not.toMatch(/<\/?Summary/);
+  });
+
   test('題・URL・検証・出典を先頭に置く', () => {
     expect(md.startsWith('# Hooks で保存のたびに整形する\n')).toBe(true);
     expect(md).toContain('- URL: https://semantictime.net/claude-code/hooks-format/');

@@ -17,6 +17,7 @@ export const ALLOWED_COMPONENTS: readonly string[] = [
   'Side',
   'Stack',
   'Nest',
+  'Summary',
 ];
 
 export interface LintTarget {
