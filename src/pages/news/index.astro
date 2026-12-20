@@ -1,18 +1,19 @@
 ---
 // ニュースの一覧（/news/）。新しい順。同じ日なら ID の逆順（新しい週が先）。
 // 1 本ずつカードにし、変わった製品を札で並べる（どの製品の話かを、題を読む前に見せる）。
-import { getCollection } from 'astro:content';
 import PageHero from '../../components/page/PageHero.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { articleHref, ROUTES } from '../../lib/article-view';
 import { toJstDate } from '../../lib/dates';
 import { publishedArticles } from '../../queries/articles';
+import { loadCatalog } from '../../queries/catalog';
+import { productDirectory } from '../../queries/directory';
 
 const TITLE = 'ニュース';
 const LEAD = '各社の公式の変更のうち、知っておきたいものを一次情報で確かめて載せています。';
 
-// 札は products.yaml の順（会社 → 製品）にそろえ、カードどうしで見比べられるようにする
-const products = await getCollection('products');
+// 札はホームの「会社と製品」と同じ順（会社の order → 分野）にそろえ、カードどうしで見比べられるようにする
+const products = productDirectory(await loadCatalog()).flatMap((g) => g.products);
 const news = (await publishedArticles())
   .filter((a) => a.data.type === 'news')
   .toSorted(
@@ -27,7 +28,7 @@ const news = (await publishedArticles())
     breaking: a.data.changes?.some((c) => c.breaking) ?? false,
     products: products
       .filter((p) => a.data.changes?.some((c) => c.product.id === p.id))
-      .map((p) => p.data.name),
+      .map((p) => p.name),
   }));
 const crumbs = [{ label: 'ホーム', href: ROUTES.home }, { label: TITLE }];
 ---

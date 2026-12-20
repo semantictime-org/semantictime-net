@@ -198,8 +198,8 @@ test('ニュースの一覧はカード：変わった製品を札で並べ、�
   await expect(card.locator('.chip').first()).toBeVisible();
   const names = await card.locator('.chip').allTextContents();
   expect(new Set(names).size).toBe(names.length);
-  // 札は products.yaml の順（Anthropic が OpenAI より先）
-  expect(names.indexOf('Claude Code')).toBeLessThan(names.indexOf('Codex'));
+  // 札は会社の順 → 分野の順（ID の順なら Claude API が先になる）
+  expect(names).toEqual(['Claude Code', 'Claude API', 'Codex']);
 
   await page.setViewportSize({ width: 390, height: 844 });
   const columns = await page
