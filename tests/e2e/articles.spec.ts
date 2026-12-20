@@ -103,7 +103,7 @@ for (const [width, size] of [
   [390, 16],
   [1280, 17],
 ] as const) {
-  test(`幅 ${width}px では、本文を ${size}px・1行40字以内・段落の間を行間より広く組む`, async ({
+  test(`幅 ${width}px では、本文を ${size}px・1行46字以内・段落の間を行間より広く組む`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
@@ -122,11 +122,23 @@ for (const [width, size] of [
     });
     expect(p.size).toBe(size);
     expect(p.leading).toBeGreaterThanOrEqual(1.7);
-    expect(p.width / p.size).toBeLessThanOrEqual(40);
+    expect(p.leading).toBeLessThanOrEqual(1.8);
+    expect(p.width / p.size).toBeLessThanOrEqual(46);
     expect(p.gap).toBeGreaterThan(p.size * (p.leading - 1));
     expect(p.autospace).toBe('normal');
   });
 }
+
+test('広い画面では、図を文の1行より広く、欄の幅いっぱいに使う', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/claude-code/hooks-format/');
+  const w = await page.evaluate(() => {
+    const width = (sel: string) => document.querySelector(sel)?.getBoundingClientRect().width ?? 0;
+    return { prose: width('.prose'), p: width('.prose > p'), figure: width('.prose > .points') };
+  });
+  expect(w.figure).toBeGreaterThan(w.p + 100);
+  expect(w.figure).toBeCloseTo(w.prose, 0);
+});
 
 test('小さな文字も 13px を下回らない', async ({ page }) => {
   await page.goto('/claude-code/settings-reference/');

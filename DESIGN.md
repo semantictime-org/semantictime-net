@@ -39,7 +39,7 @@ typography:
     fontSize: '16px'
     fontSizeWide: '17px'
     lineHeight: 1.8
-    lineHeightProse: 1.9
+    lineHeightProse: 1.75
   data:
     fontFamily: "'IBM Plex Mono', ui-monospace, monospace"
     fontSize: '13px'
@@ -83,7 +83,7 @@ spacing:
 - **区切りの見出しは二段。** 大きな Anton の英字（`clamp(52px, 7.6cqi, 104px)`）＋小さな日本語の見出し（Zen Kaku Gothic New 900、24px）。英字は見出しの一部として読み上げから隠す（`aria-hidden`）。
 - **日本語の見出しは Zen Kaku Gothic New 900、本文は Noto Sans JP（400・700）、小さなデータは IBM Plex Mono。**
 - **本文はかなを等幅で組む書体にする。** BIZ UDPGothic（かなが詰まるプロポーショナル）は、「。」「、」が半角ほどに狭くなり、文の切れ目が見えにくかったので、2026-12-07 に Noto Sans JP に替えた。読み込めないときは OS の書体（ヒラギノ角ゴ、游ゴシック Medium、メイリオ）を使う。
-- **記事の本文は、狭い画面で 16px・行間 1.8、広い画面（700px〜）で 17px・行間 1.9。** 1行は 40字（`max-width: 40em`）まで。段落の間は 1.25em あけ、行の間より広くして切れ目を見せる。字下げはしない。
+- **記事の本文は、狭い画面で 16px・行間 1.8、広い画面（700px〜）で 17px・行間 1.75。** ITmedia・Qiita（約 1.7）並みにし、行が離れて見えないようにする。文の1行は 46字（`max-width: 46em`）まで。図・表・事実の一覧は欄の幅いっぱいに使い、縦に送る量を減らす。段落の間は 1em あけ、行の間より広くして切れ目を見せる。本文の見出しの上は 44px。字下げはしない。
 - **小さな文字は 13px、ナビは 14px を下限にする。** 12px 以下の日本語は使わない（画数の多い漢字がつぶれる）。英数字だけの等幅のデータは 13px でよい。
 - 本文の字間は 0（詰めも広げもしない）。和文と欧文・数字の間は `text-autospace: normal` で四分アキを入れ、行頭の禁則は `line-break: strict` にする。コードでは空きを入れない。
 - 記事の中の見出し（h2 24px、h3 1.25em）は字間を 0 にする。字間を詰める（`-0.04em`）のは、帯の中の大きな題だけ。
