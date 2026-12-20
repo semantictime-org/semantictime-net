@@ -36,6 +36,12 @@
   --color-status-review-bg: #fff4e0;
   --color-status-stale: #9b3d17;
   --color-status-stale-bg: #f8e8e1;
+  /* ニュースのカードの面（要対応は薄い赤茶、知っておくは surface-tint）と枠。DESIGN.md の「面を塗らない」の例外 */
+  --color-card-action: #fbf1ec;
+  --color-card-action-rule: #ecc9b8;
+  --color-card-info-rule: #d6defc;
+  /* 文の中のコードの枠（白地で浮かせる） */
+  --color-code-rule: #c9d0e0;
   --color-live: #3ddc84;
   /* コードの色付け（Prism。黒い地の上） */
   --color-code-comment: #9aa3b5;

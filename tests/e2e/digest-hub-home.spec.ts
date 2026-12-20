@@ -263,3 +263,18 @@ test('ニュースの一覧はカード：変わった製品を札で並べ、�
     .evaluate((ol) => getComputedStyle(ol).gridTemplateColumns.split(' ').length);
   expect(columns).toBe(1);
 });
+
+test('ニュースのカードは面の色で、要対応と知っておくを見分けられる', async ({ page }) => {
+  await page.goto('/news/week-46/');
+  const bg = (sel: string) =>
+    page.locator(sel).first().evaluate((el) => getComputedStyle(el).backgroundColor);
+  const [urgent, info, body] = await Promise.all([
+    bg('[data-change-picker] li.urgent'),
+    bg('[data-change-picker] li.card:not(.urgent)'),
+    page.locator('body').evaluate((el) => getComputedStyle(el).backgroundColor),
+  ]);
+  expect(urgent).not.toBe(info);
+  expect(urgent).not.toBe(body);
+  expect(info).not.toBe(body);
+  await expect(page.locator('[data-change-picker] li.urgent .badge').first()).toHaveText('要対応');
+});

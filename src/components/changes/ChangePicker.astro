@@ -58,6 +58,7 @@ const groups = products.map((p) => {
           <ul>
             {g.items.map((c) => (
               <li class:list={['card', { urgent: Boolean(c.action) }]}>
+                <span class="badge">{c.action ? '要対応' : '知っておく'}</span>
                 <a class="title" href={c.url} rel="noopener noreferrer">
                   {c.title}
                 </a>
@@ -72,7 +73,6 @@ const groups = products.map((p) => {
                 <p class="meta">
                   <time datetime={toJstDate(c.date)}>{toJstDate(c.date)}</time>
                   {c.categoryLabel}
-                  {c.breaking && <span class="breaking">破壊的</span>}
                 </p>
               </li>
             ))}
@@ -276,23 +276,35 @@ const groups = products.map((p) => {
     list-style: none;
   }
 
-  /* 左の線で、すること（こうする）のある変更を赤茶、ないものを青で分ける */
+  /* 面を薄く塗って、すること（こうする）のある変更を赤茶、ないものを青で分ける（DESIGN.md の例外） */
   .card {
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
-    padding: var(--space-3) var(--space-4);
-    border: 1px solid var(--color-rule);
-    border-inline-start: 4px solid var(--color-key);
+    gap: var(--space-2);
+    padding: var(--space-4);
+    border: 1px solid var(--color-card-info-rule);
     border-radius: var(--radius-card);
+    background: var(--color-surface-tint);
   }
 
   .card.urgent {
-    border-inline-start-color: var(--color-status-stale);
+    border-color: var(--color-card-action-rule);
+    background: var(--color-card-action);
+  }
+
+  .badge {
+    color: var(--color-key);
+    font-size: var(--text-small);
+    font-weight: 700;
+  }
+
+  .urgent .badge {
+    color: var(--color-status-stale);
   }
 
   .title {
     color: var(--color-ink);
+    font-size: var(--text-lead);
     font-weight: 700;
     text-decoration: none;
     word-break: auto-phrase;
@@ -310,6 +322,12 @@ const groups = products.map((p) => {
     overflow-wrap: anywhere;
   }
 
+  .urgent .line {
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+  }
+
   .card:not(.urgent) .line {
     color: var(--color-ink-muted);
   }
@@ -319,8 +337,9 @@ const groups = products.map((p) => {
     display: inline-block;
     max-inline-size: 100%;
     padding: 0.1em 0.35em;
+    border: 1px solid var(--color-code-rule);
     border-radius: var(--radius-control);
-    background: var(--color-surface-soft);
+    background: var(--color-surface);
     font-size: 0.9em;
   }
 
@@ -334,10 +353,6 @@ const groups = products.map((p) => {
     font-variant-numeric: tabular-nums;
   }
 
-  .breaking {
-    color: var(--color-status-stale);
-    font-weight: 700;
-  }
 
   .more {
     align-self: flex-start;
