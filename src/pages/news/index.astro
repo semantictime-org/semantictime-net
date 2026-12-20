@@ -1,14 +1,19 @@
 ---
 // ニュースの一覧（/news/）。新しい順。同じ日なら ID の逆順（新しい週が先）。
+// 1 本ずつカードにし、変わった製品を札で並べる（どの製品の話かを、題を読む前に見せる）。
 import PageHero from '../../components/page/PageHero.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { articleHref, ROUTES } from '../../lib/article-view';
 import { toJstDate } from '../../lib/dates';
 import { publishedArticles } from '../../queries/articles';
+import { loadCatalog } from '../../queries/catalog';
+import { productDirectory } from '../../queries/directory';
 
 const TITLE = 'ニュース';
 const LEAD = '各社の公式の変更のうち、知っておきたいものを一次情報で確かめて載せています。';
 
+// 札はホームの「会社と製品」と同じ順（会社の order → 分野）にそろえ、カードどうしで見比べられるようにする
+const products = productDirectory(await loadCatalog()).flatMap((g) => g.products);
 const news = (await publishedArticles())
   .filter((a) => a.data.type === 'news')
   .toSorted(
@@ -21,6 +26,9 @@ const news = (await publishedArticles())
     date: toJstDate(a.data.publishedAt),
     count: a.data.changes?.length ?? 0,
     breaking: a.data.changes?.some((c) => c.breaking) ?? false,
+    products: products
+      .filter((p) => a.data.changes?.some((c) => c.product.id === p.id))
+      .map((p) => p.name),
   }));
 const crumbs = [{ label: 'ホーム', href: ROUTES.home }, { label: TITLE }];
 ---
@@ -35,12 +43,19 @@ const crumbs = [{ label: 'ホーム', href: ROUTES.home }, { label: TITLE }];
         {news.map((n) => (
           <li>
             <a href={n.href}>
-              <time datetime={n.date}>{n.date}</time>
-              <span class="title">{n.title}</span>
-              <span class="meta">
-                変更 {n.count} 件
-                {n.breaking && <strong class="breaking">破壊的な変更を含む</strong>}
+              <span class="head">
+                <time datetime={n.date}>{n.date}</time>
+                <span class="meta">変更 {n.count} 件</span>
               </span>
+              <span class="title">{n.title}</span>
+              {n.products.length > 0 && (
+                <span class="products">
+                  {n.products.map((name) => (
+                    <span class="chip">{name}</span>
+                  ))}
+                </span>
+              )}
+              {n.breaking && <strong class="breaking">破壊的な変更を含む</strong>}
             </a>
           </li>
         ))}
@@ -58,6 +73,9 @@ const crumbs = [{ label: 'ホーム', href: ROUTES.home }, { label: TITLE }];
   }
 
   .list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -65,28 +83,42 @@ const crumbs = [{ label: 'ホーム', href: ROUTES.home }, { label: TITLE }];
 
   .list a {
     display: grid;
-    grid-template-columns: 7.5em minmax(0, 1fr) auto;
-    gap: var(--space-4);
-    align-items: baseline;
-    padding-block: var(--space-4);
-    border-block-start: 1px solid var(--color-rule);
+    align-content: start;
+    gap: var(--space-2);
+    block-size: 100%;
+    padding: var(--space-4) var(--space-6);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
     color: var(--color-ink);
     text-decoration: none;
+  }
+
+  .list a:hover {
+    border-color: var(--color-key);
   }
 
   .list a:hover .title {
     color: var(--color-key);
   }
 
+  .head {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
   time {
-    color: var(--color-ink-muted);
+    color: var(--color-key);
     font-family: var(--font-data);
   }
 
   .title {
     font-family: var(--font-headline);
+    font-size: var(--text-lead);
     font-weight: var(--weight-headline);
     overflow-wrap: anywhere;
+    word-break: auto-phrase;
   }
 
   .meta {
@@ -95,9 +127,24 @@ const crumbs = [{ label: 'ホーム', href: ROUTES.home }, { label: TITLE }];
     white-space: nowrap;
   }
 
+  .products {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-2);
+  }
+
+  .chip {
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-tint);
+    color: var(--color-ink);
+    font-size: var(--text-small);
+    line-height: 1.8;
+  }
+
   .breaking {
-    margin-inline-start: var(--space-2);
     color: var(--color-status-stale);
+    font-size: var(--text-small);
   }
 
   .empty {
@@ -109,9 +156,12 @@ const crumbs = [{ label: 'ホーム', href: ROUTES.home }, { label: TITLE }];
       width: calc(100% - 2 * var(--gutter-narrow));
     }
 
-    .list a {
+    .list {
       grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-1);
+    }
+
+    .list a {
+      padding: var(--space-4);
     }
   }
 </style>
