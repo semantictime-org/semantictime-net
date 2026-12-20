@@ -357,3 +357,28 @@ test('プロンプトは見出しの文字なしで、図や注記と違う地�
   expect(blockBox.x + blockBox.width - (buttonBox.x + buttonBox.width)).toBeLessThan(24);
   expect(buttonBox.y - blockBox.y).toBeLessThan(24);
 });
+
+test('広い画面のプロンプトは、コピーのボタンを右の余白に置き、文と重ねない', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/claude-code/hooks-format/');
+  const block = page.locator('.prose .code-block.prompt').first();
+  const overlap = await block.evaluate((el) => {
+    const pre = el.querySelector('pre');
+    const button = el.querySelector('button');
+    if (!pre || !button) return 1;
+    const range = document.createRange();
+    range.selectNodeContents(pre);
+    const b = button.getBoundingClientRect();
+    return [...range.getClientRects()].filter(
+      (r) => r.right > b.left && r.left < b.right && r.bottom > b.top && r.top < b.bottom,
+    ).length;
+  });
+  expect(overlap).toBe(0);
+  // 1行目の文字が枠の上から近い（ボタンの高さぶん空けていたころは約 75px）
+  const gap = await block.evaluate((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el.querySelector('pre') ?? el);
+    return (range.getClientRects()[0]?.top ?? 999) - el.getBoundingClientRect().top;
+  });
+  expect(gap).toBeLessThan(50);
+});
