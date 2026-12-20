@@ -1,6 +1,98 @@
 ---
 // 本文のコードのブロック（MDX の pre を差し替える）。横にスクロールするので、キーボードでも届くようにする。
+// 右上にコピーのボタンを置く（中身をそのまま写す）。スクリプトが動かないときはボタンを出さない。
+// プロンプト（```text）は、暗い青緑の地（--color-prompt）に明るい文字で組み、左上に小さな「プロンプト」の札を付ける（Qiita のコードの枠のように）。
 const { class: className, ...rest } = Astro.props;
+const isPrompt = typeof className === 'string' && className.split(' ').includes('language-text');
 ---
 
-<pre class={className} {...rest} tabindex="0"><slot /></pre>
+<div class:list={['code-block', { prompt: isPrompt }]}>
+  {isPrompt && <span class="label">プロンプト</span>}
+  <pre class={className} {...rest} tabindex="0"><slot /></pre>
+  <button type="button" class="copy" hidden data-copy>コピー</button>
+</div>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+    const pre = button.parentElement?.querySelector('pre');
+    if (!pre || !navigator.clipboard) continue;
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(pre.textContent ?? "");
+      button.textContent = 'コピーしました';
+      setTimeout(() => (button.textContent = 'コピー'), 2000);
+    });
+  }
+</script>
+
+<style>
+  .code-block {
+    container-type: inline-size;
+    position: relative;
+  }
+
+  /* ボタンの高さぶん、コードを下げる（狭い画面で1行目に重ねない） */
+  .code-block pre {
+    padding-block-start: var(--space-10);
+  }
+
+  .copy {
+    position: absolute;
+    inset-block-start: var(--space-2);
+    inset-inline-end: var(--space-2);
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--color-band-rule);
+    border-radius: var(--radius-control);
+    background: var(--color-band-card);
+    color: var(--color-on-band);
+    font-size: var(--text-small);
+    cursor: pointer;
+  }
+
+  .copy:hover {
+    border-color: var(--color-key-on-band);
+  }
+
+  .copy:focus-visible {
+    outline: 2px solid var(--color-key-on-band);
+    outline-offset: 2px;
+  }
+
+  /* プロンプト：暗い青緑の地に明るい文字。左上に札、右上にコピー */
+  .prompt {
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    background: var(--color-prompt);
+  }
+
+  .label {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    padding: var(--space-1) var(--space-3);
+    border-end-end-radius: var(--radius-control);
+    background: var(--color-prompt-label);
+    color: var(--color-prompt-text);
+    font-size: var(--text-small);
+    font-weight: 700;
+  }
+
+  /* 札とボタンの高さぶん、文を下げる */
+  .prompt pre {
+    padding-block-start: var(--space-10);
+  }
+
+  .prompt .copy {
+    border-color: var(--color-prompt-label);
+    background: transparent;
+    color: var(--color-prompt-text);
+  }
+
+  .prompt .copy:hover {
+    border-color: var(--color-prompt-text);
+  }
+
+  .prompt .copy:focus-visible {
+    outline-color: var(--color-prompt-text);
+  }
+</style>

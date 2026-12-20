@@ -290,3 +290,93 @@ test('狭い画面の記事は、帯の説明文を出さず、1画面目に要�
   await page.setViewportSize({ width: 1280, height: 900 });
   await expect(page.locator('.hero .lead')).toBeVisible();
 });
+
+test('本文のコードのブロックに、中身をそのまま写すコピーのボタンがある', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/claude-code/hooks-format/');
+  const block = page.locator('.prose .code-block').first();
+  const button = block.getByRole('button', { name: 'コピー' });
+  await expect(button).toBeVisible();
+  await button.click();
+  await expect(block.getByRole('button', { name: 'コピーしました' })).toBeVisible();
+  // Windows のクリップボードは改行を CRLF にして返すので、LF にそろえて比べる
+  const copied = (await page.evaluate(() => navigator.clipboard.readText())).replaceAll('\r\n', '\n');
+  expect(copied).toBe(await block.locator('pre').textContent());
+});
+
+test('コピーのボタンは、狭い画面でもコードの1行目に重ならない', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto('/claude-code/hooks-format/');
+  const gap = await page.locator('.prose .code-block').first().evaluate((block) => {
+    const button = block.querySelector('button');
+    const pre = block.querySelector('pre');
+    if (!button || !pre) return -1;
+    const range = document.createRange();
+    range.selectNodeContents(pre);
+    const firstLine = range.getClientRects()[0];
+    return firstLine ? firstLine.top - button.getBoundingClientRect().bottom : -1;
+  });
+  expect(gap).toBeGreaterThanOrEqual(0);
+});
+
+test('プロンプトの枠（text）は淡い地に本文の書体で組み、コードの枠は黒い地のまま', async ({ page }) => {
+  await page.goto('/claude-code/hooks-format/');
+  const style = (selector: string) =>
+    page.locator(selector).first().evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return { bg: cs.backgroundColor, font: cs.fontFamily, size: parseFloat(cs.fontSize) };
+    });
+  const body = await style('.prose > p');
+  const prompt = await style('.prose pre.language-text');
+  const code = await style('.prose pre.language-json');
+  expect(prompt.font).toBe(body.font);
+  expect(prompt.size).toBeGreaterThanOrEqual(15);
+  expect(prompt.bg).not.toBe(code.bg);
+  expect(code.font).not.toBe(body.font);
+});
+
+test('プロンプトは左上に「プロンプト」の札、暗い地に明るい文字で、コピーのボタンは右上に置く', async ({ page }) => {
+  await page.goto('/claude-code/hooks-format/');
+  const block = page.locator('.prose .code-block.prompt').first();
+  await expect(block.locator('.label')).toHaveText('プロンプト');
+  const bg = (sel: string) =>
+    page.locator(sel).first().evaluate((el) => getComputedStyle(el).backgroundColor);
+  const [prompt, points, callout, code] = await Promise.all([
+    bg('.prose .code-block.prompt'),
+    bg('.prose .points'),
+    bg('.prose .callout'),
+    bg('.prose pre.language-json'),
+  ]);
+  expect(new Set([prompt, points, callout, code]).size).toBe(4);
+  const [blockBox, labelBox, buttonBox] = await Promise.all([
+    block.boundingBox(),
+    block.locator('.label').boundingBox(),
+    block.getByRole('button', { name: 'コピー' }).boundingBox(),
+  ]);
+  expect(blockBox && labelBox && buttonBox).toBeTruthy();
+  if (!blockBox || !labelBox || !buttonBox) return;
+  expect(labelBox.x - blockBox.x).toBeLessThan(2);
+  expect(blockBox.x + blockBox.width - (buttonBox.x + buttonBox.width)).toBeLessThan(24);
+});
+
+test('広い画面のプロンプトでも、コピーのボタンと札を文と重ねない', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/claude-code/hooks-format/');
+  const block = page.locator('.prose .code-block.prompt').first();
+  const overlap = await block.evaluate((el) => {
+    const pre = el.querySelector('pre');
+    const marks = [el.querySelector('button'), el.querySelector('.label')].filter(
+      (m): m is Element => m !== null,
+    );
+    if (!pre || marks.length < 2) return 1;
+    const range = document.createRange();
+    range.selectNodeContents(pre);
+    const lines = [...range.getClientRects()];
+    return marks
+      .map((m) => m.getBoundingClientRect())
+      .flatMap((b) =>
+        lines.filter((r) => r.right > b.left && r.left < b.right && r.bottom > b.top && r.top < b.bottom),
+      ).length;
+  });
+  expect(overlap).toBe(0);
+});

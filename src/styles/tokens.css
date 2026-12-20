@@ -18,6 +18,10 @@
   --color-surface: #ffffff;
   --color-surface-soft: #f4f6fb;
   --color-surface-tint: #eef2ff;
+  /* プロンプト（```text）の地・文字・札。Qiita のコードの枠のような暗い青緑。本物のコードの黒（band）とも見分ける */
+  --color-prompt: #364549;
+  --color-prompt-text: #e8eef0;
+  --color-prompt-label: #52646a;
   --color-rule: #dde2ef;
 
   /* 差し色は青1色 */
