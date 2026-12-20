@@ -11,7 +11,8 @@ import { publishedArticles } from '../../queries/articles';
 const TITLE = 'ニュース';
 const LEAD = '各社の公式の変更のうち、知っておきたいものを一次情報で確かめて載せています。';
 
-const productName = new Map((await getCollection('products')).map((p) => [p.id, p.data.name]));
+// 札は products.yaml の順（会社 → 製品）にそろえ、カードどうしで見比べられるようにする
+const products = await getCollection('products');
 const news = (await publishedArticles())
   .filter((a) => a.data.type === 'news')
   .toSorted(
@@ -24,10 +25,9 @@ const news = (await publishedArticles())
     date: toJstDate(a.data.publishedAt),
     count: a.data.changes?.length ?? 0,
     breaking: a.data.changes?.some((c) => c.breaking) ?? false,
-    // 変わった製品（初めに出た順、重ねない）
-    products: [...new Set((a.data.changes ?? []).map((c) => c.product.id))].map(
-      (id) => productName.get(id) ?? id,
-    ),
+    products: products
+      .filter((p) => a.data.changes?.some((c) => c.product.id === p.id))
+      .map((p) => p.data.name),
   }));
 const crumbs = [{ label: 'ホーム', href: ROUTES.home }, { label: TITLE }];
 ---
@@ -117,6 +117,7 @@ const crumbs = [{ label: 'ホーム', href: ROUTES.home }, { label: TITLE }];
     font-size: var(--text-lead);
     font-weight: var(--weight-headline);
     overflow-wrap: anywhere;
+    word-break: auto-phrase;
   }
 
   .meta {
