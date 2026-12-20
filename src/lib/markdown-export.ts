@@ -8,7 +8,8 @@ const CALLOUT = /<Callout\b([^>]*)>([\s\S]*?)<\/Callout>/g;
 const TITLE_ATTR = /\btitle="([^"]*)"/;
 const CAPTION_ATTR = /\bcaption="([^"]*)"/;
 const SIDE = /^[ \t]*<Side\b([^>]*)>([\s\S]*?)^[ \t]*<\/Side>/gm;
-const WRAPPER = /^[ \t]*<(Flow|Points|Facts|Compare|Stack|Nest)\b([^>]*)>([\s\S]*?)^[ \t]*<\/\1>/gm;
+const WRAPPER =
+  /^[ \t]*<(Flow|Points|Facts|Compare|Stack|Nest|Summary)\b([^>]*)>([\s\S]*?)^[ \t]*<\/\1>/gm;
 const LEADING_SPACE = /^[ \t]*/;
 const EXTRA_BLANK_LINES = /\n{3,}/g;
 
@@ -27,9 +28,7 @@ const calloutToQuote = (_: string, attrs: string, inner: string): string => {
 // 部品の中の字下げを外す（一覧の入れ子の字下げは残す）
 const dedent = (text: string): string => {
   const lines = text.split('\n');
-  const indents = lines
-    .filter((l) => l.trim())
-    .map((l) => LEADING_SPACE.exec(l)?.[0].length ?? 0);
+  const indents = lines.filter((l) => l.trim()).map((l) => LEADING_SPACE.exec(l)?.[0].length ?? 0);
   const min = Math.min(...indents);
   return lines
     .map((l) => l.slice(min))
