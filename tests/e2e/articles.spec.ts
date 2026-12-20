@@ -40,11 +40,11 @@ test('T077: beta の機能を扱う記事に状態のバナーが出る', async 
   await expect(page.getByLabel('機能の状態')).toContainText('ベータ版の機能：Code Mode');
 });
 
-test('T079: 開示欄に執筆支援と検証・編集者が出る', async ({ page }) => {
+test('T079: 記事の末尾に執筆支援・検証者の欄を出さない（AI の使い方は編集方針のページにまとめて書く）', async ({ page }) => {
   await page.goto('/claude-code/hooks-format/');
-  const box = page.getByLabel('執筆と検証');
-  await expect(box).toContainText('執筆支援：AI');
-  await expect(box).toContainText('検証・編集：shizukukai／検証日 2026-11-01');
+  await expect(page.locator('h1')).toBeVisible();
+  await expect(page.getByLabel('執筆と検証')).toHaveCount(0);
+  await expect(page.getByText('執筆支援：AI')).toHaveCount(0);
 });
 
 test('T051: test 環境のビルドに下書きのページはない', async ({ page }) => {

@@ -1,8 +1,8 @@
-// 記事の冒頭に出す検証票・状態のバナー・AI 利用の開示欄の中身を決める（純粋関数）。
-// 表示は src/components/{verification,status,disclosure}/ で行う。
+// 記事の冒頭に出す検証票・状態のバナーの中身を決める（純粋関数）。
+// 表示は src/components/{verification,status}/ で行う。
 import { addDays, toJstDate } from './dates.ts';
 import { freshnessOf, reviewIntervalFor, tracksFreshness, type Freshness } from './freshness.ts';
-import type { AiAssisted, Category, ContentType, FeatureStatus, Verification } from './taxonomy.ts';
+import type { Category, ContentType, FeatureStatus, Verification } from './taxonomy.ts';
 import type { UpstreamStatus } from './upstream.ts';
 
 /** バナーに出す状態。重いものから並べる（removed > deprecated > beta） */
@@ -31,22 +31,6 @@ export const verifiedWithLines = (v: VerifiedWith | undefined): readonly string[
         v.version,
       ].filter((line): line is string => Boolean(line))
     : [];
-
-export interface Disclosure {
-  readonly assistance: string;
-  readonly verification: string;
-}
-
-/** AI 利用の開示（T079） */
-export const disclosureOf = (input: {
-  readonly aiAssisted: AiAssisted;
-  readonly author: string;
-  readonly verifiedAt: Date;
-  readonly versions: readonly string[];
-}): Disclosure => ({
-  assistance: input.aiAssisted === 'none' ? 'AI 不使用' : '執筆支援：AI',
-  verification: `検証・編集：${input.author}／${[`検証日 ${toJstDate(input.verifiedAt)}`, ...input.versions].join('・')}`,
-});
 
 export type RecordState = 'ok' | 'review' | 'stale';
 

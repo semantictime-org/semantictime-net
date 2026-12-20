@@ -11,7 +11,6 @@ import ReferenceLayout from '../layouts/ReferenceLayout.astro';
 import ScrollPre from '../components/mdx/ScrollPre.astro';
 import ScrollTable from '../components/mdx/ScrollTable.astro';
 import {
-  disclosureOf,
   strongestFeatureStatus,
   verificationRecordOf,
   verifiedWithLines,
@@ -139,12 +138,6 @@ const page: ArticlePage = {
     upstream,
   ),
   versions,
-  disclosure: disclosureOf({
-    aiAssisted: data.aiAssisted,
-    author: author.data.name,
-    verifiedAt: data.verifiedAt,
-    versions,
-  }),
   banner: banner && {
     status: banner,
     features: features.filter((f) => f.data.status === banner).map((f) => f.data.name),

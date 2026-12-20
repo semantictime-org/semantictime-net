@@ -1,6 +1,5 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, test } from 'vitest';
-import DisclosureBox from '../../src/components/disclosure/DisclosureBox.astro';
 import Callout from '../../src/components/mdx/Callout.astro';
 import Flow from '../../src/components/mdx/Flow.astro';
 import Nest from '../../src/components/mdx/Nest.astro';
@@ -9,7 +8,7 @@ import Side from '../../src/components/mdx/Side.astro';
 import Stack from '../../src/components/mdx/Stack.astro';
 import StatusBanner from '../../src/components/status/StatusBanner.astro';
 import VerificationBadge from '../../src/components/verification/VerificationBadge.astro';
-import { disclosureOf, verificationRecordOf } from '../../src/lib/article-meta';
+import { verificationRecordOf } from '../../src/lib/article-meta';
 import { iconSvg } from '../../src/lib/icons';
 
 const container = await AstroContainer.create();
@@ -52,26 +51,6 @@ describe('StatusBanner（T077）', () => {
     });
     expect(html).toContain('提供が終わった機能：Remote Control');
   });
-});
-
-describe('DisclosureBox（T079）', () => {
-  test.each([
-    ['draft-and-edit', '執筆支援：AI'],
-    ['none', 'AI 不使用'],
-  ] as const)(
-    '%s では「%s」と、検証・編集者と検証日・バージョンを出す',
-    async (aiAssisted, label) => {
-      const disclosure = disclosureOf({
-        aiAssisted,
-        author: 'shizukukai',
-        verifiedAt: VERIFIED_AT,
-        versions: ['Claude Code 2.1.325'],
-      });
-      const html = await container.renderToString(DisclosureBox, { props: { disclosure } });
-      expect(html).toContain(label);
-      expect(html).toContain('検証・編集：shizukukai／検証日 2026-11-01・Claude Code 2.1.325');
-    },
-  );
 });
 
 describe('図と構造の部品', () => {

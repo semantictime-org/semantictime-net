@@ -1,6 +1,6 @@
 // 記事ページの表示に必要な値をまとめた型。src/pages/[...slug].astro が作り、各レイアウトに渡す。
 import type { MarkdownHeading } from 'astro';
-import type { BannerStatus, Disclosure, VerificationRecord } from './article-meta.ts';
+import type { BannerStatus, VerificationRecord } from './article-meta.ts';
 import type { Crumb, HistoryRow } from './article-view.ts';
 import type { SeoArticle } from './seo.ts';
 
@@ -35,7 +35,6 @@ export interface ArticlePage {
   readonly crumbs: readonly Crumb[];
   readonly record: VerificationRecord;
   readonly versions: readonly string[];
-  readonly disclosure: Disclosure;
   readonly banner:
     { readonly status: BannerStatus; readonly features: readonly string[] } | undefined;
   readonly history: readonly HistoryRow[];
