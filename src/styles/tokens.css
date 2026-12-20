@@ -87,8 +87,8 @@
   --text-section-ja: 24px;
   --text-section-en: clamp(52px, 7.6cqi, 104px);
   --leading-body: 1.8;
-  /* 1行が40字に近い記事の本文は、行を追いやすいよう行間を広げる（JLREQ：行が長いほど全角アキに近づける） */
-  --leading-prose: 1.9;
+  /* 記事の本文の行間。ITmedia・Qiita（約 1.7）に合わせ、空きすぎて行が離れて見えないようにする */
+  --leading-prose: 1.75;
   --leading-heading: 1.4;
 
   /* 角丸 */
@@ -115,9 +115,10 @@
   --space-6: 24px;
   --space-8: 32px;
   --space-10: 44px;
-  --measure: 40em;
-  /* 段落の間。行の間（字の大きさ × 0.8〜0.9）より広くし、段落の切れ目を見せる */
-  --space-flow: 1.25em;
+  /* 記事の文の1行の長さ。46字までなら次の行の頭を追える。図と表はこれより広く使う */
+  --measure: 46em;
+  /* 段落の間。行の間（字の大きさ × 0.75）より広くし、段落の切れ目を見せる */
+  --space-flow: 1em;
   /* 本文の図と一覧のアイコン（Lucide。線の色は文字の色に従う） */
   --icon-size: 1.15em;
   --icon-size-figure: 28px;

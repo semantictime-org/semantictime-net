@@ -1,10 +1,14 @@
 /* 記事の本文（Markdown から出力される要素）の組み方。.prose の中だけに効かせる。 */
 .prose {
-  max-width: var(--measure);
   container: prose / inline-size;
 }
 
-/* 広い画面では本文を 17px・行間 1.9 にする。max-width は em なので、1行は40字のまま */
+/* 文の1行は46字まで。図・表・事実の一覧・プロンプト・注意の枠は欄の幅いっぱいに使い、記事を短くする */
+.prose > :is(p, ul, ol, h2, h3, h4, blockquote) {
+  max-width: var(--measure);
+}
+
+/* 広い画面では本文を 17px・行間 1.75 にする。max-width は em なので、1行は46字のまま */
 @media (min-width: 700px) {
   .prose {
     font-size: var(--text-body-wide);
@@ -21,7 +25,7 @@
 }
 
 .prose h2 {
-  margin-block: var(--space-section) var(--space-4);
+  margin-block: var(--space-10) var(--space-4);
   font-size: var(--text-section-ja);
 }
 
