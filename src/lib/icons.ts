@@ -80,6 +80,9 @@ const ICONS: Readonly<Record<string, IconNode>> = {
   zap: Zap,
 };
 
+/** 使えるアイコンの名前（記事の frontmatter の icon の検査に使う） */
+export const ICON_NAMES: readonly string[] = Object.keys(ICONS);
+
 const attrs = (props: Readonly<Record<string, string | number | undefined>>): string =>
   Object.entries(props)
     .filter(([, v]) => v !== undefined)

@@ -1,17 +1,23 @@
 ---
 // 一覧のサムネイルの代わりに置く記号のタイル（黒地に青の記事番号）。画像を持たない記事でも必ずそろう。
 // 色は DESIGN.md の「青1色」に従い、製品ごとの色は使わない。文字の大きさはタイルの幅に合わせる。
+// 記事に icon があれば、アイコンを大きく出して記号を小さくする（文字だけのタイルにしないため）。
+import { iconSvg } from '../../lib/icons';
+
 interface Props {
   /** 大きく出す記号（CC07、ニュースは NEWS） */
   mark: string;
   /** 下に小さく出す補足（製品名、ニュースは日付） */
   sub?: string | undefined;
+  /** 大きく出すアイコンの名前（src/lib/icons.ts） */
+  icon?: string | undefined;
 }
 
-const { mark, sub } = Astro.props;
+const { mark, sub, icon } = Astro.props;
 ---
 
-<span class="tile" aria-hidden="true">
+<span class:list={['tile', { 'with-icon': icon }]} aria-hidden="true">
+  {icon && <span class="icon" set:html={iconSvg(icon)} />}
   <span class="mark">{mark}</span>
   {sub && <span class="sub">{sub}</span>}
 </span>
@@ -35,6 +41,20 @@ const { mark, sub } = Astro.props;
     font: 400 26cqi / 1 var(--font-display);
     letter-spacing: var(--tracking-display);
     white-space: nowrap;
+  }
+
+  .icon {
+    display: grid;
+    color: var(--color-key-on-band);
+  }
+
+  .icon :global(svg) {
+    width: 34cqi;
+    height: 34cqi;
+  }
+
+  .with-icon .mark {
+    font-size: 13cqi;
   }
 
   .sub {

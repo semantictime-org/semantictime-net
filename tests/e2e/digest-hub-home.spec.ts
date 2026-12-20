@@ -267,7 +267,10 @@ test('ニュースの一覧はカード：変わった製品を札で並べ、�
 test('ニュースのカードは面の色で、要対応と知っておくを見分けられる', async ({ page }) => {
   await page.goto('/news/week-46/');
   const bg = (sel: string) =>
-    page.locator(sel).first().evaluate((el) => getComputedStyle(el).backgroundColor);
+    page
+      .locator(sel)
+      .first()
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
   const [urgent, info, body] = await Promise.all([
     bg('[data-change-picker] li.urgent'),
     bg('[data-change-picker] li.card:not(.urgent)'),
@@ -277,4 +280,14 @@ test('ニュースのカードは面の色で、要対応と知っておくを�
   expect(urgent).not.toBe(body);
   expect(info).not.toBe(body);
   await expect(page.locator('[data-change-picker] li.urgent .badge').first()).toHaveText('要対応');
+});
+
+test('一覧のタイル：icon のある記事はアイコンを大きく出し、ない記事は記号だけ', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const withIcon = page.locator('a[href="/claude-code/hooks-format/"] .tile');
+  await expect(withIcon.locator('.icon svg')).toBeVisible();
+  await expect(withIcon.locator('.mark')).toBeVisible();
+  await expect(page.locator('.tile:not(.with-icon) .icon')).toHaveCount(0);
 });
