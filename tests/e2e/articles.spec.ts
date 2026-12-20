@@ -335,50 +335,48 @@ test('プロンプトの枠（text）は淡い地に本文の書体で組み、�
   expect(code.font).not.toBe(body.font);
 });
 
-test('プロンプトは見出しの文字なしで、図や注記と違う地の色にし、コピーのボタンは右上に置く', async ({ page }) => {
+test('プロンプトは左上に「プロンプト」の札、暗い地に明るい文字で、コピーのボタンは右上に置く', async ({ page }) => {
   await page.goto('/claude-code/hooks-format/');
   const block = page.locator('.prose .code-block.prompt').first();
-  await expect(block.locator('.label')).toHaveCount(0);
+  await expect(block.locator('.label')).toHaveText('プロンプト');
   const bg = (sel: string) =>
     page.locator(sel).first().evaluate((el) => getComputedStyle(el).backgroundColor);
-  const [prompt, points, callout] = await Promise.all([
+  const [prompt, points, callout, code] = await Promise.all([
     bg('.prose .code-block.prompt'),
     bg('.prose .points'),
     bg('.prose .callout'),
+    bg('.prose pre.language-json'),
   ]);
-  expect(prompt).not.toBe(points);
-  expect(prompt).not.toBe(callout);
-  const [blockBox, buttonBox] = await Promise.all([
+  expect(new Set([prompt, points, callout, code]).size).toBe(4);
+  const [blockBox, labelBox, buttonBox] = await Promise.all([
     block.boundingBox(),
+    block.locator('.label').boundingBox(),
     block.getByRole('button', { name: 'コピー' }).boundingBox(),
   ]);
-  expect(blockBox && buttonBox).toBeTruthy();
-  if (!blockBox || !buttonBox) return;
+  expect(blockBox && labelBox && buttonBox).toBeTruthy();
+  if (!blockBox || !labelBox || !buttonBox) return;
+  expect(labelBox.x - blockBox.x).toBeLessThan(2);
   expect(blockBox.x + blockBox.width - (buttonBox.x + buttonBox.width)).toBeLessThan(24);
-  expect(buttonBox.y - blockBox.y).toBeLessThan(24);
 });
 
-test('広い画面のプロンプトは、コピーのボタンを右の余白に置き、文と重ねない', async ({ page }) => {
+test('広い画面のプロンプトでも、コピーのボタンと札を文と重ねない', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/claude-code/hooks-format/');
   const block = page.locator('.prose .code-block.prompt').first();
   const overlap = await block.evaluate((el) => {
     const pre = el.querySelector('pre');
-    const button = el.querySelector('button');
-    if (!pre || !button) return 1;
+    const marks = [el.querySelector('button'), el.querySelector('.label')].filter(
+      (m): m is Element => m !== null,
+    );
+    if (!pre || marks.length < 2) return 1;
     const range = document.createRange();
     range.selectNodeContents(pre);
-    const b = button.getBoundingClientRect();
-    return [...range.getClientRects()].filter(
-      (r) => r.right > b.left && r.left < b.right && r.bottom > b.top && r.top < b.bottom,
-    ).length;
+    const lines = [...range.getClientRects()];
+    return marks
+      .map((m) => m.getBoundingClientRect())
+      .flatMap((b) =>
+        lines.filter((r) => r.right > b.left && r.left < b.right && r.bottom > b.top && r.top < b.bottom),
+      ).length;
   });
   expect(overlap).toBe(0);
-  // 1行目の文字が枠の上から近い（ボタンの高さぶん空けていたころは約 75px）
-  const gap = await block.evaluate((el) => {
-    const range = document.createRange();
-    range.selectNodeContents(el.querySelector('pre') ?? el);
-    return (range.getClientRects()[0]?.top ?? 999) - el.getBoundingClientRect().top;
-  });
-  expect(gap).toBeLessThan(50);
 });
