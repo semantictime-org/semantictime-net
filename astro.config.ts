@@ -1,6 +1,24 @@
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
+import { readFileSync, readdirSync } from 'node:fs';
 import { defineConfig, fontProviders } from 'astro/config';
+
+// 記事の URL → 最後に変えた日（検証日と公開日の新しいほう。JSON-LD の dateModified と同じ決め方）。
+// sitemap の lastmod に使う。設定ファイルからは astro:content を読めないので、frontmatter の日付だけを読む
+const articleDir = 'src/content/articles';
+const lastmod = new Map(
+  readdirSync(articleDir, { recursive: true, encoding: 'utf8' })
+    .filter((f) => f.endsWith('.mdx'))
+    .map((f) => {
+      const text = readFileSync(`${articleDir}/${f}`, 'utf8');
+      const dates = ['publishedAt', 'verifiedAt'].map(
+        (k) => new RegExp(`^${k}: (\\d{4}-\\d{2}-\\d{2})`, 'm').exec(text)?.[1] ?? '',
+      );
+      const url = `https://semantictime.net/${f.replace(/\\/g, '/').replace(/\.mdx$/, '')}/`;
+      return [url, dates.sort().at(-1) ?? ''] as const;
+    })
+    .filter(([, d]) => d),
+);
 
 // 本番のサイト設定。コンテンツ・CSP・統合は Task 2.2 以降で足していく。
 // 書体は DESIGN.md の4書体。ビルド時に取得して自前で配信する（外部へのリクエストを出さない）。
@@ -9,7 +27,16 @@ export default defineConfig({
   output: 'static',
   build: { inlineStylesheets: 'never' },
   // 404 は sitemap に入れない（T064）。下書きは本番では作らないので入らない（T051）
-  integrations: [mdx(), sitemap({ filter: (page) => !page.endsWith('/404/') })],
+  integrations: [
+    mdx(),
+    sitemap({
+      filter: (page) => !page.endsWith('/404/'),
+      serialize: (item) => {
+        const date = lastmod.get(item.url);
+        return date ? { ...item, lastmod: date } : item;
+      },
+    }),
+  ],
   // CSP は <meta> で出す（設計書 6.2）。frame-ancestors は <meta> で使えないので _headers の X-Frame-Options で代える
   security: {
     csp: {
