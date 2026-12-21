@@ -3,8 +3,8 @@
   container: prose / inline-size;
 }
 
-/* 文の1行は46字まで。図・表・事実の一覧・プロンプト・注意の枠は欄の幅いっぱいに使い、記事を短くする */
-.prose > :is(p, ul, ol, h2, h3, h4, blockquote) {
+/* 文の1行は46字まで。図・表・事実の一覧・プロンプト・注意の枠・h2 の帯は欄の幅いっぱいに使い、記事を短くする */
+.prose > :is(p, ul, ol, h3, h4, blockquote) {
   max-width: var(--measure);
 }
 
@@ -24,8 +24,13 @@
   margin-block-start: var(--space-flow);
 }
 
+/* 白い面が続いて節の切れ目が見えにくいので、h2 は薄い青の帯と左の太線で区切る */
 .prose h2 {
   margin-block: var(--space-10) var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  border-inline-start: 6px solid var(--color-key);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-tint);
   font-size: var(--text-section-ja);
 }
 
@@ -116,6 +121,8 @@
 }
 
 .prose th {
+  border-block-end-color: var(--color-code-rule);
+  background: var(--color-surface-soft);
   font-family: var(--font-headline);
   font-weight: var(--weight-headline);
 }
