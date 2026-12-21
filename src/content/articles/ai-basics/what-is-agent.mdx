@@ -23,6 +23,7 @@ aiAssisted: draft
 import Callout from '../../../components/mdx/Callout.astro';
 import Compare from '../../../components/mdx/Compare.astro';
 import Flow from '../../../components/mdx/Flow.astro';
+import LoopSim from '../../../components/mdx/LoopSim.astro';
 import Points from '../../../components/mdx/Points.astro';
 import Side from '../../../components/mdx/Side.astro';
 import Summary from '../../../components/mdx/Summary.astro';
@@ -56,13 +57,20 @@ import Summary from '../../../components/mdx/Summary.astro';
 
 ## エージェントの基本の動き
 
-<Flow icons="brain, terminal, search" caption="考える、ツールを使う、結果を見る、を終わったと判断するまで繰り返す">
+<LoopSim nodes="考える, ツールを使う, 結果を見る" caption="「テストが落ちているので直して」と頼んだときの流れの例。考える、ツールを使う、結果を見る、を終わったと判断するまで繰り返す">
 
-1. **考える** 次に何をするかを決める
-2. **ツールを使う** 検索、編集、コマンドの実行
-3. **結果を見る** うまくいったかを確かめ、1に戻る
+1. **考える** まずテストを実行して、何が落ちているかを見る
+2. **ツールを使う** テストを実行する
+3. **結果を見る** 1件失敗。税込みの合計が 1 円ずれている
+4. **考える** 合計の計算を読み、丸め方を確かめる
+5. **ツールを使う** 合計を計算するファイルを開いて読む
+6. **結果を見る** 四捨五入ではなく、切り捨てになっている
+7. **考える** 四捨五入に直し、もう一度テストする
+8. **ツールを使う** ファイルを書き換え、テストを実行する
+9. **結果を見る** すべて通った
+10. **報告する** 直したところと理由を伝えて終わる
 
-</Flow>
+</LoopSim>
 
 <Points icons="circle-check, user, gauge">
 
