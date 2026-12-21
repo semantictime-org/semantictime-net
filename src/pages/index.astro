@@ -1,69 +1,75 @@
 ---
-// ホーム。帯の下に「レベルの順に学ぶ」（初級→中級→上級の道筋）と「目的から探す」、
-// そのあと AI Watch 型の新しい順の流れ（トップ記事 → 公開日ごとの一覧）と、右の列に連載・会社と製品。
-// 会社と製品は vendors.yaml の order の順に、同じ扱いで並べる（T317）。
-// 公式の変更履歴を取得した時刻（毎朝 06:00 の再ビルド）と検証の数字は、新着の上の細い段に置く
-// （サイトの目的は学べること。変更の追跡は脇役なので帯には出さない。2026-12-21）。最後に「変更の記録」の帯。
+// ホーム。学習サイトの型（2026-12-21 に人気の学習サイト 17 個を調べて決めた。.tmp/home-structure-research.md）。
+// 入口を絞り、上から 帯（主ボタン 1 つ）→ レベルの順に学ぶ → 製品から探す → 新しい記事 → 今週の公式の変更 1 行 の順に置く。
+// 連載・バックナンバー・記事検索はヘッダーとフッターから。公式の変更の帯はニュースの一覧（/news/）に置く。
 import { SITE } from '../../site.config';
 import ArticleTile from '../components/article/ArticleTile.astro';
 import StatePill from '../components/status/StatePill.astro';
+import RouteMap from '../components/home/RouteMap.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { LEVEL_GOAL, LEVEL_LABEL, levelHref, ROUTES, TYPE_LABEL } from '../lib/article-view';
-import { toJstDate } from '../lib/dates';
-import {
-  buildFrontPage,
-  changeFlow,
-  EMPTY_VENDOR,
-  levelRoad,
-  vendorActivity,
-  verificationStats,
-} from '../lib/home';
+import { buildFrontPage, EMPTY_VENDOR, levelRoad } from '../lib/home';
 import { loadCatalog, type ArticleSummary } from '../queries/catalog';
-import { iconSvg } from '../lib/icons';
-import { loadGoals, loadSeriesDirectory, productDirectory } from '../queries/directory';
-import {
-  checkedLabel,
-  loadJudgments,
-  loadUpstream,
-  relatedFor,
-  upstreamFor,
-} from '../queries/upstream';
-import ChangelogBand from '../components/home/ChangelogBand.astro';
+import { productDirectory } from '../queries/directory';
 
-const TOP_COUNT = 3;
+const NEW_COUNT = 4;
 const ROAD_COUNT = 3;
 
 const catalog = await loadCatalog();
-// landing（製品のハブそのもの）は流れに入れない
+// landing（製品のハブそのもの）とニュースは、学ぶ記事の並びに入れない
 const listed = [...catalog.summaryById.values()].filter((a) => a.entry.data.type !== 'landing');
-const front = buildFrontPage(
-  listed.map((a) => ({ id: a.id, publishedAt: a.entry.data.publishedAt, summary: a })),
-  TOP_COUNT,
-);
+const guides = listed.filter((a) => a.entry.data.type !== 'news');
 
-// レベルの道筋：ニュースは学ぶ順に入れない
 const road = levelRoad(
-  listed
-    .filter((a) => a.entry.data.type !== 'news')
-    .map((a) => ({
-      id: a.id,
-      level: a.entry.data.level,
-      station: a.station,
-      publishedAt: a.entry.data.publishedAt,
-      a,
-    })),
+  guides.map((a) => ({
+    id: a.id,
+    level: a.entry.data.level,
+    station: a.station,
+    publishedAt: a.entry.data.publishedAt,
+    a,
+  })),
 );
+// 主ボタンは初級の読む順の 1 本目へ
+const firstHref = road[0]?.items[0]?.a.href;
 
-const dayLabel = new Intl.DateTimeFormat('ja-JP', {
-  timeZone: SITE.timezone,
-  month: 'long',
-  day: 'numeric',
-  weekday: 'short',
+// 記事のある製品だけ（会社の順）
+const products = productDirectory(catalog)
+  .flatMap((g) => g.products)
+  .filter((p) => p.count > 0 && p.href);
+
+const fresh = buildFrontPage(
+  guides.map((a) => ({ id: a.id, publishedAt: a.entry.data.publishedAt, summary: a })),
+  NEW_COUNT,
+).top;
+
+// 学びの路線図：駅は記事、線路は製品（会社の順）
+const routeSteps = road.map((step) => ({
+  level: step.level,
+  stations: step.items.map(({ a }) => ({
+    href: a.href,
+    title: a.title,
+    code: a.station ?? '',
+    lane: a.productName ?? '',
+  })),
+}));
+const lanes = products
+  .map((p) => p.name)
+  .filter((name) => routeSteps.some((s) => s.stations.some((st) => st.lane === name)));
+
+// 今週の公式の変更：いちばん新しいニュース 1 本
+const latestNews = buildFrontPage(
+  listed
+    .filter((a) => a.entry.data.type === 'news')
+    .map((a) => ({ id: a.id, publishedAt: a.entry.data.publishedAt, summary: a })),
+  1,
+).top[0]?.summary;
+const newsChanges = latestNews?.entry.data.changes ?? [];
+
+const tileOf = (a: ArticleSummary) => ({
+  mark: a.station ?? a.productName ?? '',
+  sub: a.productName,
+  icon: a.entry.data.icon,
 });
-const tileOf = (a: ArticleSummary) =>
-  a.entry.data.type === 'news'
-    ? { mark: 'NEWS', sub: toJstDate(a.entry.data.publishedAt).slice(5).replace('-', '.') }
-    : { mark: a.station ?? a.productName ?? '', sub: a.productName, icon: a.entry.data.icon };
 // 日付は公開日ではなく検証日（このサイトの強み）。出典で確かめた記事は「出典確認」
 const metaOf = (a: ArticleSummary) =>
   [
@@ -71,323 +77,146 @@ const metaOf = (a: ArticleSummary) =>
     TYPE_LABEL[a.entry.data.type],
     `${a.entry.data.verification === 'hands-on' ? '検証' : '出典確認'} ${a.verifiedDate}`,
   ].filter(Boolean);
-const stats = verificationStats(
-  listed.map((a) => ({ state: a.record.state, verifiedDate: a.verifiedDate })),
-);
-
-// 右の列：記事のある製品だけを会社ごとに。残りは「準備中」の 1 行にたたむ
-const directory = productDirectory(catalog);
-const vendors = directory
-  .map((g) => ({ ...g, products: g.products.filter((p) => p.count > 0) }))
-  .filter((g) => g.products.length > 0);
-const pendingCount = directory.flatMap((g) => g.products).filter((p) => p.count === 0).length;
-const series = await loadSeriesDirectory(catalog);
-const goals = await loadGoals(catalog);
-
-// 今朝の確認：取得できた変更履歴の本数と時刻。取得していないビルドでは出さない
-const upstream = await loadUpstream();
-const checked = upstream.checkedAt && {
-  label: checkedLabel(upstream.checkedAt),
-  iso: upstream.checkedAt.toISOString(),
-  ok: upstream.sources.filter((s) => s.ok).length,
-  total: upstream.sources.length,
-};
-
-// 扱う製品を映画のクレジットのように1行で（会社の順。記事のある製品はリンク）
-const credits = directory.flatMap((g) => g.products);
-
-// 変更の記録の帯：会社ごとの直近の変更と、公開中の記事への影響
-const CHANGELOG_DAYS = 7;
-const relatedIds = (await Promise.all(listed.map((a) => relatedFor(a.entry))))
-  .flatMap((items) => items ?? [])
-  .map((i) => i.id);
-const reverify = (await Promise.all(listed.map((a) => upstreamFor(a.entry)))).filter(
-  (u) => u?.state === 'action',
-).length;
-const activity =
-  upstream.checkedAt &&
-  vendorActivity(
-    catalog.vendors
-      .toSorted((a, b) => a.data.order - b.data.order)
-      .map((v) => ({ id: v.id, name: v.data.name, changelogs: v.data.changelogs })),
-    upstream.sources,
-    upstream.items,
-    toJstDate(upstream.checkedAt),
-    CHANGELOG_DAYS,
-  );
-const changelog = checked &&
-  activity && {
-    checkedLabel: checked.label,
-    vendors: activity,
-    flow: changeFlow({
-      recent: activity.reduce((sum, v) => sum + v.count, 0),
-      relatedIds,
-      judged: new Set(loadJudgments().keys()),
-      reverify,
-    }),
-  };
 ---
 
 <BaseLayout title={SITE.tagline} description={SITE.description}>
   <section class="hero" aria-labelledby="home-title">
     <div class="inner">
-      <div class="copy">
-        <h1 id="home-title">AI の使い方を、はじめてから使いこなしまで。</h1>
-        <p class="lead">
-          Claude・ChatGPT・Gemini などのノウハウと TIPS
-          を、初級・中級・上級の順に体系的にまとめています。手順には、手元で確かめた日と版を載せています。
+      <h1 id="home-title">AI の使い方を、はじめてから使いこなしまで。</h1>
+      <p class="lead">
+        Claude・ChatGPT・Gemini などのノウハウと TIPS
+        を、初級・中級・上級の順に体系的にまとめています。手順には、手元で確かめた日と版を載せています。
+      </p>
+      {firstHref && (
+        <p class="cta">
+          <a class="primary" href={firstHref}>
+            初級の1本目から読む →
+          </a>
+          <a class="secondary" href={levelHref('beginner')}>
+            初級の記事を見る
+          </a>
         </p>
-      </div>
-      <ul class="credits" aria-label="扱う製品">
-        {credits.map((p) => (
-          <li>{p.href ? <a href={p.href}>{p.name}</a> : <span>{p.name}</span>}</li>
-        ))}
-      </ul>
+      )}
     </div>
   </section>
 
-  <section class="road" aria-labelledby="road-title">
-    <h2 id="road-title" class="label">
-      レベルの順に学ぶ
-    </h2>
-    <ol data-road>
-      {road.map((step, i) => (
-        <li class:list={{ soon: step.items.length === 0 }}>
-          <span class="step" aria-hidden="true">
-            {i + 1}
-          </span>
-          <h3 class="road-name">{LEVEL_LABEL[step.level]}</h3>
-          <p class="road-goal">{LEVEL_GOAL[step.level]}</p>
-          {step.items.length > 0 ? (
-            <>
-              <ul>
-                {step.items.slice(0, ROAD_COUNT).map(({ a }) => (
-                  <li>
-                    <a href={a.href}>{a.title}</a>
-                  </li>
-                ))}
-              </ul>
-              <a class="road-all" href={levelHref(step.level)}>
-                {LEVEL_LABEL[step.level]}の記事 {step.items.length} 本 →
-              </a>
-            </>
-          ) : (
-            <p class="road-soon">準備中</p>
-          )}
-        </li>
-      ))}
-    </ol>
-  </section>
-
-  {goals.length > 0 && (
-    <section class="goals" aria-labelledby="goals-title">
-      <h2 id="goals-title" class="label">
-        目的から探す
+  <div class="body">
+    <section aria-labelledby="road-title">
+      <h2 id="road-title" class="label">
+        レベルの順に学ぶ
       </h2>
-      <ul data-goals>
-        {goals.map((g) => (
-          <li>
-            <a href={g.href}>
-              <span class="goal-icon" set:html={iconSvg(g.icon)} />
-              <span class="goal-name">{g.name}</span>
-              <span class="goal-desc">{g.description}</span>
-              <span class="goal-count">記事 {g.count} 本 →</span>
-            </a>
+      <RouteMap steps={routeSteps} lanes={lanes} />
+      <ol class="road" data-road>
+        {road.map((step) => (
+          <li class:list={{ soon: step.items.length === 0 }}>
+            <h3 class="road-name">{LEVEL_LABEL[step.level]}</h3>
+            <p class="road-goal">{LEVEL_GOAL[step.level]}</p>
+            {step.items.length > 0 ? (
+              <>
+                <ul>
+                  {step.items.slice(0, ROAD_COUNT).map(({ a }) => (
+                    <li>
+                      <a href={a.href}>{a.title}</a>
+                    </li>
+                  ))}
+                </ul>
+                <a class="road-all" href={levelHref(step.level)}>
+                  {LEVEL_LABEL[step.level]}の記事 {step.items.length} 本 →
+                </a>
+              </>
+            ) : (
+              <p class="road-soon">準備中</p>
+            )}
           </li>
         ))}
-      </ul>
+      </ol>
     </section>
-  )}
 
-  <div class="body">
-    <div class="main">
-      {front.top.length === 0 ? (
+    {products.length > 0 && (
+      <section aria-labelledby="products-title">
+        <h2 id="products-title" class="label">
+          製品から探す
+        </h2>
+        <ul class="products" data-products>
+          {products.map((p) => (
+            <li>
+              <a href={p.href}>
+                <span class="product-name">{p.name}</span>
+                <span class="count">記事 {p.count} 本 →</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <section aria-labelledby="new-title" data-new>
+      <h2 id="new-title" class="label">
+        新しい記事
+      </h2>
+      {fresh.length === 0 ? (
         <p class="empty">{EMPTY_VENDOR}手元で確かめた記事から、順に公開します。</p>
       ) : (
-        <section aria-labelledby="top-title">
-          <h2 id="top-title" class="label">
-            トップ記事
-          </h2>
-          <ol class="top" data-top>
-            {front.top.map(({ summary: a }, i) => (
-              <li class:list={{ first: i === 0 }}>
+        <>
+          <ol class="river">
+            {fresh.map(({ summary: a }) => (
+              <li>
                 <a href={a.href}>
                   <ArticleTile {...tileOf(a)} />
                   <span class="text">
                     <span class="title">{a.title}</span>
-                    {i === 0 && <span class="desc">{a.entry.data.description}</span>}
                     <span class="meta">
                       {metaOf(a).map((m, i) => [i > 0 && ' · ', <span class="nb">{m}</span>])}
                     </span>
-                    <StatePill state={a.record.state} label={a.record.stateLabel} />
                   </span>
+                  <StatePill state={a.record.state} label={a.record.stateLabel} />
                 </a>
               </li>
             ))}
           </ol>
-        </section>
+          <a class="all" href={ROUTES.archive}>
+            記事をすべて見る →
+          </a>
+        </>
       )}
+    </section>
 
-      <div class="status">
-        {checked && (
-          <p class="checked">
-            <span class="live" aria-hidden="true" />
-            各社の公式の変更履歴を <time datetime={checked.iso}>{checked.label}</time> に確認
-            <span class="count">
-              （{checked.ok} / {checked.total} 本を取得
-              {checked.ok < checked.total && '。取得できなかった分は次の確認で取り直す'}）
-            </span>
-          </p>
-        )}
-        {stats.count > 0 && (
-          <ul class="stats" aria-label="検証の状況">
-            <li>
-              <span>記事</span>
-              <strong>{stats.count}</strong>
-            </li>
-            <li>
-              <span>見直しが必要</span>
-              <strong>{stats.needsReview}</strong>
-            </li>
-            {stats.latest && (
-              <li>
-                <span>最新の検証</span>
-                <strong>{stats.latest}</strong>
-              </li>
-            )}
-          </ul>
-        )}
-      </div>
-
-      {front.days.length > 0 && (
-        <section aria-labelledby="river-title" data-river>
-          <h2 id="river-title" class="label">
-            新着
+    {latestNews && (
+      <section class="news" aria-labelledby="news-title" data-news>
+        <span class="news-mark" aria-hidden="true">
+          NEWS
+        </span>
+        <div class="news-text">
+          <h2 id="news-title">
+            <a href={latestNews.href}>{latestNews.title}</a>
           </h2>
-          {front.days.map((day) => (
-            <section class="day" aria-label={day.date}>
-              <h3>
-                <time datetime={day.date}>{dayLabel.format(new Date(day.date))}</time>
-              </h3>
-              <ol class="river">
-                {day.items.map(({ summary: a }) => (
-                  <li>
-                    <a href={a.href}>
-                      <ArticleTile {...tileOf(a)} />
-                      <span class="text">
-                        <span class="title">{a.title}</span>
-                        <span class="meta">
-                          {metaOf(a).map((m, i) => [i > 0 && ' · ', <span class="nb">{m}</span>])}
-                        </span>
-                      </span>
-                      <StatePill state={a.record.state} label={a.record.stateLabel} />
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            </section>
-          ))}
-        </section>
-      )}
-    </div>
-
-    <aside class="side" aria-label="連載と製品">
-      <section id="series" aria-labelledby="series-title">
-        <h2 id="series-title" class="label">
-          連載
-        </h2>
-        <ul class="plain">
-          {series.map((s) => (
-            <li>
-              {s.href ? <a href={s.href}>{s.name}</a> : <span>{s.name}</span>}
-              <span class="count">{s.count > 0 ? `${s.count} 回` : '準備中'}</span>
-            </li>
-          ))}
-        </ul>
-        <a class="all" href={ROUTES.series}>
-          すべての連載 →
+          <p class="count">
+            変更 {newsChanges.length} 件
+            {newsChanges.some((c) => c.action) &&
+              `・対応が必要 ${newsChanges.filter((c) => c.action).length} 件`}
+          </p>
+        </div>
+        <a class="all" href={ROUTES.news}>
+          ニュースの一覧 →
         </a>
       </section>
-
-      <section id="vendors" aria-labelledby="vendors-title">
-        <h2 id="vendors-title" class="label">
-          会社と製品
-        </h2>
-        {vendors.map((v) => (
-          <section class="vendor" aria-label={v.name}>
-            <h3>{v.name}</h3>
-            <ul class="plain">
-              {v.products.map((p) => (
-                <li>
-                  {p.href ? <a href={p.href}>{p.name}</a> : <span>{p.name}</span>}
-                  <span class="count">{p.count} 本</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-        {pendingCount > 0 && <p class="pending">ほか {pendingCount} 製品は準備中</p>}
-        <a class="all" href={ROUTES.products}>
-          すべての製品 →
-        </a>
-      </section>
-
-      <ul class="more">
-        <li>
-          <a href={ROUTES.news}>ニュースの一覧 →</a>
-        </li>
-        <li>
-          <a href={ROUTES.archive}>バックナンバー →</a>
-        </li>
-      </ul>
-    </aside>
+    )}
   </div>
-
-  {changelog && <ChangelogBand days={CHANGELOG_DAYS} {...changelog} />}
 </BaseLayout>
 
 <style>
   .hero {
     container-type: inline-size;
-    padding-block: var(--space-6) var(--space-4);
+    padding-block: var(--space-6) var(--space-8);
     background: var(--color-band);
     color: var(--color-on-band);
   }
 
   .inner,
-  .road,
-  .goals,
   .body {
     width: calc(100% - 2 * var(--gutter-wide));
     max-width: var(--page-max);
     margin-inline: auto;
-  }
-
-  .credits {
-    display: flex;
-    flex-wrap: wrap;
-    grid-column: 1 / -1;
-    gap: var(--space-1) 0;
-    margin: var(--space-4) 0 0;
-    padding: var(--space-3) 0 0;
-    border-block-start: 1px solid var(--color-band-rule);
-    list-style: none;
-    color: var(--color-on-band-faint);
-    font: var(--text-small) / 1.8 var(--font-body);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .credits li + li::before {
-    content: '·';
-    margin-inline: var(--space-2);
-  }
-
-  .credits a {
-    color: var(--color-on-band);
-  }
-
-  .credits a:hover {
-    color: var(--color-key-on-band);
   }
 
   h1 {
@@ -402,238 +231,42 @@ const changelog = checked &&
     font-size: var(--text-nav);
   }
 
-  /* 新着の上の細い段：今朝の確認と検証の数字（変更の追跡は脇役なので帯には出さない） */
-  .status {
+  /* 主ボタンは 1 つ（初級の 1 本目）。補助は枠だけ */
+  .cta {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2) var(--space-8);
-    padding: var(--space-3) var(--space-4);
-    border: 1px solid var(--color-rule);
-    border-radius: var(--radius-card);
-    background: var(--color-surface-soft);
+    gap: var(--space-3);
+    margin: var(--space-6) 0 0;
   }
 
-  .checked {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-1) var(--space-2);
-    margin: 0;
-    color: var(--color-ink);
-    font-size: var(--text-small);
-  }
-
-  .checked time {
-    font-family: var(--font-data);
-  }
-
-  .checked .count {
-    color: var(--color-ink-muted);
-    font-size: var(--text-small);
-  }
-
-  /* 今朝の確認の点。脈打つのは説明のためだけ（DESIGN.md の Motion） */
-  .live {
-    width: 0.5em;
-    height: 0.5em;
+  .cta a {
+    padding: var(--space-2) var(--space-6);
     border-radius: var(--radius-pill);
-    background: var(--color-live);
-    animation: pulse 2s ease-in-out infinite;
+    font-size: var(--text-nav);
+    font-weight: 700;
+    white-space: nowrap;
+    text-decoration: none;
   }
 
-  @keyframes pulse {
-    50% {
-      opacity: 0.35;
-    }
+  .cta .primary {
+    background: var(--color-key-on-band);
+    color: var(--color-band);
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .live {
-      animation: none;
-    }
-  }
-
-  .stats {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-6);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .stats li {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-2);
-    color: var(--color-ink-muted);
-    font-size: var(--text-small);
-  }
-
-  .stats strong {
-    color: var(--color-ink);
-    font-family: var(--font-data);
-  }
-
-  /* レベルの順に学ぶ：1→2→3 を線でつなぐ（狭い画面では縦に並べ、線は消す） */
-  .road {
-    padding-block-start: var(--space-10);
-  }
-
-  .road ol {
-    position: relative;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-8);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .road ol::before {
-    position: absolute;
-    inset-inline: 1.75rem;
-    inset-block-start: calc(1.75rem - 1.5px);
-    block-size: 3px;
-    background: var(--color-rule);
-    content: '';
-  }
-
-  .step {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 3.5rem;
-    height: 3.5rem;
-    border-radius: var(--radius-pill);
-    background: var(--color-key);
+  .cta .secondary {
+    border: 1px solid var(--color-on-band-muted);
     color: var(--color-on-band);
-    font: 400 1.375rem / 1 var(--font-display);
-  }
-
-  .soon .step {
-    border: 2px dashed var(--color-ink-muted);
-    background: var(--color-surface);
-    color: var(--color-ink-muted);
-  }
-
-  .road-name {
-    margin: var(--space-3) 0 0;
-    font-size: var(--text-lead);
-  }
-
-  .road-goal {
-    margin: 0 0 var(--space-2);
-    color: var(--color-ink-muted);
-    font-size: var(--text-small);
-  }
-
-  .road ul {
-    display: grid;
-    gap: var(--space-1);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .road ul a,
-  .road-all {
-    color: var(--color-key);
-    font-size: var(--text-small);
-    line-height: 1.6;
-    text-decoration: none;
-  }
-
-  .road ul a:hover,
-  .road-all:hover {
-    text-decoration: underline;
-  }
-
-  .road-all {
-    display: inline-block;
-    margin-block-start: var(--space-2);
-    font-weight: 700;
-  }
-
-  .road-soon {
-    margin: 0;
-    color: var(--color-ink-muted);
-    font-size: var(--text-small);
-  }
-
-  /* 目的から探す：アイコンのカード 4 枚（狭い画面では 2×2、説明は省く） */
-  .goals {
-    padding-block-start: var(--space-8);
-  }
-
-  .goals ul {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--space-4);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .goals a {
-    display: grid;
-    gap: var(--space-1);
-    justify-items: center;
-    block-size: 100%;
-    padding: var(--space-6) var(--space-4);
-    border: 1px solid var(--color-rule);
-    border-radius: var(--radius-card);
-    background: var(--color-surface);
-    color: var(--color-ink);
-    text-align: center;
-    text-decoration: none;
-  }
-
-  .goals a:hover {
-    border-color: var(--color-key);
-  }
-
-  .goal-icon {
-    display: grid;
-    place-items: center;
-    width: 3.25rem;
-    height: 3.25rem;
-    margin-block-end: var(--space-2);
-    border-radius: var(--radius-pill);
-    background: var(--color-surface-tint);
-    color: var(--color-key);
-  }
-
-  .goal-icon :global(svg) {
-    width: 1.625rem;
-    height: 1.625rem;
-  }
-
-  .goal-name {
-    font-size: var(--text-lead);
-    font-weight: 700;
-  }
-
-  .goal-desc {
-    color: var(--color-ink-muted);
-    font-size: var(--text-small);
-    line-height: 1.6;
-  }
-
-  .goal-count {
-    margin-block-start: var(--space-2);
-    color: var(--color-key);
-    font-size: var(--text-small);
-    font-weight: 700;
   }
 
   .body {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 18rem;
-    gap: var(--space-10);
-    align-items: start;
-    padding-block: var(--space-8) var(--space-section);
+    gap: var(--space-section);
+    padding-block: var(--space-10) var(--space-section);
+  }
+
+  /* 路線図の横スクロールを欄の中に収める（グリッドの子が中身の幅まで広がらないように） */
+  .body > * {
+    min-width: 0;
   }
 
   .label {
@@ -641,11 +274,6 @@ const changelog = checked &&
     padding-block-end: var(--space-2);
     border-block-end: 2px solid var(--color-ink);
     font-size: var(--text-nav);
-  }
-
-  .main {
-    display: grid;
-    gap: var(--space-10);
   }
 
   ol,
@@ -664,6 +292,93 @@ const changelog = checked &&
     color: var(--color-key);
   }
 
+  /* レベルの順に学ぶ：番号付きのカード 3 枚（狭い画面では縦に積む） */
+  .road {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .road > li {
+    padding: var(--space-6) var(--space-6) var(--space-4);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+
+  .road > li.soon {
+    background: var(--color-surface-soft);
+  }
+
+  .road-name {
+    margin: 0;
+    font-size: var(--text-lead);
+  }
+
+  .road-goal {
+    margin: 0 0 var(--space-2);
+    color: var(--color-ink-muted);
+    font-size: var(--text-small);
+  }
+
+  .road ul a {
+    display: block;
+    padding-block: var(--space-2);
+    border-block-start: 1px solid var(--color-rule);
+    font-size: var(--text-small);
+    font-weight: 700;
+    line-height: 1.6;
+  }
+
+  .road ul a:hover {
+    color: var(--color-key);
+  }
+
+  .road-all,
+  .all {
+    display: inline-block;
+    margin-block-start: var(--space-3);
+    color: var(--color-key);
+    font-size: var(--text-small);
+    font-weight: 700;
+  }
+
+  .road-all:hover,
+  .all:hover {
+    text-decoration: underline;
+  }
+
+  .road-soon {
+    margin: 0;
+    color: var(--color-ink-muted);
+    font-size: var(--text-small);
+  }
+
+  /* 製品から探す：記事のある製品だけのカード */
+  .products {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    gap: var(--space-4);
+  }
+
+  .products a {
+    display: grid;
+    gap: var(--space-1);
+    block-size: 100%;
+    padding: var(--space-4) var(--space-6);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-card);
+  }
+
+  .products a:hover {
+    border-color: var(--color-key);
+  }
+
+  .product-name {
+    font-size: var(--text-lead);
+    font-weight: 700;
+  }
+
   .text {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -680,18 +395,9 @@ const changelog = checked &&
     text-wrap: balance;
   }
 
-  /* 状態の札は文字の幅だけにする（grid の中で横に伸ばさない） */
-  .top .text > :global(:last-child) {
-    justify-self: start;
-  }
-
-  .desc {
-    color: var(--color-ink-muted);
-    font-size: var(--text-nav);
-  }
-
   .meta,
   .count {
+    margin: 0;
     color: var(--color-ink-muted);
     font: var(--text-small) var(--font-body);
     font-variant-numeric: tabular-nums;
@@ -700,45 +406,6 @@ const changelog = checked &&
   /* 説明行は「·」の所で折り返す（日付の「2026-」の後ろで折らない） */
   .nb {
     white-space: nowrap;
-  }
-
-  /* トップ：先頭は大きく、残り 2 本は横に並べる */
-  .top {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-6);
-  }
-
-  .top a {
-    display: grid;
-    grid-template-columns: 8rem minmax(0, 1fr);
-    gap: var(--space-4);
-    align-items: center;
-  }
-
-  .top .first {
-    grid-column: 1 / -1;
-  }
-
-  .top .first a {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: var(--space-6);
-    align-items: center;
-  }
-
-  .top .first .title {
-    font-size: var(--text-section-ja);
-  }
-
-  .day + .day {
-    margin-block-start: var(--space-6);
-  }
-
-  .day h3 {
-    margin: 0 0 var(--space-2);
-    color: var(--color-ink-muted);
-    font: var(--text-small) var(--font-body);
-    font-variant-numeric: tabular-nums;
   }
 
   .river a {
@@ -750,57 +417,38 @@ const changelog = checked &&
     border-block-start: 1px solid var(--color-rule);
   }
 
-  .side {
-    display: grid;
-    gap: var(--space-8);
-  }
-
-  .vendor + .vendor {
-    margin-block-start: var(--space-4);
-  }
-
-  .vendor h3 {
-    margin: 0 0 var(--space-1);
-    font-size: var(--text-nav);
-  }
-
-  .plain li {
+  /* 今週の公式の変更：1 行だけ（変更の追跡は脇役） */
+  .news {
     display: flex;
-    justify-content: space-between;
-    gap: var(--space-3);
-    padding-block: var(--space-1);
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-6);
+    padding: var(--space-4) var(--space-6);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-card);
+    background: var(--color-surface-soft);
+  }
+
+  .news-mark {
+    color: var(--color-key);
+    font: 400 1.5rem / 1 var(--font-display);
+  }
+
+  .news-text {
+    flex: 1 1 16rem;
+  }
+
+  .news h2 {
+    margin: 0;
     font-size: var(--text-nav);
   }
 
-  .plain a {
+  .news h2 a:hover {
     color: var(--color-key);
   }
 
-  .plain span:not(.count) {
-    color: var(--color-ink-muted);
-  }
-
-  .all {
-    display: inline-block;
-    margin-block-start: var(--space-3);
-    color: var(--color-key);
-    font-size: var(--text-nav);
-  }
-
-  .pending {
-    margin-block-start: var(--space-4);
-    color: var(--color-ink-muted);
-    font-size: var(--text-nav);
-  }
-
-  .more {
-    display: grid;
-    gap: var(--space-2);
-    font-size: var(--text-nav);
-  }
-
-  .more a {
-    color: var(--color-key);
+  .news .all {
+    margin: 0;
   }
 
   .empty {
@@ -808,54 +456,13 @@ const changelog = checked &&
     color: var(--color-ink-muted);
   }
 
-  @media (max-width: 860px) {
-    .body {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
   @media (max-width: 700px) {
     .inner,
-    .road,
-    .goals,
     .body {
       width: calc(100% - 2 * var(--gutter-narrow));
     }
 
-    .road ol {
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-6);
-    }
-
-    .road ol::before {
-      display: none;
-    }
-
-    .goals {
-      padding-block-start: var(--space-6);
-    }
-
-    .goals ul {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--space-3);
-    }
-
-    .goals a {
-      padding: var(--space-4) var(--space-3);
-    }
-
-    .goal-desc {
-      display: none;
-    }
-
-    /* 狭い画面では、帯を1画面の半分ほどに収める。製品の一覧はヘッダーの「製品」から、取得の件数は検証のしかたから見られる */
-    .credits,
-    .checked .count {
-      display: none;
-    }
-
-    .top,
-    .top .first a {
+    .road {
       grid-template-columns: minmax(0, 1fr);
     }
 

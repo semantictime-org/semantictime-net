@@ -25,7 +25,7 @@ test('月のページはその月の記事を新しい順に並べる', async ({
 
 test('ホームからバックナンバーへ行ける', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('link', { name: 'バックナンバー →' })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: '記事をすべて見る →' })).toHaveAttribute(
     'href',
     '/archive/',
   );

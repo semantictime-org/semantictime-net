@@ -6,7 +6,7 @@ import { expect, test } from '@playwright/test';
 // トップの本文の頭は「レベルの順に学ぶ」（2026-12-21 から。それまでは「目的から探す」のカード）。
 // 変える前（2026-12-20）は、トップ 614px／991px、記事 513px／710px、一覧 581px／493px だった
 const CASES = [
-  { path: '/', target: 'main :is(.road, .goals, .body)', desktop: 340, mobile: 480 },
+  { path: '/', target: 'main .body', desktop: 340, mobile: 480 },
   { path: '/claude-code/hooks-format/', target: '.prose', desktop: 480, mobile: 680 },
   { path: '/claude-code/', target: 'main .body', desktop: 460, mobile: 520 },
   { path: '/news/', target: 'main .body', desktop: 420, mobile: 420 },
