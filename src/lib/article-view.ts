@@ -43,6 +43,13 @@ export const LEVEL_LABEL: Readonly<Record<Level, string>> = {
   advanced: '上級',
 };
 
+/** レベルの道筋に添える、そのレベルで目指すこと（ホームとレベルのページ） */
+export const LEVEL_GOAL: Readonly<Record<Level, string>> = {
+  beginner: 'はじめて使う',
+  intermediate: '毎日の仕事に組み込む',
+  advanced: '任せる仕組みを作る',
+};
+
 /** サイト内の固定のページ（ヘッダー・フッター・ホームから参照する） */
 export const ROUTES = {
   home: '/',
@@ -61,6 +68,9 @@ export const ROUTES = {
 
 /** 連載のページ */
 export const seriesHref = (id: string): string => `/series/${id}/`;
+
+/** レベルごとの記事の一覧（読む順） */
+export const levelHref = (level: Level): string => `/level/${level}/`;
 
 /** このサイトについてのページ（フッターと各ページの末尾に並べる） */
 export const ABOUT_PAGES = [

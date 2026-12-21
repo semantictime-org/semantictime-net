@@ -294,3 +294,20 @@ test('一覧のタイル：icon のある記事はアイコンを大きく出し
   await expect(withIcon.locator('.mark')).toBeVisible();
   await expect(page.locator('.tile:not(.with-icon) .icon')).toHaveCount(0);
 });
+
+test('ホームの「レベルの順に学ぶ」：初級・中級・上級の3段で、ニュースは入れず、レベルのページへつなぐ', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const road = page.locator('[data-road] > li');
+  await expect(road).toHaveCount(3);
+  await expect(road.nth(0)).toContainText('初級');
+  await expect(road.nth(2)).toContainText('上級');
+  await expect(page.locator('[data-road]')).not.toContainText('第46週');
+  await road
+    .nth(2)
+    .getByRole('link', { name: /上級の記事/ })
+    .click();
+  await expect(page).toHaveURL(/\/level\/advanced\/$/);
+  await expect(page.locator('[data-level-list] li')).toHaveCount(1);
+});

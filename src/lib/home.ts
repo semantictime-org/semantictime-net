@@ -1,5 +1,6 @@
 // ホームの新しい順の流れを組み立てる（AI Watch 型）。純粋関数。
 import { addDays, toJstDate } from './dates.ts';
+import { LEVELS, type Level } from './taxonomy.ts';
 
 export const EMPTY_VENDOR = '記事は準備中です。';
 
@@ -135,3 +136,26 @@ export const changeFlow = (input: {
     reverify: input.reverify,
   };
 };
+
+export interface LevelStep<T extends Dated> {
+  readonly level: Level;
+  /** 読む順（公開日の古い順。同じ日は駅名（AI01・CC01 …）の順で、土台になる記事から） */
+  readonly items: readonly T[];
+}
+
+/** ホームの「レベルの順に学ぶ」。初級→中級→上級の順に、各レベルの記事を読む順に並べる。記事のないレベルも残す（準備中と出す） */
+export const levelRoad = <
+  T extends Dated & { readonly level: Level; readonly station?: string | undefined },
+>(
+  items: readonly T[],
+): readonly LevelStep<T>[] =>
+  LEVELS.map((level) => ({
+    level,
+    items: items
+      .filter((i) => i.level === level)
+      .toSorted(
+        (a, b) =>
+          a.publishedAt.getTime() - b.publishedAt.getTime() ||
+          (a.station ?? a.id).localeCompare(b.station ?? b.id),
+      ),
+  }));

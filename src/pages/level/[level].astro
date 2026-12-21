@@ -1,0 +1,77 @@
+---
+// レベルごとの記事の一覧（/level/<level>/）。ホームの「レベルの順に学ぶ」の行き先。
+// 公開日の古い順（同じ日は駅名の順。土台になる記事から）に並べる。記事のないレベルのページは作らない。
+import type { GetStaticPaths } from 'astro';
+import ArticleRow from '../../components/article/ArticleRow.astro';
+import PageHero from '../../components/page/PageHero.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { LEVEL_GOAL, LEVEL_LABEL, ROUTES } from '../../lib/article-view';
+import { levelRoad } from '../../lib/home';
+import type { Level } from '../../lib/taxonomy';
+import { loadCatalog, type ArticleSummary } from '../../queries/catalog';
+
+export const getStaticPaths = (async () => {
+  const catalog = await loadCatalog();
+  const road = levelRoad(
+    [...catalog.summaryById.values()]
+      .filter((a) => a.entry.data.type !== 'news' && a.entry.data.type !== 'landing')
+      .map((a) => ({
+        id: a.id,
+        level: a.entry.data.level,
+        station: a.station,
+        publishedAt: a.entry.data.publishedAt,
+        summary: a,
+      })),
+  );
+  return road
+    .filter((s) => s.items.length > 0)
+    .map((s) => ({
+      params: { level: s.level },
+      props: { level: s.level, articles: s.items.map((i) => i.summary) },
+    }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  level: Level;
+  articles: readonly ArticleSummary[];
+}
+
+const { level, articles } = Astro.props;
+const title = `${LEVEL_LABEL[level]}：${LEVEL_GOAL[level]}`;
+const lead = `${LEVEL_LABEL[level]}の記事を、読む順に並べています（${articles.length} 本）。`;
+const crumbs = [{ label: 'ホーム', href: ROUTES.home }, { label: LEVEL_LABEL[level] }];
+---
+
+<BaseLayout title={title} description={lead}>
+  <PageHero crumbs={crumbs} en="LEVEL" title={title} lead={lead} />
+  <div class="body">
+    <ol class="list" data-level-list>
+      {articles.map((a) => (
+        <li>
+          <ArticleRow article={a} />
+        </li>
+      ))}
+    </ol>
+  </div>
+</BaseLayout>
+
+<style>
+  .body {
+    width: calc(100% - 2 * var(--gutter-wide));
+    max-width: var(--page-max);
+    margin-inline: auto;
+    padding-block: var(--space-10) var(--space-section);
+  }
+
+  .list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (max-width: 700px) {
+    .body {
+      width: calc(100% - 2 * var(--gutter-narrow));
+    }
+  }
+</style>
