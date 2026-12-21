@@ -22,6 +22,7 @@ aiAssisted: draft
 
 import Points from '../../../components/mdx/Points.astro';
 import Summary from '../../../components/mdx/Summary.astro';
+import Terminal from '../../../components/mdx/Terminal.astro';
 
 ## 要点
 
@@ -71,6 +72,21 @@ import Summary from '../../../components/mdx/Summary.astro';
 - **料金**：API の料金は、入力と出力のトークン数で決まります。
 - **一度に扱える量**：[コンテキストウィンドウ](/ai-basics/what-is-context-window/)の広さも、トークンの数で表します。
 - **使える速さ**：1分あたりに使える量が、トークンの数で決まっていることがあります。
+
+何も頼む前から、トークンは使われています。Claude Code で、いまの使い方を見る `/context` を打つと、内訳が出ます。
+
+<Terminal prompt="/context" caption="2026-12-21、Claude Code 2.1.352。空のフォルダーで、何も頼まずに実行。内訳の表の一部を写し、モデル名と全体の広さの行は省いています">
+
+| Category      | Tokens |
+| ------------- | ------ |
+| System prompt | 2.3k   |
+| System tools  | 12.9k  |
+| Skills        | 2.3k   |
+| Messages      | 444    |
+
+</Terminal>
+
+指示（System prompt）と、使えるツールの定義（System tools）だけで、1万5千トークンほどになります。会話（Messages）は、まだ444トークンです。
 
 ## 文章以外も数える
 
