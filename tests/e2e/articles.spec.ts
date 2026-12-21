@@ -9,6 +9,7 @@ const TEMPLATES = [
   '/news/week-46/',
   '/news/',
   '/claude-code/',
+  '/level/beginner/',
   '/',
 ] as const;
 const WIDTHS = [320, 768, 1024, 1440] as const;

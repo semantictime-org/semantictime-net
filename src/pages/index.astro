@@ -1,17 +1,20 @@
 ---
-// ホーム。AI Watch 型の新しい順の流れ（トップ記事 → 公開日ごとの一覧）と、右の列に連載・会社と製品。
+// ホーム。帯の下に「レベルの順に学ぶ」（初級→中級→上級の道筋）と「目的から探す」、
+// そのあと AI Watch 型の新しい順の流れ（トップ記事 → 公開日ごとの一覧）と、右の列に連載・会社と製品。
 // 会社と製品は vendors.yaml の order の順に、同じ扱いで並べる（T317）。
-// 帯に、公式の変更履歴を取得した時刻（毎朝 06:00 の再ビルド）と最新の検証票。最後に「変更の記録」の帯。
+// 公式の変更履歴を取得した時刻（毎朝 06:00 の再ビルド）と検証の数字は、新着の上の細い段に置く
+// （サイトの目的は学べること。変更の追跡は脇役なので帯には出さない。2026-12-21）。最後に「変更の記録」の帯。
 import { SITE } from '../../site.config';
 import ArticleTile from '../components/article/ArticleTile.astro';
 import StatePill from '../components/status/StatePill.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { ROUTES, TYPE_LABEL } from '../lib/article-view';
+import { LEVEL_GOAL, LEVEL_LABEL, levelHref, ROUTES, TYPE_LABEL } from '../lib/article-view';
 import { toJstDate } from '../lib/dates';
 import {
   buildFrontPage,
   changeFlow,
   EMPTY_VENDOR,
+  levelRoad,
   vendorActivity,
   verificationStats,
 } from '../lib/home';
@@ -28,6 +31,7 @@ import {
 import ChangelogBand from '../components/home/ChangelogBand.astro';
 
 const TOP_COUNT = 3;
+const ROAD_COUNT = 3;
 
 const catalog = await loadCatalog();
 // landing（製品のハブそのもの）は流れに入れない
@@ -35,6 +39,19 @@ const listed = [...catalog.summaryById.values()].filter((a) => a.entry.data.type
 const front = buildFrontPage(
   listed.map((a) => ({ id: a.id, publishedAt: a.entry.data.publishedAt, summary: a })),
   TOP_COUNT,
+);
+
+// レベルの道筋：ニュースは学ぶ順に入れない
+const road = levelRoad(
+  listed
+    .filter((a) => a.entry.data.type !== 'news')
+    .map((a) => ({
+      id: a.id,
+      level: a.entry.data.level,
+      station: a.station,
+      publishedAt: a.entry.data.publishedAt,
+      a,
+    })),
 );
 
 const dayLabel = new Intl.DateTimeFormat('ja-JP', {
@@ -120,34 +137,6 @@ const changelog = checked &&
           Claude・ChatGPT・Gemini などのノウハウと TIPS
           を、初級・中級・上級の順に体系的にまとめています。手順には、手元で確かめた日と版を載せています。
         </p>
-        {checked && (
-          <p class="checked">
-            <span class="live" aria-hidden="true" />
-            各社の公式の変更履歴を <time datetime={checked.iso}>{checked.label}</time> に確認
-            <span class="count">
-              （{checked.ok} / {checked.total} 本を取得
-              {checked.ok < checked.total && '。取得できなかった分は次の確認で取り直す'}）
-            </span>
-          </p>
-        )}
-        {stats.count > 0 && (
-          <ul class="stats" aria-label="検証の状況">
-            <li>
-              <span>記事</span>
-              <strong>{stats.count}</strong>
-            </li>
-            <li>
-              <span>見直しが必要</span>
-              <strong>{stats.needsReview}</strong>
-            </li>
-            {stats.latest && (
-              <li>
-                <span>最新の検証</span>
-                <strong>{stats.latest}</strong>
-              </li>
-            )}
-          </ul>
-        )}
       </div>
       <ul class="credits" aria-label="扱う製品">
         {credits.map((p) => (
@@ -155,6 +144,39 @@ const changelog = checked &&
         ))}
       </ul>
     </div>
+  </section>
+
+  <section class="road" aria-labelledby="road-title">
+    <h2 id="road-title" class="label">
+      レベルの順に学ぶ
+    </h2>
+    <ol data-road>
+      {road.map((step, i) => (
+        <li class:list={{ soon: step.items.length === 0 }}>
+          <span class="step" aria-hidden="true">
+            {i + 1}
+          </span>
+          <h3 class="road-name">{LEVEL_LABEL[step.level]}</h3>
+          <p class="road-goal">{LEVEL_GOAL[step.level]}</p>
+          {step.items.length > 0 ? (
+            <>
+              <ul>
+                {step.items.slice(0, ROAD_COUNT).map(({ a }) => (
+                  <li>
+                    <a href={a.href}>{a.title}</a>
+                  </li>
+                ))}
+              </ul>
+              <a class="road-all" href={levelHref(step.level)}>
+                {LEVEL_LABEL[step.level]}の記事 {step.items.length} 本 →
+              </a>
+            </>
+          ) : (
+            <p class="road-soon">準備中</p>
+          )}
+        </li>
+      ))}
+    </ol>
   </section>
 
   {goals.length > 0 && (
@@ -205,6 +227,37 @@ const changelog = checked &&
           </ol>
         </section>
       )}
+
+      <div class="status">
+        {checked && (
+          <p class="checked">
+            <span class="live" aria-hidden="true" />
+            各社の公式の変更履歴を <time datetime={checked.iso}>{checked.label}</time> に確認
+            <span class="count">
+              （{checked.ok} / {checked.total} 本を取得
+              {checked.ok < checked.total && '。取得できなかった分は次の確認で取り直す'}）
+            </span>
+          </p>
+        )}
+        {stats.count > 0 && (
+          <ul class="stats" aria-label="検証の状況">
+            <li>
+              <span>記事</span>
+              <strong>{stats.count}</strong>
+            </li>
+            <li>
+              <span>見直しが必要</span>
+              <strong>{stats.needsReview}</strong>
+            </li>
+            {stats.latest && (
+              <li>
+                <span>最新の検証</span>
+                <strong>{stats.latest}</strong>
+              </li>
+            )}
+          </ul>
+        )}
+      </div>
 
       {front.days.length > 0 && (
         <section aria-labelledby="river-title" data-river>
@@ -302,6 +355,7 @@ const changelog = checked &&
   }
 
   .inner,
+  .road,
   .goals,
   .body {
     width: calc(100% - 2 * var(--gutter-wide));
@@ -348,14 +402,26 @@ const changelog = checked &&
     font-size: var(--text-nav);
   }
 
+  /* 新着の上の細い段：今朝の確認と検証の数字（変更の追跡は脇役なので帯には出さない） */
+  .status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-8);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-card);
+    background: var(--color-surface-soft);
+  }
+
   .checked {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-1) var(--space-2);
-    margin: var(--space-4) 0 0;
-    color: var(--color-on-band);
-    font-size: var(--text-nav);
+    margin: 0;
+    color: var(--color-ink);
+    font-size: var(--text-small);
   }
 
   .checked time {
@@ -363,7 +429,7 @@ const changelog = checked &&
   }
 
   .checked .count {
-    color: var(--color-on-band-muted);
+    color: var(--color-ink-muted);
     font-size: var(--text-small);
   }
 
@@ -391,10 +457,9 @@ const changelog = checked &&
   .stats {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2) var(--space-8);
-    margin: var(--space-4) 0 0;
-    padding: var(--space-3) 0 0;
-    border-block-start: 1px solid var(--color-band-rule);
+    gap: var(--space-2) var(--space-6);
+    margin: 0;
+    padding: 0;
     list-style: none;
   }
 
@@ -402,14 +467,99 @@ const changelog = checked &&
     display: flex;
     align-items: baseline;
     gap: var(--space-2);
-    color: var(--color-on-band-muted);
-    font-size: var(--text-nav);
+    color: var(--color-ink-muted);
+    font-size: var(--text-small);
   }
 
   .stats strong {
-    color: var(--color-key-on-band);
-    font: 400 var(--text-station) / 1 var(--font-display);
-    letter-spacing: var(--tracking-display);
+    color: var(--color-ink);
+    font-family: var(--font-data);
+  }
+
+  /* レベルの順に学ぶ：1→2→3 を線でつなぐ（狭い画面では縦に並べ、線は消す） */
+  .road {
+    padding-block-start: var(--space-10);
+  }
+
+  .road ol {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .road ol::before {
+    position: absolute;
+    inset-inline: 1.75rem;
+    inset-block-start: calc(1.75rem - 1.5px);
+    block-size: 3px;
+    background: var(--color-rule);
+    content: '';
+  }
+
+  .step {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-key);
+    color: var(--color-on-band);
+    font: 400 1.375rem / 1 var(--font-display);
+  }
+
+  .soon .step {
+    border: 2px dashed var(--color-ink-muted);
+    background: var(--color-surface);
+    color: var(--color-ink-muted);
+  }
+
+  .road-name {
+    margin: var(--space-3) 0 0;
+    font-size: var(--text-lead);
+  }
+
+  .road-goal {
+    margin: 0 0 var(--space-2);
+    color: var(--color-ink-muted);
+    font-size: var(--text-small);
+  }
+
+  .road ul {
+    display: grid;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .road ul a,
+  .road-all {
+    color: var(--color-key);
+    font-size: var(--text-small);
+    line-height: 1.6;
+    text-decoration: none;
+  }
+
+  .road ul a:hover,
+  .road-all:hover {
+    text-decoration: underline;
+  }
+
+  .road-all {
+    display: inline-block;
+    margin-block-start: var(--space-2);
+    font-weight: 700;
+  }
+
+  .road-soon {
+    margin: 0;
+    color: var(--color-ink-muted);
+    font-size: var(--text-small);
   }
 
   /* 目的から探す：アイコンのカード 4 枚（狭い画面では 2×2、説明は省く） */
@@ -666,9 +816,19 @@ const changelog = checked &&
 
   @media (max-width: 700px) {
     .inner,
+    .road,
     .goals,
     .body {
       width: calc(100% - 2 * var(--gutter-narrow));
+    }
+
+    .road ol {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-6);
+    }
+
+    .road ol::before {
+      display: none;
     }
 
     .goals {

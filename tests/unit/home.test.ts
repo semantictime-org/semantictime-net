@@ -5,6 +5,7 @@ import {
   vendorActivity,
   buildFrontPage,
   groupByMonth,
+  levelRoad,
   verificationStats,
 } from '../../src/lib/home';
 
@@ -160,5 +161,28 @@ describe('changeFlow（公式の変更 → 判定 → 再検証）', () => {
         reverify: 1,
       }),
     ).toEqual({ recent: 42, related: 3, judged: 1, pending: 2, reverify: 1 });
+  });
+});
+
+describe('levelRoad（ホームのレベルの道筋）', () => {
+  const at = (d: string) => new Date(`${d}T00:00:00Z`);
+  test('初級・中級・上級の順に分け、各レベルは公開日の古い順。記事のないレベルも空で残す', () => {
+    const road = levelRoad([
+      { id: 'b2', level: 'beginner', publishedAt: at('2026-12-02') },
+      { id: 'i1', level: 'intermediate', publishedAt: at('2026-12-01') },
+      { id: 'b1', level: 'beginner', publishedAt: at('2026-11-01') },
+    ] as const);
+    expect(road.map((s) => s.level)).toEqual(['beginner', 'intermediate', 'advanced']);
+    expect(road[0]?.items.map((i) => i.id)).toEqual(['b1', 'b2']);
+    expect(road[2]?.items).toEqual([]);
+  });
+
+  test('同じ公開日なら駅名の順（AI01 → AI02 → CC01）', () => {
+    const road = levelRoad([
+      { id: 'z', level: 'beginner', station: 'CC01', publishedAt: at('2026-12-07') },
+      { id: 'y', level: 'beginner', station: 'AI02', publishedAt: at('2026-12-07') },
+      { id: 'x', level: 'beginner', station: 'AI01', publishedAt: at('2026-12-07') },
+    ] as const);
+    expect(road[0]?.items.map((i) => i.station)).toEqual(['AI01', 'AI02', 'CC01']);
   });
 });
