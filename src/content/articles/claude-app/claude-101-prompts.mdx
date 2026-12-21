@@ -10,7 +10,7 @@ roles: [business]
 level: beginner
 draft: false
 publishedAt: 2026-12-20
-verifiedAt: 2026-12-20
+verifiedAt: 2026-12-21
 verifiedWith:
   claudeCode: 2.1.352
   model: Claude Sonnet（Claude Code の claude -p で実行）
@@ -67,7 +67,7 @@ import Summary from '../../../components/mdx/Summary.astro';
 
 1. **状況** 誰が、何のために頼むのか
 2. **タスク** 何をしてほしいのか
-3. **ルール** 形式、長さ、トーン
+3. **ルール** スタイル、トーン、形式（見本を添えてもよい）
 
 </Flow>
 
@@ -77,7 +77,7 @@ import Summary from '../../../components/mdx/Summary.astro';
 【ルール】［A4 1枚に収まる長さで、表形式にしてください］
 ```
 
-議事録などの資料は、添付して「この資料を踏まえて」と書き足します。
+議事録などの資料は、添付してから、それについて頼みます。
 
 ## 2. 足りない情報を先に聞き返してもらう
 
@@ -101,6 +101,8 @@ import Summary from '../../../components/mdx/Summary.astro';
 書き始める前に、足りない情報があれば、まとめて質問してください。
 質問がなければ、そのまま書いてください。
 ```
+
+この節は Claude 101 にはない工夫です。手元で試すと、書く前に質問がまとめて返ってきました。
 
 ## 3. 平凡な出力を直す
 
@@ -171,10 +173,10 @@ B：［Claude の出力］
 ## 7. 前提と手順を残す（プロジェクトと Skill）
 
 <Compare>
-<Side title="プロジェクト：知識を置く" icons="folder">
+<Side title="プロジェクト：前提と資料を置く" icons="folder">
 
-- 部署の前提、読む人、書き方の決まり
-- 研修の資料、去年の日程
+- 指示：部署の前提、読む人、書き方の決まり
+- 資料：研修の資料、去年の日程
 - 中のチャットすべてで参照される
 
 </Side>
