@@ -15,7 +15,7 @@ const TERMINAL = /^[ \t]*<Terminal\b([^>]*)>([\s\S]*?)^[ \t]*<\/Terminal>/gm;
 const FILE = /^[ \t]*<File\b([^>]*)>([\s\S]*?)^[ \t]*<\/File>/gm;
 const SIDE = /^[ \t]*<Side\b([^>]*)>([\s\S]*?)^[ \t]*<\/Side>/gm;
 const WRAPPER =
-  /^[ \t]*<(Flow|Points|Facts|Compare|Stack|Nest|Summary|Files)\b([^>]*)>([\s\S]*?)^[ \t]*<\/\1>/gm;
+  /^[ \t]*<(Flow|Points|Facts|Compare|Stack|Nest|Summary|Files|ContextSim|LoopSim)\b([^>]*)>([\s\S]*?)^[ \t]*<\/\1>/gm;
 const LEADING_SPACE = /^[ \t]*/;
 const EXTRA_BLANK_LINES = /\n{3,}/g;
 

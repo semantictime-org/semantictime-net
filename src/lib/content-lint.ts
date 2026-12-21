@@ -21,6 +21,8 @@ export const ALLOWED_COMPONENTS: readonly string[] = [
   'Terminal',
   'Files',
   'File',
+  'ContextSim',
+  'LoopSim',
 ];
 
 export interface LintTarget {

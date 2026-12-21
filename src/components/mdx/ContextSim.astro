@@ -1,0 +1,306 @@
+---
+// 動かして分かる図：コンテキストウィンドウの机（DESIGN.md「動かして分かる図」）。
+// 一覧の各項目（「**題** 説明」）を、ボタンを押すたびに1つずつ机に載せる。広さを超えると古いものから落ちる。
+// スクリプトが動かないときと .md 版では、一覧と図の説明だけになる。量は仕組みを示すための模型で、実際の比率ではない。
+interface Props {
+  /** 机の広さ（sizes と同じ単位） */
+  capacity: number;
+  /** 項目ごとの量（カンマ区切り） */
+  sizes: string;
+  /** 先頭から何個を落とさないか（指示など） */
+  pinned?: number;
+  caption: string;
+}
+
+const { capacity, sizes, pinned = 1, caption } = Astro.props;
+---
+
+<figure
+  class="sim"
+  data-context-sim
+  data-capacity={capacity}
+  data-sizes={sizes}
+  data-pinned={pinned}
+>
+  <div class="source" data-source>
+    <slot />
+  </div>
+  <div class="stage" hidden data-stage>
+    <div class="meter">
+      <span>机の広さ</span>
+      <span class="bar">
+        <span class="fill" data-fill></span>
+      </span>
+      <span class="count" data-count></span>
+    </div>
+    <ol class="desk" data-desk></ol>
+    <p class="fallen" hidden data-fallen></p>
+    <div class="controls">
+      <button type="button" class="next" data-next>
+        1つ載せる
+      </button>
+      <button type="button" class="reset" data-reset>
+        最初から
+      </button>
+    </div>
+    <p class="status" aria-live="polite" data-status></p>
+  </div>
+  <figcaption>
+    <span class="model">動かせる模型</span>
+    {caption}
+  </figcaption>
+</figure>
+
+<script>
+  import { deskAt } from '../../lib/explainers';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-context-sim]')) {
+    const items = [...root.querySelectorAll<HTMLLIElement>('[data-source] li')].map((li) => ({
+      label: li.querySelector('strong')?.textContent?.trim() ?? '',
+      text: li.textContent?.replace(li.querySelector('strong')?.textContent ?? '', '').trim() ?? '',
+    }));
+    const sizes = (root.dataset.sizes ?? '').split(',').map(Number);
+    const capacity = Number(root.dataset.capacity);
+    const pinned = Number(root.dataset.pinned);
+    const q = <T extends HTMLElement>(name: string): T =>
+      root.querySelector<T>(`[data-${name}]`) as T;
+    const source = q('source');
+    const stage = q('stage');
+    const desk = q('desk');
+    const fill = q('fill');
+    const count = q('count');
+    const fallenLine = q('fallen');
+    const next = q('next');
+    const reset = q('reset');
+    const status = q('status');
+    if (items.length === 0 || items.length !== sizes.length || !stage) continue;
+
+    let shown = Math.min(pinned, items.length);
+    const render = (announce: boolean): void => {
+      const state = deskAt(sizes, capacity, pinned, shown);
+      const before = deskAt(sizes, capacity, pinned, shown - 1);
+      const dropped = state.fallen.filter((i) => !before.fallen.includes(i));
+      desk.replaceChildren(
+        ...state.onDesk.map((i) => {
+          const li = document.createElement('li');
+          li.dataset.size = String(Math.min(sizes[i] ?? 1, 4));
+          li.classList.toggle('pinned', i < pinned);
+          li.classList.toggle('new', i === shown - 1 && i >= pinned);
+          const strong = document.createElement('strong');
+          strong.textContent = items[i]?.label ?? '';
+          li.append(strong, ` ${items[i]?.text ?? ''}`);
+          return li;
+        }),
+      );
+      fill.style.inlineSize = `${Math.min(state.used / capacity, 1) * 100}%`;
+      fill.classList.toggle('full', state.used >= capacity);
+      count.textContent = `${state.used} / ${capacity}`;
+      fallenLine.hidden = state.fallen.length === 0;
+      fallenLine.textContent = `机から落ちたもの：${state.fallen.map((i) => items[i]?.label).join('、')}`;
+      next.toggleAttribute('disabled', shown >= items.length);
+      const added = items[shown - 1]?.label ?? '';
+      if (announce) {
+        status.textContent = dropped.length
+          ? `いっぱいになったので、${dropped.map((i) => items[i]?.label).join('、')}が机から落ちました。`
+          : `${added}を机に載せました。`;
+      } else {
+        status.textContent = '「1つ載せる」を押すと、やりとりが1つずつ机に載ります。';
+      }
+    };
+
+    next.addEventListener('click', () => {
+      shown = Math.min(shown + 1, items.length);
+      render(true);
+    });
+    reset.addEventListener('click', () => {
+      shown = Math.min(pinned, items.length);
+      render(false);
+    });
+    source.hidden = true;
+    stage.hidden = false;
+    render(false);
+  }
+</script>
+
+<style>
+  .sim {
+    margin: var(--space-6) 0;
+  }
+
+  .source :global(ol) {
+    margin: 0;
+  }
+
+  .stage {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius-card);
+  }
+
+  .meter {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--text-small);
+    color: var(--color-ink-muted);
+  }
+
+  .bar {
+    flex: 1;
+    overflow: hidden;
+    block-size: 8px;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-soft);
+  }
+
+  .fill {
+    display: block;
+    block-size: 100%;
+    background: var(--color-key);
+    transition: inline-size var(--duration-normal) var(--ease-out-expo);
+  }
+
+  .fill.full {
+    background: var(--color-status-stale);
+  }
+
+  .count {
+    font-family: var(--font-data);
+    color: var(--color-ink);
+  }
+
+  .desk {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+    min-block-size: 22rem;
+    margin: 0;
+    padding: var(--space-2);
+    border: 1px dashed var(--color-ink-muted);
+    border-radius: var(--radius-control);
+    list-style: none;
+  }
+
+  .desk :global(li) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    border-inline-start: 4px solid var(--color-key);
+    border-radius: var(--radius-control);
+    background: var(--color-surface-tint);
+    font-size: 0.93em;
+  }
+
+  /* 量に比例した高さ（模型。実際の比率ではない） */
+  .desk :global(li[data-size='1']) {
+    min-block-size: 2.5rem;
+  }
+
+  .desk :global(li[data-size='2']) {
+    min-block-size: 4rem;
+  }
+
+  .desk :global(li[data-size='3']) {
+    min-block-size: 6rem;
+  }
+
+  .desk :global(li[data-size='4']) {
+    min-block-size: 8rem;
+  }
+
+  .desk :global(li.pinned) {
+    border-inline-start-color: var(--color-ink-muted);
+    background: var(--color-surface-soft);
+  }
+
+  .desk :global(li.new) {
+    box-shadow: inset 0 0 0 2px var(--color-key);
+    animation: drop-in var(--duration-normal) var(--ease-out-expo);
+  }
+
+  .desk :global(strong) {
+    color: var(--color-ink);
+  }
+
+  @keyframes drop-in {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+
+  .fallen {
+    margin: 0;
+    color: var(--color-status-stale);
+    font-size: var(--text-small);
+    font-weight: 700;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .controls button {
+    min-block-size: var(--target-min);
+    padding: 0 var(--space-4);
+    border: 1px solid var(--color-key);
+    border-radius: var(--radius-control);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .next {
+    background: var(--color-key);
+    color: var(--color-on-band);
+  }
+
+  .next:hover {
+    background: var(--color-key-hover);
+  }
+
+  .next:disabled {
+    border-color: var(--color-rule);
+    background: var(--color-surface-soft);
+    color: var(--color-ink-muted);
+    cursor: default;
+  }
+
+  .reset {
+    background: transparent;
+    color: var(--color-key);
+  }
+
+  .controls button:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+
+  .status {
+    margin: 0;
+    color: var(--color-ink);
+    font-size: var(--text-small);
+  }
+
+  figcaption {
+    margin-block-start: var(--space-2);
+    color: var(--color-ink-muted);
+    font-size: var(--text-small);
+  }
+
+  .model {
+    display: inline-block;
+    margin-inline-end: var(--space-2);
+    padding: 0 var(--space-2);
+    border: 1px solid var(--color-key);
+    border-radius: var(--radius-pill);
+    color: var(--color-key);
+    font-weight: 700;
+  }
+</style>
