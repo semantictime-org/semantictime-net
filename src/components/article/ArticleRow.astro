@@ -1,13 +1,15 @@
 ---
 // 記事一覧の1行：記事番号、題、製品・難易度・検証日、右に状態の札（DESIGN.md の「記事一覧の行」）。
+// route のときは、左に路線の線と駅の丸を描く（読む順の一覧：レベル・製品のハブ・連載）。
 import StatePill from '../status/StatePill.astro';
 import type { ArticleSummary } from '../../queries/catalog';
 
 interface Props {
   article: ArticleSummary;
+  route?: boolean;
 }
 
-const { article } = Astro.props;
+const { article, route = false } = Astro.props;
 // 日付の前の言葉は確かめ方に合わせる（ホームの一覧と同じ）
 const verifiedLabel = article.entry.data.verification === 'hands-on' ? '検証' : '出典確認';
 const meta = [
@@ -17,7 +19,8 @@ const meta = [
 ].filter((v): v is string => Boolean(v));
 ---
 
-<a class="row" href={article.href}>
+<a class:list={['row', { route }]} href={article.href}>
+  {route && <span class="rail" aria-hidden="true" />}
   <span class:list={['station', { long: (article.station?.length ?? 0) > 6 }]}>
     {article.station ?? '—'}
   </span>
@@ -43,6 +46,54 @@ const meta = [
 
   .row:hover .title {
     color: var(--color-key);
+  }
+
+  /* 読む順の一覧：左に縦の線と駅の丸。最初の駅は線を丸から、最後の駅は丸までにする */
+  .route {
+    position: relative;
+    grid-template-columns: 1.5rem 4.5em minmax(0, 1fr) auto;
+    border-block-start: none;
+  }
+
+  .rail {
+    align-self: stretch;
+    position: relative;
+  }
+
+  .rail::before {
+    position: absolute;
+    inset-block: calc(-1 * var(--space-4));
+    inset-inline-start: calc(50% - 2px);
+    inline-size: 4px;
+    background: var(--color-key);
+    content: '';
+  }
+
+  :global(li:first-child) > .route .rail::before {
+    inset-block-start: 50%;
+  }
+
+  :global(li:last-child) > .route .rail::before {
+    inset-block-end: 50%;
+  }
+
+  .rail::after {
+    position: absolute;
+    inset-block-start: calc(50% - 9px);
+    inset-inline-start: calc(50% - 9px);
+    inline-size: 18px;
+    block-size: 18px;
+    border: 4px solid var(--color-key);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    box-sizing: border-box;
+    content: '';
+    transition: transform var(--duration-fast) var(--ease-spring);
+  }
+
+  .route:hover .rail::after {
+    background: var(--color-key);
+    transform: scale(1.2);
   }
 
   .station {

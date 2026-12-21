@@ -36,6 +36,7 @@ import { publishedArticles } from '../queries/articles';
 import { loadCatalog } from '../queries/catalog';
 import { upstreamFor } from '../queries/upstream';
 import { articleNav } from '../lib/related';
+import { levelRoad, routeWindow } from '../lib/home';
 import { buildHub } from '../queries/hub';
 import { productDirectory } from '../queries/directory';
 
@@ -96,6 +97,30 @@ const nav = articleNav(
   })),
 );
 
+// 学びの路線：ホームの路線図と同じ読む順（初級 → 中級 → 上級）
+const ROUTE_RADIUS = 3;
+const routeOrder = levelRoad(
+  [...catalog.summaryById.values()]
+    .filter((a) => a.entry.data.type !== 'news' && a.entry.data.type !== 'landing')
+    .map((a) => ({
+      id: a.id,
+      level: a.entry.data.level,
+      station: a.station,
+      publishedAt: a.entry.data.publishedAt,
+      a,
+    })),
+).flatMap((s) => s.items);
+const routeAt = routeWindow(routeOrder, entry.id, ROUTE_RADIUS);
+const stopOf = (o: (typeof routeOrder)[number], offset: number) => ({
+  code: o.station ?? '',
+  href: o.a.href,
+  title: o.a.title,
+  levelLabel: LEVEL_LABEL[o.level],
+  offset,
+});
+const routeNext = routeAt && routeOrder[routeAt.index + 1];
+const routePrev = routeAt && routeOrder[routeAt.index - 1];
+
 const page: ArticlePage = {
   id: entry.id,
   title: data.title,
@@ -149,6 +174,13 @@ const page: ArticlePage = {
     prev: navOf(nav.prev),
     next: navOf(nav.next),
     related: nav.related.flatMap((id) => navOf(id) ?? []),
+  },
+  route: routeAt && {
+    index: routeAt.index,
+    total: routeAt.total,
+    stops: routeAt.stops.map((s) => stopOf(s.item, s.offset)),
+    prev: routePrev && stopOf(routePrev, -1),
+    next: routeNext && { ...stopOf(routeNext, 1), description: routeNext.a.entry.data.description },
   },
   headings,
   seo: {

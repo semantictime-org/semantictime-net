@@ -3,6 +3,7 @@
 // 本文（default の slot）、検証の履歴・出典。本文の段組みは variant で切り替える。
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArticleNext from '../article/ArticleNext.astro';
+import RouteStrip from '../article/RouteStrip.astro';
 import StatusBanner from '../status/StatusBanner.astro';
 import VerificationBadge from '../verification/VerificationBadge.astro';
 import PageHero from './PageHero.astro';
@@ -52,6 +53,7 @@ const hasAside = Astro.slots.has('aside');
         公開 <span class="mono">{page.publishedDate}</span>
       </span>
     </p>
+    {page.route && <RouteStrip slot="facts" route={page.route} />}
     <VerificationBadge
       slot="side"
       record={page.record}
@@ -106,7 +108,7 @@ const hasAside = Astro.slots.has('aside');
             </ul>
           </div>
         </section>
-        <ArticleNext nav={page.nav} series={page.series} />
+        <ArticleNext nav={page.nav} series={page.series} route={page.route} />
       </article>
       <slot name="end" />
     </div>

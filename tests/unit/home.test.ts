@@ -6,6 +6,7 @@ import {
   buildFrontPage,
   groupByMonth,
   levelRoad,
+  routeWindow,
   verificationStats,
 } from '../../src/lib/home';
 
@@ -184,5 +185,26 @@ describe('levelRoad（ホームのレベルの道筋）', () => {
       { id: 'x', level: 'beginner', station: 'AI01', publishedAt: at('2026-12-07') },
     ] as const);
     expect(road[0]?.items.map((i) => i.station)).toEqual(['AI01', 'AI02', 'CC01']);
+  });
+});
+
+describe('routeWindow（記事の冒頭の路線）', () => {
+  const order = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map((id) => ({ id }));
+  const ids = (w: ReturnType<typeof routeWindow<{ id: string }>>) =>
+    w?.stops.map((s) => `${s.item.id}${s.offset}`);
+
+  test('今の駅を中心に前後 radius 駅', () => {
+    const w = routeWindow(order, 'd', 2);
+    expect(w?.index).toBe(3);
+    expect(w?.total).toBe(8);
+    expect(ids(w)).toEqual(['b-2', 'c-1', 'd0', 'e1', 'f2']);
+  });
+  test('端では片側に寄せて、駅の数を保つ', () => {
+    expect(ids(routeWindow(order, 'a', 2))).toEqual(['a0', 'b1', 'c2', 'd3', 'e4']);
+    expect(ids(routeWindow(order, 'h', 2))).toEqual(['d-4', 'e-3', 'f-2', 'g-1', 'h0']);
+  });
+  test('駅が少なければ全部。路線にない記事は undefined', () => {
+    expect(ids(routeWindow(order.slice(0, 2), 'b', 3))).toEqual(['a-1', 'b0']);
+    expect(routeWindow(order, 'x', 2)).toBeUndefined();
   });
 });

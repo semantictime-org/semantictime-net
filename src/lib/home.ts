@@ -159,3 +159,28 @@ export const levelRoad = <
           (a.station ?? a.id).localeCompare(b.station ?? b.id),
       ),
   }));
+
+export interface RouteWindow<T> {
+  /** 路線の中での位置（0 から） */
+  readonly index: number;
+  readonly total: number;
+  /** 前後の駅。offset は今の駅からの距離（前は負、次は正） */
+  readonly stops: readonly { readonly item: T; readonly offset: number }[];
+}
+
+/** 記事の冒頭の路線：読む順の中から、今の駅を中心に最大 radius×2+1 駅を切り出す（端では片側に寄せる） */
+export const routeWindow = <T extends { readonly id: string }>(
+  order: readonly T[],
+  id: string,
+  radius: number,
+): RouteWindow<T> | undefined => {
+  const index = order.findIndex((o) => o.id === id);
+  if (index < 0) return undefined;
+  const size = radius * 2 + 1;
+  const from = Math.max(0, Math.min(index - radius, order.length - size));
+  return {
+    index,
+    total: order.length,
+    stops: order.slice(from, from + size).map((item, k) => ({ item, offset: from + k - index })),
+  };
+};

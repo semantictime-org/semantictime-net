@@ -42,7 +42,7 @@ const crumbs = [
       {episodes.map((e) => (
         <li>
           <span class="no">第 {e.no} 回</span>
-          <ArticleRow article={e.summary} />
+          <ArticleRow article={e.summary} route />
         </li>
       ))}
     </ol>
