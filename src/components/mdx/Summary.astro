@@ -77,4 +77,16 @@ if (!svg) throw new Error(`要点の図がない: src/assets/summary/${Astro.pro
     clip-path: inset(50%);
     white-space: nowrap;
   }
+
+  /* 狭い画面では図の字が 7px ほどに縮んで読めないので、要点の文を図の下に出す */
+  @media (max-width: 700px) {
+    .points {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+      white-space: normal;
+    }
+  }
 </style>

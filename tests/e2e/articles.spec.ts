@@ -451,3 +451,15 @@ test('広い画面のプロンプトでも、コピーのボタンと札を文�
   });
   expect(overlap).toBe(0);
 });
+
+test('要点の図：狭い画面では要点の文を図の下に出し、広い画面では読み上げにだけ残す', async ({
+  page,
+}) => {
+  const points = page.locator('.summary .points');
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto('/claude-app/plans-compare/');
+  await expect(points).toBeVisible();
+  expect((await points.boundingBox())?.height ?? 0).toBeGreaterThan(40);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  expect((await points.boundingBox())?.height ?? 0).toBeLessThanOrEqual(1);
+});
