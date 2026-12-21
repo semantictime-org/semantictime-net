@@ -20,7 +20,6 @@ owner: shizukukai
 aiAssisted: draft
 ---
 
-import Flow from '../../../components/mdx/Flow.astro';
 import Points from '../../../components/mdx/Points.astro';
 import Summary from '../../../components/mdx/Summary.astro';
 
@@ -45,13 +44,9 @@ import Summary from '../../../components/mdx/Summary.astro';
 
 ## 文字数とは一致しない
 
-<Flow icons="file-text, puzzle, cpu" caption="文章はトークナイザーで細かく区切られ、その区切りの数がトークン数になる">
-
 1. **文章** 送った文字の並び
 2. **区切る** トークナイザーが細かく分ける
 3. **数える** 区切り方は会社・モデルごとに違う
-
-</Flow>
 
 そのため、文字数からトークン数をきっちり割り出すことはできません。目安として、Google は Gemini について次のように説明しています。
 
@@ -73,13 +68,9 @@ import Summary from '../../../components/mdx/Summary.astro';
 
 ## トークンで決まるもの
 
-<Points icons="coins, layers, gauge">
-
 - **料金**：API の料金は、入力と出力のトークン数で決まります。
 - **一度に扱える量**：[コンテキストウィンドウ](/ai-basics/what-is-context-window/)の広さも、トークンの数で表します。
 - **使える速さ**：1分あたりに使える量が、トークンの数で決まっていることがあります。
-
-</Points>
 
 ## 文章以外も数える
 

@@ -22,7 +22,6 @@ aiAssisted: draft
 
 import Callout from '../../../components/mdx/Callout.astro';
 import Compare from '../../../components/mdx/Compare.astro';
-import Flow from '../../../components/mdx/Flow.astro';
 import LoopSim from '../../../components/mdx/LoopSim.astro';
 import Points from '../../../components/mdx/Points.astro';
 import Side from '../../../components/mdx/Side.astro';
@@ -82,36 +81,20 @@ import Summary from '../../../components/mdx/Summary.astro';
 
 ## ワークフローとの違い
 
-<Compare>
-<Side title="ワークフロー" icons="user, list-checks, gauge, coins">
-
-- 手順は人が決め、コードに書いておく
-- 手順が決まっている仕事に向く
-- 結果のぶれは小さい
-- 時間と費用は少ない
-
-</Side>
-<Side title="エージェント" icons="bot, search, triangle-alert, coins">
-
-- 手順は AI がその場で決める
-- 何手かかるか読めない仕事に向く
-- 結果のぶれは大きくなりうる
-- 時間と費用は多くなりやすい
-
-</Side>
-</Compare>
+|            | ワークフロー                 | エージェント             |
+| ---------- | ---------------------------- | ------------------------ |
+| 手順       | 人が決め、コードに書いておく | AI がその場で決める      |
+| 向く仕事   | 手順が決まっている仕事       | 何手かかるか読めない仕事 |
+| 結果のぶれ | 小さい                       | 大きくなりうる           |
+| 時間と費用 | 少ない                       | 多くなりやすい           |
 
 Anthropic の解説は、両方をまとめて「エージェント的なシステム」と呼び、手順を誰が決めるかで2つに分けています。
 
 ## どちらを選ぶか
 
-<Flow icons="message-square, list-checks, bot" caption="軽い仕組みから順に考え、足りないときだけ次へ進む">
-
 1. **そのまま頼む** AI に1回頼むだけで済まないかを考える
 2. **ワークフロー** 手順が決まっているなら、手順を人が決めておく
 3. **エージェント** 手順が読めず、判断を任せてよいときだけ使う
-
-</Flow>
 
 エージェントは何でもできる分、高くつきます。軽い仕組みで足りるなら、そちらを選びます。
 
