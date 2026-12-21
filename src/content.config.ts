@@ -4,6 +4,7 @@ import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { parse } from 'yaml';
 import { findDuplicateCodes } from './lib/catalog';
+import { LEVELS } from './lib/taxonomy';
 import {
   authorSchema,
   buildArticleSchema,
@@ -18,6 +19,7 @@ const FEATURES_FILE = 'src/data/features.yaml';
 const VENDORS_FILE = 'src/data/vendors.yaml';
 const PRODUCTS_FILE = 'src/data/products.yaml';
 const SERIES_FILE = 'src/data/series.yaml';
+const PLANNED_FILE = 'src/data/planned.yaml';
 const AUTHORS_DIR = 'src/content/authors';
 // CONTENT_FIXTURES=1 のときは、テスト用の記事（tests/fixtures/articles）を読む。本番のビルドには入らない
 const ARTICLES_DIR =
@@ -71,6 +73,16 @@ const series = defineCollection({
   schema: seriesSchema,
 });
 
+// 学びの路線の予定の駅（これから書く記事）
+const planned = defineCollection({
+  loader: file(PLANNED_FILE),
+  schema: z.object({
+    level: z.enum(LEVELS),
+    product: productRef,
+    title: z.string().min(1),
+  }),
+});
+
 const authors = defineCollection({
   loader: glob({ pattern: '*.yaml', base: `./${AUTHORS_DIR}` }),
   schema: authorSchema,
@@ -86,4 +98,4 @@ const articles = defineCollection({
   ),
 });
 
-export const collections = { features, vendors, products, series, authors, articles };
+export const collections = { features, vendors, products, series, planned, authors, articles };

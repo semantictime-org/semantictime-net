@@ -3,6 +3,7 @@
 // 通った駅は塗り、今の駅は大きく光らせ、この先の駅は白抜き。どの駅も、その記事へのリンク。
 import type { ArticlePage } from '../../lib/article-page';
 import { ROUTES } from '../../lib/article-view';
+import VisitedMarks from '../route/VisitedMarks.astro';
 
 interface Props {
   route: NonNullable<ArticlePage['route']>;
@@ -30,7 +31,13 @@ const current = route.stops.find((s) => s.offset === 0);
             <span class="code">{s.code}</span>
           </span>
         ) : (
-          <a class="stop" href={s.href} title={s.title} aria-label={`${s.code} ${s.title}`}>
+          <a
+            class="stop"
+            href={s.href}
+            title={s.title}
+            aria-label={`${s.code} ${s.title}`}
+            data-stop-href={s.href}
+          >
             <span class="dot" />
             <span class="code">{s.code}</span>
           </a>
@@ -42,15 +49,9 @@ const current = route.stops.find((s) => s.offset === 0);
     ))}
   </ol>
 </nav>
+<VisitedMarks />
 
 <style>
-  /* 狭い画面では帯を低く保つため出さない（次の駅は記事の最後のカードで案内する） */
-  @media (max-width: 700px) {
-    .strip {
-      display: none;
-    }
-  }
-
   .strip {
     margin-block-start: var(--space-4);
     max-width: 36rem;
@@ -160,6 +161,49 @@ const current = route.stops.find((s) => s.offset === 0);
 
   .dot {
     transition: transform var(--duration-fast) var(--ease-spring);
+  }
+
+  /* この先の駅でも、読んだことがあれば塗る */
+  .ahead a.visited .dot {
+    border-color: var(--color-key-on-band);
+    background: var(--color-key-on-band);
+  }
+
+  /* 狭い画面では帯を低く保つため、丸を小さくし、駅名は今の駅だけ出す */
+  @media (max-width: 700px) {
+    .strip {
+      margin-block-start: var(--space-3);
+    }
+
+    li {
+      padding-block-start: var(--space-2);
+    }
+
+    li + li::before {
+      inset-block-start: calc(var(--space-2) + 5px - 2px);
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-width: 2px;
+    }
+
+    .here .dot {
+      width: 16px;
+      height: 16px;
+      margin-block-start: -3px;
+      border-width: 3px;
+    }
+
+    .code,
+    .level-tag {
+      display: none;
+    }
+
+    .where {
+      margin-block-end: 0;
+    }
   }
 
   /* レベルが変わる駅の上に、新しいレベルの名前 */

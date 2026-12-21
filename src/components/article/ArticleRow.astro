@@ -2,6 +2,7 @@
 // 記事一覧の1行：記事番号、題、製品・難易度・検証日、右に状態の札（DESIGN.md の「記事一覧の行」）。
 // route のときは、左に路線の線と駅の丸を描く（読む順の一覧：レベル・製品のハブ・連載）。
 import StatePill from '../status/StatePill.astro';
+import VisitedMarks from '../route/VisitedMarks.astro';
 import type { ArticleSummary } from '../../queries/catalog';
 
 interface Props {
@@ -19,7 +20,11 @@ const meta = [
 ].filter((v): v is string => Boolean(v));
 ---
 
-<a class:list={['row', { route }]} href={article.href}>
+<a
+  class:list={['row', { route }]}
+  href={article.href}
+  data-stop-href={route ? article.href : undefined}
+>
   {route && <span class="rail" aria-hidden="true" />}
   <span class:list={['station', { long: (article.station?.length ?? 0) > 6 }]}>
     {article.station ?? '—'}
@@ -30,6 +35,7 @@ const meta = [
   </span>
   <StatePill state={article.record.state} label={article.record.stateLabel} />
 </a>
+{route && <VisitedMarks />}
 
 <style>
   .row {
@@ -89,6 +95,11 @@ const meta = [
     box-sizing: border-box;
     content: '';
     transition: transform var(--duration-fast) var(--ease-spring);
+  }
+
+  /* 読んだ駅は塗る */
+  .route.visited .rail::after {
+    background: var(--color-key);
   }
 
   .route:hover .rail::after {

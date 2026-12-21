@@ -46,10 +46,20 @@ const isEmpty = steps.length === 0 && related.length === 0 && !route;
           <span class="label">
             ここが今の終点（{route.index + 1} / {route.total} 駅）
           </span>
-          <span class="text">
-            <span class="title">この先の駅は準備中です</span>
-            <span class="desc">学びの路線図で、ほかのレベルと製品の記事を見られます。</span>
-          </span>
+          {route.upcoming ? (
+            <span class="text">
+              <span class="title">次は予定の駅：{route.upcoming.title}</span>
+              <span class="desc">
+                {route.upcoming.levelLabel} · {route.upcoming.productName}
+                。これから書く記事です。路線図で、ほかの予定の駅も見られます。
+              </span>
+            </span>
+          ) : (
+            <span class="text">
+              <span class="title">この先の駅は準備中です</span>
+              <span class="desc">学びの路線図で、ほかのレベルと製品の記事を見られます。</span>
+            </span>
+          )}
           <span class="go">路線図を見る →</span>
         </a>
       )

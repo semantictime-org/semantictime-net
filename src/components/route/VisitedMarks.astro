@@ -1,0 +1,47 @@
+---
+// 学びの路線の「読んだ駅」の印。路線の記事を開いたら、そのパスをブラウザの localStorage にだけ残し、
+// ページ内の駅（data-stop-href）のうち読んだものに visited を付ける。サーバーには何も送らない。
+// 路線図・記事の冒頭の路線・読む順の一覧が、それぞれ置く（同じ script は 1 回だけ読み込まれる）。
+---
+
+<script>
+  import {
+    addVisited,
+    markVisited,
+    parseVisited,
+    serializeVisited,
+    VISITED_KEY,
+  } from '../../lib/visited';
+
+  const load = (): readonly string[] => {
+    try {
+      return parseVisited(localStorage.getItem(VISITED_KEY));
+    } catch {
+      return [];
+    }
+  };
+
+  let visited = load();
+  // 路線の記事のページなら、読んだ駅に足す
+  if (document.querySelector('[data-route-strip]')) {
+    visited = addVisited(visited, location.pathname);
+    try {
+      localStorage.setItem(VISITED_KEY, serializeVisited(visited));
+    } catch {
+      // 保存できないブラウザでは、印を残さない
+    }
+  }
+  // 1 つの駅が路線図と一覧の両方にあるので、数えるのは路線図の中だけにする
+  markVisited(document, visited);
+  for (const map of document.querySelectorAll<HTMLElement>('[data-route-map]')) {
+    const count = new Set(
+      [...map.querySelectorAll<HTMLElement>('.wide .visited')].map((el) => el.dataset['stopHref']),
+    ).size;
+    const progress = map.querySelector<HTMLElement>('[data-visited-progress]');
+    const number = map.querySelector<HTMLElement>('[data-visited-count]');
+    if (progress && number && count > 0) {
+      number.textContent = String(count);
+      progress.hidden = false;
+    }
+  }
+</script>

@@ -45,7 +45,7 @@ const hasAside = Astro.slots.has('aside');
         </a>
       )}
     </p>
-    <p class="facts" slot="facts">
+    <p class:list={['facts', { 'with-route': page.route }]} slot="facts">
       <span>
         レベル <strong>{page.levelLabel}</strong>
       </span>
@@ -151,6 +151,13 @@ const hasAside = Astro.slots.has('aside');
 
   .facts strong {
     color: var(--color-on-band);
+  }
+
+  /* 狭い画面で学びの路線を出す記事は、レベルを路線に任せ、帯を低く保つ（公開日は検証の履歴にある） */
+  @media (max-width: 700px) {
+    .facts.with-route {
+      display: none;
+    }
   }
 
   .mono {
