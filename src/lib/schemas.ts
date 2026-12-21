@@ -11,6 +11,7 @@ import {
   VERIFICATION,
   type ContentType,
 } from './taxonomy.ts';
+import { ICON_NAMES } from './icons.ts';
 
 const DESCRIPTION_MIN = 50;
 const DESCRIPTION_MAX = 160;
@@ -76,6 +77,13 @@ export const buildArticleSchema = <
       products: z.array(productRef).default([]),
       // 路線の中での固定の番号。作成時に一度だけ付け、読む順を入れ替えても変えない
       stationNo: z.number().int().min(STATION_MIN).max(STATION_MAX).optional(),
+      // 一覧のタイルに大きく出すアイコン（src/lib/icons.ts の名前）。書かなければ記号だけのタイル
+      icon: z
+        .string()
+        .refine((name) => ICON_NAMES.includes(name), {
+          message: `icon は次のどれか：${ICON_NAMES.join(', ')}`,
+        })
+        .optional(),
       // 連載の何回目か。回の番号は連載の中で重ならない（lint-content で検査）
       series: z.object({ id: seriesRef, no: z.number().int().min(SERIES_NO_MIN) }).optional(),
       verification: z.enum(VERIFICATION),

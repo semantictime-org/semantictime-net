@@ -47,6 +47,11 @@ describe('article schema', () => {
     }
   });
 
+  test('タイルの icon は一覧にある名前だけ通る', () => {
+    expect(parse({ icon: 'zap' }).success).toBe(true);
+    expect(parse({ icon: 'rocket' }).success).toBe(false);
+  });
+
   test('ニュース以外で products が空なら失敗する', () => {
     expect(parse({ products: [] }).success).toBe(false);
   });

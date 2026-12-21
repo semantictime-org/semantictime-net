@@ -3,6 +3,7 @@ title: Hooks で、ファイルを書き換えるたびに整形を走らせる
 description: Claude Code がファイルを書き換えるたびに、Prettier を自動で実行させる Hooks の設定です。Windows で確かめた手順で、設定の書き方、動いたかの確かめ方、うまくいかないときに見るところを説明します。
 type: how-to
 products: [claude-code]
+icon: zap
 stationNo: 3
 series: { id: claude-code-first-steps, no: 3 }
 verification: hands-on
@@ -28,16 +29,17 @@ import Facts from '../../../components/mdx/Facts.astro';
 import Flow from '../../../components/mdx/Flow.astro';
 import Points from '../../../components/mdx/Points.astro';
 import Side from '../../../components/mdx/Side.astro';
+import Summary from '../../../components/mdx/Summary.astro';
 
 ## 要点
 
-<Points>
+<Summary name="hooks-format">
 
 - Hooks は、決まった場面で自分のコマンドを必ず実行させる仕組みです。
 - 「ファイルを書き換えたあと」に Prettier を実行させ、整形の頼み忘れをなくします。
 - 設定はプロジェクトの `.claude\settings.json` に書きます。
 
-</Points>
+</Summary>
 
 ## たとえば
 

@@ -46,7 +46,7 @@ const dayLabel = new Intl.DateTimeFormat('ja-JP', {
 const tileOf = (a: ArticleSummary) =>
   a.entry.data.type === 'news'
     ? { mark: 'NEWS', sub: toJstDate(a.entry.data.publishedAt).slice(5).replace('-', '.') }
-    : { mark: a.station ?? a.productName ?? '', sub: a.productName };
+    : { mark: a.station ?? a.productName ?? '', sub: a.productName, icon: a.entry.data.icon };
 // 日付は公開日ではなく検証日（このサイトの強み）。出典で確かめた記事は「出典確認」
 const metaOf = (a: ArticleSummary) =>
   [

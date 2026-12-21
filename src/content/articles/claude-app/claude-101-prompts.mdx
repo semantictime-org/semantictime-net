@@ -1,0 +1,239 @@
+---
+title: Claude 101 の要点を、そのまま使えるプロンプト集にする
+description: Anthropic の入門コース Claude 101 の要点を、仕事でそのまま使えるプロンプトにまとめました。3つの要素で頼む型、平凡な出力の直し方、任せてよいかの試し方、前提と手順を残す方法を、例と一緒に並べます。
+type: reference
+products: [claude-app]
+icon: message-square
+stationNo: 1
+verification: hands-on
+roles: [business]
+level: beginner
+draft: false
+publishedAt: 2026-12-20
+verifiedAt: 2026-12-21
+verifiedWith:
+  claudeCode: 2.1.352
+  model: Claude Sonnet（Claude Code の claude -p で実行）
+sources:
+  - https://academy.claude.com/ja/courses/claude-101
+  - https://academy.claude.com/ja/courses/claude-101/your-first-conversation-with-claude
+  - https://academy.claude.com/ja/courses/claude-101/getting-better-results
+  - https://academy.claude.com/ja/courses/claude-101/claude-desktop-app-chat-cowork-code
+  - https://academy.claude.com/ja/courses/claude-101/introduction-to-projects
+  - https://academy.claude.com/ja/courses/claude-101/working-with-skills
+owner: shizukukai
+aiAssisted: draft
+---
+
+import Callout from '../../../components/mdx/Callout.astro';
+import Compare from '../../../components/mdx/Compare.astro';
+import Flow from '../../../components/mdx/Flow.astro';
+import Side from '../../../components/mdx/Side.astro';
+import Summary from '../../../components/mdx/Summary.astro';
+
+## 要点
+
+<Summary name="claude-101-prompts">
+
+- 頼むときは、状況・タスク・ルールの3つを入れます。
+- 出力は草案です。足りない情報を足し、具体的に直してもらいます。
+- 任せてよいかは、過去の仕事と並べて試してから決めます。
+- 毎回の前提はプロジェクトに、決まった手順は Skill に残します。
+
+</Summary>
+
+`［ ］` の所を、自分の仕事に書き換えて使ってください。
+
+## 1. 3つの要素で頼む
+
+<Compare>
+<Side title="「会議のまとめを作って」" tone="bad">
+
+- どの会議か分からない
+- 誰が読むか分からない
+- ありきたりなまとめになる
+
+</Side>
+<Side title="3つの要素を入れる" tone="good">
+
+- 状況：来週、新人向けに説明する
+- タスク：決定事項をまとめる
+- ルール：A4 1枚、表形式
+
+</Side>
+</Compare>
+
+<Flow icons="user, list-checks, settings" caption="状況・タスク・ルールを1つずつ書く">
+
+1. **状況** 誰が、何のために頼むのか
+2. **タスク** 何をしてほしいのか
+3. **ルール** スタイル、トーン、形式（見本を添えてもよい）
+
+</Flow>
+
+```text
+【状況】［来週、新人向けに説明します］
+【タスク】［先週の会議の決定事項をまとめてください］
+【ルール】［A4 1枚に収まる長さで、表形式にしてください］
+```
+
+議事録などの資料は、添付してから、それについて頼みます。
+
+## 2. 足りない情報を先に聞き返してもらう
+
+<Compare>
+<Side title="そのまま頼む" tone="bad">
+
+- 足りない情報を、Claude が推測で埋める
+- 推測が外れると、書き直しになる
+
+</Side>
+<Side title="先に質問してもらう" tone="good">
+
+- 書く前に、足りない情報を聞いてくる
+- 答えてから書くので、外れが減る
+
+</Side>
+</Compare>
+
+```text
+［頼みたいこと］
+書き始める前に、足りない情報があれば、まとめて質問してください。
+質問がなければ、そのまま書いてください。
+```
+
+この節は Claude 101 にはない工夫です。手元で試すと、書く前に質問がまとめて返ってきました。
+
+## 3. 平凡な出力を直す
+
+出力がありきたりなときは、たいてい頼む側の情報が足りません。
+
+| 症状 | 足すもの | 書き足す例 |
+|---|---|---|
+| 平凡すぎる | 読者、役割、制約 | 「読むのは入社1か月の新人です。先輩の立場で書いてください」 |
+| 長さが合わない | 数で指定する | 「2段落で」「300字以内で」 |
+| 形式が違う | 見本か構造 | 「次の見本と同じ見出しの順にしてください：［見本］」 |
+| もっともらしい誤り | 自分で確かめる | 「数字と固有名詞には、出典を付けてください」 |
+| トーンが合わない | 平易に伝える | 「もっと会話に近い言い方にしてください」 |
+
+## 4. 直しは具体的に頼む
+
+<Compare>
+<Side title="「もっと短く」" tone="bad">
+
+- どこを削るかを Claude が推測する
+- 大事な所まで削られることがある
+
+</Side>
+<Side title="場所と直し方を書く" tone="good">
+
+- 最初の2段落を削る
+- 結論を、次の行動が分かる形にする
+
+</Side>
+</Compare>
+
+```text
+最初の2段落を削ってください。
+結論は、読んだ人が次に何をするかが分かる形にしてください。
+```
+
+話がずれてきたら、元のプロンプトを直して送り直します。新しいチャットで頼み直す方が早いこともあります。
+
+## 5. 数字と固有名詞を確かめる
+
+```text
+この文章に出てくる数字・日付・固有名詞を一覧にして、
+それぞれの出典を示してください。出典がないものは「出典なし」と書いてください。
+```
+
+出典を出してもらっても、最後に確かめるのは自分です。
+
+## 6. 任せてよいかを試す（評価）
+
+<Flow icons="folder, sparkles, search, refresh-cw" caption="正解が分かっている過去の仕事で試し、ずれを直す">
+
+1. **集める** 普段の仕事の実例を5〜10個
+2. **作らせる** 同じ条件で Claude に作らせる
+3. **並べる** 要点の抜け・トーン・足りない情報を見る
+4. **直す** プロンプトを直して、もう一度試す
+
+</Flow>
+
+```text
+次の2つの文章を比べてください。Aは私が書いたもの、Bはあなたが書いたものです。
+要点の抜け、トーンの違い、Bに足りない情報の3点について、表にしてください。
+
+A：［過去に自分が書いたもの］
+B：［Claude の出力］
+```
+
+直しても届かない仕事は、任せない仕事だと分かったことになります。
+
+## 7. 前提と手順を残す（プロジェクトと Skill）
+
+<Compare>
+<Side title="プロジェクト：前提と資料を置く" icons="folder">
+
+- 指示：部署の前提、読む人、書き方の決まり
+- 資料：研修の資料、去年の日程
+- 中のチャットすべてで参照される
+
+</Side>
+<Side title="Skill：手順を残す" icons="list-checks">
+
+- 週次報告の作り方
+- 見本と同じ形にまとめる手順
+- 依頼に合うと、Claude が選んで使う
+
+</Side>
+</Compare>
+
+プロジェクトの指示の例です。
+
+```text
+私は［部署名］の［役割］です。
+読む人は、主に［読む人］です。
+文章は［ですます調、結論を先に］で書いてください。
+社内の用語は、資料「［用語集のファイル名］」に合わせてください。
+```
+
+ファイル名は中身が分かる名前にし、古い資料は入れ替えます。
+
+Skill は、会話で伝えて作れます。
+
+```text
+毎週の［週次報告］の作り方を、Skill にしたいです。
+手順は次のとおりです。
+1. ［今週の作業メモを読む］
+2. ［完了・進行中・困りごとの3つに分ける］
+3. ［見本と同じ形にまとめる］
+見本：［過去の週次報告］
+足りない情報があれば質問してください。
+```
+
+## 通しの例：新人研修の案内
+
+<Flow icons="message-square, folder, search, list-checks" caption="ここまでの型を、1つの仕事に順に当てる">
+
+1. **頼む** 3つの要素と、聞き返しの1行
+2. **資料を置く** 去年の日程をプロジェクトに
+3. **評価する** 去年の案内と並べて抜けを探す
+4. **残す** 抜けはプロンプトへ、手順は Skill へ
+
+</Flow>
+
+```text
+【状況】来月入社する新人に、研修の初日に何が起きるかを伝えます。
+【タスク】研修の案内を作ってください。
+【ルール】A4 1枚。日時・会場・持ち物・当日の流れを表にしてください。
+読む人は社会人1年目なので、社内の略語は使わないでください。
+日付と会場は、プロジェクトの資料「［去年の研修日程］」を参照してください。
+書く前に、足りない情報があれば質問してください。
+```
+
+<Callout type="note">
+
+この記事は、入門コース Claude 101 の内容をもとに、自分の言葉でまとめたものです。コースそのものは、公式の Claude Academy で受講できます。
+
+</Callout>
