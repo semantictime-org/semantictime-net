@@ -9,6 +9,9 @@ const ARTICLE_FILE = /\.mdx?$/;
 // MDX の import の行は文ではないので、空行に置き換えてから検査する（行番号は変えない）。
 // 並んだ import が1つの段落とみなされ、一文が長すぎると判定されるのを防ぐ
 const IMPORT_LINE = /^import\s.+$/gm;
+// Terminal の中は実際の出力をそのまま写したもの。直せないので、同じく空行にして検査から外す
+const TERMINAL = /^[ \t]*<Terminal\b[\s\S]*?^[ \t]*<\/Terminal>/gm;
+const blankLines = (block: string): string => block.replace(/[^\n]/g, '');
 
 const files = readdirSync(ARTICLES_DIR, { recursive: true, encoding: 'utf8' })
   .filter((path) => ARTICLE_FILE.test(path))
@@ -19,7 +22,12 @@ if (files.length === 0) {
 } else {
   const linter = createLinter({ descriptor: await loadTextlintrc() });
   const results = await Promise.all(
-    files.map((file) => linter.lintText(readFileSync(file, 'utf8').replace(IMPORT_LINE, ''), file)),
+    files.map((file) =>
+      linter.lintText(
+        readFileSync(file, 'utf8').replace(IMPORT_LINE, '').replace(TERMINAL, blankLines),
+        file,
+      ),
+    ),
   );
   const formatter = await loadLinterFormatter({ formatterName: 'stylish' });
   const output = formatter.format(results);

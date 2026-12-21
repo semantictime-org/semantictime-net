@@ -1,0 +1,14 @@
+---
+// ファイルの中身を「動かす前」と「動かした後」で並べる。中に <File> を置く。狭い欄では縦に積む。
+---
+
+<div class="files" data-files><slot /></div>
+
+<style>
+  .files {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(18em, 1fr));
+    gap: var(--space-3);
+    margin: var(--space-6) 0;
+  }
+</style>

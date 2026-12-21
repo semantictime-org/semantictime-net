@@ -30,6 +30,9 @@ import Nest from '../../../components/mdx/Nest.astro';
 import Points from '../../../components/mdx/Points.astro';
 import Side from '../../../components/mdx/Side.astro';
 import Summary from '../../../components/mdx/Summary.astro';
+import Terminal from '../../../components/mdx/Terminal.astro';
+import File from '../../../components/mdx/File.astro';
+import Files from '../../../components/mdx/Files.astro';
 
 ## 要点
 
@@ -88,6 +91,58 @@ macOS・Linux では、いちばん外の枠の場所は `~/.claude/CLAUDE.md` �
 ```text
 > /init
 ```
+
+`/init` だけで実行すると、下書きが英語で作られることがあります（2026-12-21 に試したときは英語でした）。日本語にしたいときは、続けて言葉を足します。
+
+<Terminal prompt="/init 日本語で書いて" caption="2026-12-21、Claude Code 2.1.352。テストと金額の計算だけの小さなプロジェクトで実行し、返事はそのまま写しています">
+
+`CLAUDE.md` を日本語で作成しました。テストや Lint はまだ実行していません。
+
+まだコードが少ないので、短めにしています。書いた内容は次のとおりです。
+
+- **コマンド**: テスト全体の実行（`npm test`）、ファイル単位とテスト名を指定した単体テストの実行方法、Lint（`npm run lint`）
+- **構成と規約**:
+  - `src/` の中で、テストを対象ファイルと同じ場所に `*.test.js` として置いていること
+  - テストは Node 標準の `node:test` を使っていること
+  - `total()` の税計算と丸め方
+  - コメントとテスト名を日本語で書いていること
+
+**1点注意があります。** `npm run lint` はそのままでは動きません。`package.json` に eslint が入っておらず、ESLint の設定ファイルもないからです。この点は `CLAUDE.md` にも書いておきました。Lint を使うには、eslint を開発用の依存関係として入れ、設定ファイルを作る必要があります。
+
+</Terminal>
+
+<Files>
+<File name="CLAUDE.md" label="/init が作った下書き（そのまま）" tone="after">
+
+```markdown
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## 概要
+
+`sample-shop` は小さなネットショップのサンプルです。外部依存のない素の Node.js プロジェクト（ES Modules、`"type": "module"`）です。
+
+## コマンド
+
+- テスト全体: `npm test`（`node --test` が `*.test.js` を自動検出）
+- 単一ファイルのテスト: `node --test src/cart.test.js`
+- テスト名で絞り込み: `node --test --test-name-pattern="税込み"`
+- Lint: `npm run lint`（`eslint src`）
+  - 注意: `package.json` に eslint は依存として入っておらず、ESLint の設定ファイルもまだありません。実行するには eslint の導入と設定が必要です。
+
+## 構成と規約
+
+- ソースは `src/` にあり、テストは対象ファイルと同じ場所に `*.test.js` として置きます（例: `src/cart.js` ↔ `src/cart.test.js`）。
+- テストには Node 標準の `node:test` と `node:assert/strict` を使います。テストフレームワークは追加しません。
+- `src/cart.js` の `total(items, taxRate = 0.1)` は、`{ price, qty }` の配列から税込み合計を計算し、`Math.round` で整数に丸めます。丸めは税抜き小計に税率を掛けた後に一度だけ行います。
+- コードコメントとテスト名は日本語で書かれています。
+```
+
+</File>
+</Files>
+
+下書きには、コードを読めば分かること（フォルダーの構成、関数の中身）も入ります。次の手順で、Claude Code が自分では気付けない決まりだけに絞ります。
 
 <Points icons="search, file-pen">
 

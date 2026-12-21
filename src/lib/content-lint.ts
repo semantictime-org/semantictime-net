@@ -18,6 +18,9 @@ export const ALLOWED_COMPONENTS: readonly string[] = [
   'Stack',
   'Nest',
   'Summary',
+  'Terminal',
+  'Files',
+  'File',
 ];
 
 export interface LintTarget {
@@ -64,6 +67,12 @@ const maskCode = (body: string): string =>
   body
     .replace(/^(```|~~~)[^\n]*\n[\s\S]*?^\1[^\n]*$/gm, (block) => block.replace(/[^\n]/g, ' '))
     .replace(/`[^`\n]+`/g, (code) => ' '.repeat(code.length));
+
+// Terminal の中は実際の出力をそのまま写したもの。段落の長さは測らない
+const maskTerminal = (body: string): string =>
+  body.replace(/^[ \t]*<Terminal\b[\s\S]*?^[ \t]*<\/Terminal>/gm, (block) =>
+    block.replace(/[^\n]/g, ' '),
+  );
 
 const lintLine = (
   id: string,
@@ -156,5 +165,6 @@ export const lintArticle = (
   const bodyViolations = lines.flatMap((text, index) =>
     lintLine(target.id, text, index + 1, routes),
   );
-  return [...pathViolations, ...bodyViolations, ...lintParagraphs(target.id, lines)];
+  const prose = maskTerminal(maskCode(target.body)).split('\n');
+  return [...pathViolations, ...bodyViolations, ...lintParagraphs(target.id, prose)];
 };
