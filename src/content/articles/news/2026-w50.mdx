@@ -1,0 +1,314 @@
+---
+title: 第50週（12月7日〜13日）の公式の変更
+description: 2026年12月7日〜13日に各社が公式に発表した変更のうち、知っておきたい39件を一次情報で確かめてまとめました。対応が必要なのは、Claude Code・Claude アプリ・Codex・Gemini API・Claude API・OpenAI API の18件です。
+type: news
+verification: sources
+roles: [developer, business]
+level: beginner
+draft: false
+publishedAt: 2026-12-21
+verifiedAt: 2026-12-21
+sources:
+  - https://code.claude.com/docs/en/changelog
+  - https://claude.com/changelog/vs-code-new-look
+  - https://claude.com/changelog/bringing-quickbooks-financial-platform-into-claude
+  - https://claude.com/docs/cowork/changelog
+  - https://github.com/openai/codex/releases/tag/rust-v0.175.0
+  - https://aistudio.google.com/docs/changelog
+  - https://blog.google/innovation-and-ai/products/gemini-app/nano-banana-3-gemini-app/
+  - https://platform.claude.com/docs/en/release-notes/overview
+  - https://claude.com/changelog/microsoft-365-write-tools-turning-on
+  - https://claude.com/changelog/explore-is-now-in-beta
+  - https://docs.bfl.ml/release-notes
+  - https://claude.com/changelog/dispatch-is-now-retired
+  - https://claude.com/changelog/request-work-in-voice-mode
+  - https://developers.openai.com/api/docs/deprecations
+  - https://developers.openai.com/api/docs/models/gpt-6.3-astra
+  - https://developers.openai.com/api/docs/guides/latest-model
+  - https://developers.openai.com/api/docs/guides/tools-video-understanding
+  - https://developers.openai.com/api/docs/guides/persistent-reasoning
+  - https://developers.openai.com/api/docs/changelog
+  - https://learn.chatgpt.com/docs/whats-new/gpt-63-astra
+  - https://help.openai.com/en/articles/20001638-retiring-advanced-and-standard-voice-in-chatgpt
+  - https://github.com/openai/codex/releases/tag/rust-v0.177.3
+owner: shizukukai
+aiAssisted: draft
+changes:
+  - date: 2026-12-07
+    product: claude-code
+    breaking: true
+    category: change
+    title: 'Linux の一部の設定や Rosetta で、Claude Code が起動しなくなることがある'
+    url: https://code.claude.com/docs/en/changelog#2-1-339
+    action: 'Linux で `vm.overcommit_memory=2` や小さな `ulimit` を設定しているなら、全員に配る前に1台で起動を確かめます。止まるなら、メモリやスタックの上限を緩めます'
+  - date: 2026-12-07
+    product: claude-code
+    breaking: false
+    category: deprecation
+    title: 'auto モードの手元での安全チェックが終わる、という予告が出るようになった'
+    url: https://code.claude.com/docs/en/changelog#2-1-339
+  - date: 2026-12-07
+    product: claude-code
+    breaking: false
+    category: feature
+    title: 'VS Code 拡張の新しい画面が、新しく入れたときの既定になった'
+    url: https://claude.com/changelog/vs-code-new-look
+  - date: 2026-12-07
+    product: claude-app
+    breaking: true
+    category: deprecation
+    title: '前の QuickBooks コネクタが2027年1月に止まる'
+    url: https://claude.com/changelog/bringing-quickbooks-financial-platform-into-claude
+    action: '前の Intuit QuickBooks コネクタを使っているなら、新しいプラグインを足し、自動化やスキルを移してから前のコネクタを外します'
+  - date: 2026-12-08
+    product: claude-code
+    breaking: true
+    category: change
+    title: 'accept edits モードで、mv の前に毎回確認するようになった'
+    url: https://code.claude.com/docs/en/changelog#2-1-340
+    action: 'accept edits モードの定期実行やバックグラウンドで `mv` を使っているなら、許可ルールに `Bash(mv *)` を足します'
+  - date: 2026-12-08
+    product: claude-code
+    breaking: true
+    category: change
+    title: 'Windows の Bash で、バックスラッシュの扱いが Git Bash と同じになった'
+    url: https://code.claude.com/docs/en/changelog#2-1-340
+    action: 'スキルや指示にバックスラッシュを2つ重ねたコマンドを書いているなら、見直します。重ねるための PreToolUse の hook は外します'
+  - date: 2026-12-08
+    product: claude-code
+    breaking: false
+    category: feature
+    title: 'macOS のコンピューター操作が裏で動き、作業中も Mac を使えるようになった'
+    url: https://code.claude.com/docs/en/changelog#2-1-340
+  - date: 2026-12-08
+    product: claude-app
+    breaking: true
+    category: deprecation
+    title: 'デスクトップアプリの coworkTabEnabled などの設定が、12月17日から読まれなくなった'
+    url: https://claude.com/docs/cowork/changelog
+    action: '他社のクラウドで使うデスクトップアプリで、`coworkTabEnabled`・`chatTabEnabled` などでタブを止めているなら、`desktopHome` で設定し直します'
+  - date: 2026-12-08
+    product: codex
+    breaking: true
+    category: removal
+    title: 'Codex の codex cloud と codex apply がなくなり、-c の設定も制限された'
+    url: https://github.com/openai/codex/releases/tag/rust-v0.175.0
+    action: 'スクリプトや CI で `codex cloud`・`codex apply` を呼んでいるなら `codex exec --cloud` に替えます。`-c`・`--config` で渡していた設定は、専用のフラグか `config.toml` に移します'
+  - date: 2026-12-08
+    product: codex
+    breaking: false
+    category: feature
+    title: 'codex exec --cloud で、スクリプトから Cloud のタスクを動かせるようになった'
+    url: https://github.com/openai/codex/releases/tag/rust-v0.175.0
+  - date: 2026-12-08
+    product: gemini-api
+    breaking: false
+    category: feature
+    title: '画像の生成と編集の Nano Banana 3 が、API で一般提供になった'
+    url: https://aistudio.google.com/docs/changelog#12-08-2026
+  - date: 2026-12-08
+    product: gemini
+    breaking: false
+    category: feature
+    title: 'Gemini アプリの画像作成が Nano Banana 3 になった'
+    url: https://blog.google/innovation-and-ai/products/gemini-app/nano-banana-3-gemini-app/
+  - date: 2026-12-08
+    product: gemini-api
+    breaking: true
+    category: deprecation
+    title: '音楽をその場で作る Lyria RealTime が、12月15日に終わると告知された'
+    url: https://aistudio.google.com/docs/changelog#12-08-2026
+    action: '`lyria-realtime-exp`・Live Music API を使っているなら、12月15日より前に呼び出しを外します。その場で作る代わりはありません。そうでなくてよければ `lyria-3.5` などに移ります'
+  - date: 2026-12-08
+    product: gemini-api
+    breaking: false
+    category: feature
+    title: 'AI Studio に、API で動かすエージェントの様子を見る画面ができた'
+    url: https://aistudio.google.com/docs/changelog#12-08-2026
+  - date: 2026-12-09
+    product: claude-api
+    breaking: false
+    category: feature
+    title: 'Messages API で、時間のかかるツールの結果を後から返せるようになった'
+    url: https://platform.claude.com/docs/en/release-notes/overview
+  - date: 2026-12-09
+    product: claude-api
+    breaking: true
+    category: change
+    title: 'Console の API キーでは、テレメトリーの送り先を変えられなくなった'
+    url: https://platform.claude.com/docs/en/release-notes/overview
+    action: 'Admin API キーなどで OpenTelemetry の送り先を変えているなら、Console で操作するか、サービスアカウントの `org:admin` のトークンを使います'
+  - date: 2026-12-09
+    product: claude-app
+    breaking: true
+    category: change
+    title: 'Microsoft 365 コネクタの書き込みのツールが、順に有効になった'
+    url: https://claude.com/changelog/microsoft-365-write-tools-turning-on
+    action: 'Team・Enterprise で11月9日より前に Microsoft 365 コネクタを足したなら、書き込みのツールを見直し、使わせないものを Blocked にします'
+    pick: true
+  - date: 2026-12-09
+    product: claude-app
+    breaking: false
+    category: feature
+    title: '社内で共有されたアーティファクトを探せる Explore がベータに'
+    url: https://claude.com/changelog/explore-is-now-in-beta
+  - date: 2026-12-09
+    product: flux
+    breaking: false
+    category: feature
+    title: '動画の生成と編集の FLUX 3.1 Video が、API で一般提供になった'
+    url: https://docs.bfl.ml/release-notes
+  - date: 2026-12-10
+    product: claude-code
+    breaking: true
+    category: change
+    title: 'サンドボックスのコマンドが、保存した SSH やクラウドのログイン情報を読めなくなった'
+    url: https://code.claude.com/docs/en/changelog#2-1-341
+    action: 'サンドボックスの中で `~/.ssh` やクラウドの認証情報を使っているなら、要るものだけを `sandbox.filesystem.allowRead` に足します'
+    pick: true
+  - date: 2026-12-10
+    product: claude-code
+    breaking: true
+    category: change
+    title: 'claude -p が、別のアカウントのセッションを続ける前に止まるようになった'
+    url: https://code.claude.com/docs/en/changelog#2-1-341
+    action: '`claude -p` で別のアカウントや API キーのセッションを再開しているなら、`--allow-account-switch` を付けます'
+  - date: 2026-12-10
+    product: claude-code
+    breaking: false
+    category: feature
+    title: 'Slack の Claude Tag が、Team・Enterprise で正式版になった'
+    url: https://code.claude.com/docs/en/changelog#2-1-345
+  - date: 2026-12-10
+    product: claude-code
+    breaking: true
+    category: change
+    title: 'auto モードで、サンドボックスの中のコマンドも確認の対象になった'
+    url: https://code.claude.com/docs/en/changelog#2-1-345
+    action: 'auto モードで `sandbox.autoAllowBashIfSandboxed` に頼っているなら、確認なしで通したいコマンドを許可ルールに書きます'
+  - date: 2026-12-10
+    product: gemini-api
+    breaking: false
+    category: feature
+    title: '文字起こしのモデル Gemini Transcribe 1 と Transcribe Live 1 が出た'
+    url: https://aistudio.google.com/docs/changelog#12-10-2026
+  - date: 2026-12-10
+    product: gemini-api
+    breaking: true
+    category: deprecation
+    title: 'gemini-omni-1.1-flash を呼ぶと、Omni 1.2 Flash が答えるようになった'
+    url: https://aistudio.google.com/docs/changelog#12-10-2026
+    action: '`gemini-omni-1.1-flash` を指定しているなら、Omni 1.2 Flash の料金になっています。モデル名を `gemini-omni-1.2-flash` に書き換え、出力を確かめます'
+  - date: 2026-12-11
+    product: claude-app
+    breaking: true
+    category: removal
+    title: 'Cowork の Dispatch が終わった'
+    url: https://claude.com/changelog/dispatch-is-now-retired
+    action: 'Dispatch を使っていたなら、そのパソコンで Settings > Desktop app を開き、メモリ・チャット・タスクの一覧を保存します。これからは Cowork in the cloud か Projects を使います'
+  - date: 2026-12-11
+    product: claude-app
+    breaking: false
+    category: feature
+    title: '音声モードで、話しながら資料作りを頼めるようになった（ベータ）'
+    url: https://claude.com/changelog/request-work-in-voice-mode
+  - date: 2026-12-11
+    product: openai-api
+    breaking: true
+    category: removal
+    title: 'GPT-5 系・o3・o3-pro の提供が終わった'
+    url: https://developers.openai.com/api/docs/deprecations
+    action: '`gpt-5`・`o3` を指定しているなら `gpt-6.2-sol` に、`gpt-5-mini` は `gpt-6.1-terra`、`gpt-5-nano` は `gpt-6-luna` に替えます。`gpt-5-pro`・`o3-pro` は、Responses API で `gpt-6.2-sol` に `reasoning.mode: pro` を付けます'
+    pick: true
+  - date: 2026-12-11
+    product: openai-api
+    breaking: false
+    category: feature
+    title: 'GPT-6.3 Astra が API で使えるようになった'
+    url: https://developers.openai.com/api/docs/models/gpt-6.3-astra
+  - date: 2026-12-11
+    product: openai-api
+    breaking: true
+    category: change
+    title: 'GPT-6.3 Astra では、Pro モードと Ultrafast が使えない'
+    url: https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.3-astra#gpt-6.3-astra-migration-quickstart
+    action: 'GPT-6.2 Astra から移るときに `reasoning.mode: "pro"` か `service_tier: "ultrafast"` を使っているなら、`mode` を外し、`service_tier` は `"fast"` にするか省きます'
+  - date: 2026-12-11
+    product: openai-api
+    breaking: false
+    category: feature
+    title: 'Responses API で、動画を読む video_read ツールが使えるようになった'
+    url: https://developers.openai.com/api/docs/guides/tools-video-understanding
+  - date: 2026-12-11
+    product: openai-api
+    breaking: false
+    category: feature
+    title: '1回の応答で最大24時間考え続けさせる Persistent reasoning がベータに'
+    url: https://developers.openai.com/api/docs/guides/persistent-reasoning
+  - date: 2026-12-11
+    product: openai-api
+    breaking: false
+    category: feature
+    title: '出力に透かしを入れるモデルを、Admin API で設定できるようになった'
+    url: https://developers.openai.com/api/docs/changelog
+  - date: 2026-12-11
+    product: chatgpt
+    breaking: false
+    category: feature
+    title: 'ChatGPT で GPT-6.3 Astra を選べるようになった'
+    url: https://learn.chatgpt.com/docs/whats-new/gpt-63-astra
+  - date: 2026-12-11
+    product: chatgpt
+    breaking: false
+    category: removal
+    title: 'ChatGPT の Advanced Voice と Standard Voice が終わり、音声は GPT-Live にまとまった'
+    url: https://help.openai.com/en/articles/20001638-retiring-advanced-and-standard-voice-in-chatgpt
+  - date: 2026-12-11
+    product: codex
+    breaking: false
+    category: change
+    title: 'Codex の既定のモデルが GPT-6.3 Astra になり、Bedrock と Vertex AI でも使えるようになった'
+    url: https://github.com/openai/codex/releases/tag/rust-v0.177.3
+  - date: 2026-12-11
+    product: gemini-api
+    breaking: false
+    category: change
+    title: '2027年1月12日から、Gemini 4 のキャッシュの書き込みに料金がかかる'
+    url: https://aistudio.google.com/docs/changelog#12-11-2026
+  - date: 2026-12-12
+    product: claude-code
+    breaking: true
+    category: change
+    title: 'claude mcp get が、秘密のヘッダーや環境変数を伏せて出すようになった'
+    url: https://code.claude.com/docs/en/changelog#2-1-346
+    action: 'スクリプトで `claude mcp get` の出力から認証の値を読んでいるなら、設定ファイルや秘密情報の保管先から直接読むようにします'
+  - date: 2026-12-12
+    product: claude-code
+    breaking: true
+    category: change
+    title: 'スキルの準備に失敗すると、claude -p が終了コード 1 を返すようになった'
+    url: https://code.claude.com/docs/en/changelog#2-1-346
+    action: '`claude -p` でスキルを呼び、終了コードで成否を見ているなら、1 を失敗として扱えるかを確かめ、スキルの中のコマンドの失敗を直します'
+---
+
+import Points from '../../../components/mdx/Points.astro';
+
+## 要点
+
+<Points icons="triangle-alert, list-checks, sparkles, search">
+
+- OpenAI の GPT-5 系と o3 の API での提供が終わり、Codex の codex cloud がなくなりました。
+- 対応が必要な変更は18件です。Claude Code のサンドボックスや claude -p を使う人と、古いモデルを API で呼んでいる人が中心です。
+- GPT-6.3 Astra、画像の Nano Banana 3、動画の FLUX 3.1 Video が登場しました。
+- Sora には、この週の公式の変更は見つかりませんでした。Midjourney は、公式の更新情報を確かめられていません。
+
+</Points>
+
+## 日付の見方
+
+<Points icons="clock, list-checks">
+
+- 日付は、各社の発表に書かれた日付です。多くは米国時間なので、日本時間では翌日のことがあります。
+- 変更は日付の順に並べています。製品や破壊的な変更で絞り込めます。
+
+</Points>

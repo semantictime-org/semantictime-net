@@ -1,0 +1,483 @@
+---
+title: 第51週（12月14日〜20日）の公式の変更
+description: 2026年12月14日〜20日に各社が公式に発表した変更のうち、知っておきたい64件を一次情報で確かめてまとめました。対応が必要なのは、Claude アプリ・Claude API・Claude Code・OpenAI API・Gemini API・Gemini CLI・FLUX の24件です。
+type: news
+verification: sources
+roles: [developer, business]
+level: beginner
+draft: false
+publishedAt: 2026-12-21
+verifiedAt: 2026-12-21
+sources:
+  - https://claude.com/changelog/claude-design-built-into-claude
+  - https://claude.com/resources/articles/auto-model-router
+  - https://claude.com/resources/articles/make-widgets
+  - https://platform.claude.com/docs/en/release-notes/overview
+  - https://developers.openai.com/api/reference/resources/beta/subresources/agents/subresources/sessions/subresources/events/methods/create
+  - https://learn.chatgpt.com/docs/whats-new/chat-and-work
+  - https://openai.com/index/meet-skydive
+  - https://learn.chatgpt.com/docs/dots/channels
+  - https://learn.chatgpt.com/docs/dots/computers-and-apps
+  - https://blog.google/innovation-and-ai/products/gemini-app/new-gemini-agent/
+  - https://blog.google/innovation-and-ai/products/gemini-app/new-gemini-live-agent/
+  - https://code.claude.com/docs/en/changelog
+  - https://claude.com/changelog/voice-conversations-in-claude-code
+  - https://claude.com/resources/articles/claude-science-easier-to-use-and-share
+  - https://claude.com/resources/articles/salesforce-in-claude
+  - https://claude.com/docs/cowork/changelog
+  - https://developers.openai.com/api/docs/deprecations
+  - https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/webhooks/methods/create
+  - https://github.com/openai/codex/releases/tag/rust-v0.178.0
+  - https://gemini.google/release-notes/
+  - https://aistudio.google.com/docs/changelog
+  - https://github.com/google-gemini/gemini-cli/releases/tag/v0.74.0
+  - https://claude.com/resources/articles/claude-for-microsoft-365-enterprise
+  - https://claude.com/changelog/web-search-on-by-default
+  - https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/
+  - https://claude.com/resources/articles/talk-instead-of-type
+  - https://claude.com/changelog/claude-sheets-is-generally-available
+  - https://github.com/openai/codex/releases/tag/rust-v0.179.0
+  - https://docs.bfl.ml/release-notes
+  - https://claude.com/changelog/auto-mode-changes-february-16
+  - https://claude.com/changelog/files-now-work-with-connectors
+  - https://developers.openai.com/api/docs/models/gpt-live-1.2
+  - https://openai.com/index/introducing-gpt-live-1-2
+  - https://openai.com/index/market-beyond-your-means
+  - https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/
+owner: shizukukai
+aiAssisted: draft
+changes:
+  - date: 2026-12-14
+    product: claude-app
+    breaking: true
+    category: removal
+    title: 'Claude Design が Claude に組み込まれ、claude.ai/design は閉じた'
+    url: https://claude.com/changelog/claude-design-built-into-claude
+    action: 'claude.ai/design にプロジェクトが残っているなら、消される前に Help Center の手順で移すか、ダウンロードします'
+    pick: true
+  - date: 2026-12-14
+    product: claude-app
+    breaking: false
+    category: feature
+    title: 'Enterprise で、モデルを自動で選ぶ Auto がベータに'
+    url: https://claude.com/resources/articles/auto-model-router
+  - date: 2026-12-14
+    product: claude-app
+    breaking: false
+    category: feature
+    title: 'スマホのホーム画面のウィジェットを、Claude に作らせられるようになった（ベータ）'
+    url: https://claude.com/resources/articles/make-widgets
+  - date: 2026-12-14
+    product: claude-api
+    breaking: true
+    category: change
+    title: 'Plugins API が正式版になり、content_scan.reason の値の書き方が変わった'
+    url: https://platform.claude.com/docs/en/release-notes/overview
+    action: '`content_scan.reason` を文字列で比べているなら、`credential_exposure` のようなアンダースコアの形に合わせます'
+  - date: 2026-12-14
+    product: openai-api
+    breaking: false
+    category: feature
+    title: 'Agents API で、別の評価役に成果を確かめさせられるようになった'
+    url: https://developers.openai.com/api/reference/resources/beta/subresources/agents/subresources/sessions/subresources/events/methods/create
+  - date: 2026-12-14
+    product: chatgpt
+    breaking: false
+    category: change
+    title: 'ChatGPT の Chat と Work が1つになり、使える量を Codex と分け合うようになった'
+    url: https://learn.chatgpt.com/docs/whats-new/chat-and-work
+  - date: 2026-12-14
+    product: chatgpt
+    breaking: false
+    category: feature
+    title: 'Skydive で、ChatGPT に声で Mac を操作させられるようになった'
+    url: https://openai.com/index/meet-skydive
+  - date: 2026-12-14
+    product: chatgpt
+    breaking: false
+    category: feature
+    title: 'dot を、Apple Watch・Mac のメニューバー・専用のメールアドレスから使えるようになった'
+    url: https://learn.chatgpt.com/docs/dots/channels
+  - date: 2026-12-14
+    product: chatgpt
+    breaking: false
+    category: feature
+    title: 'dot が、iPhone の連絡先・リマインダー・ホーム・アラームを扱えるようになった'
+    url: https://learn.chatgpt.com/docs/dots/computers-and-apps#connect-apps
+  - date: 2026-12-14
+    product: gemini
+    breaking: false
+    category: feature
+    title: '用事を続けて頼める新しい Gemini エージェントが出た（日本は対象外）'
+    url: https://blog.google/innovation-and-ai/products/gemini-app/new-gemini-agent/
+  - date: 2026-12-14
+    product: gemini
+    breaking: false
+    category: feature
+    title: 'Gemini Live で、話しながら複数の作業を進められるようになった'
+    url: https://blog.google/innovation-and-ai/products/gemini-app/new-gemini-live-agent/
+  - date: 2026-12-15
+    product: claude-code
+    breaking: true
+    category: change
+    title: 'CLAUDE_CONFIG_DIR を設定すると、~/.claude の指示が読まれなくなった'
+    url: https://code.claude.com/docs/en/changelog#2-1-347
+    action: '`CLAUDE_CONFIG_DIR` を設定しているなら、設定先の CLAUDE.md に `@~/.claude/CLAUDE.md` と書き、rules もリンクします'
+  - date: 2026-12-15
+    product: claude-code
+    breaking: true
+    category: change
+    title: '認証局の印がない証明書を、信頼しなくなった'
+    url: https://code.claude.com/docs/en/changelog#2-1-347
+    action: '社内のプロキシで独自の証明書を使っているなら、CA として正しく印が付いているかを確かめ、違えば発行し直します'
+  - date: 2026-12-15
+    product: claude-code
+    breaking: true
+    category: change
+    title: 'Bash の許可ルールが、xargs を通した実行を含まなくなった'
+    url: https://code.claude.com/docs/en/changelog#2-1-347
+    action: '`Bash(rm *)` などの許可ルールで `xargs` 経由の実行も通しているなら、その形を許可ルールに足します'
+  - date: 2026-12-15
+    product: claude-code
+    breaking: false
+    category: feature
+    title: 'Web とデスクトップの Claude Code で、声で会話できるようになった（ベータ）'
+    url: https://claude.com/changelog/voice-conversations-in-claude-code
+  - date: 2026-12-15
+    product: claude-api
+    breaking: true
+    category: change
+    title: 'Terraform プロバイダーの一部の引数が、オブジェクトの形に変わった'
+    url: https://platform.claude.com/docs/en/release-notes/overview
+    action: 'Claude Platform を Terraform で管理しているなら、上げる前にプロバイダーの CHANGELOG を読み、`terraform plan` の差分を確かめます'
+  - date: 2026-12-15
+    product: claude-app
+    breaking: true
+    category: change
+    title: 'Claude Science が Claude の中に移り、単独のアプリは終わった'
+    url: https://claude.com/resources/articles/claude-science-easier-to-use-and-share
+    action: '単独の Claude Science アプリを使っていたなら、そのパソコンで claude.ai/move-claude-science を開き、プロジェクト・チャット・ファイルを移します'
+  - date: 2026-12-15
+    product: claude-app
+    breaking: false
+    category: feature
+    title: 'Salesforce in Claude のプラグインが正式版になった'
+    url: https://claude.com/resources/articles/salesforce-in-claude
+  - date: 2026-12-15
+    product: claude-app
+    breaking: true
+    category: change
+    title: 'デスクトップアプリが、IPv6 で先に接続するようになった'
+    url: https://claude.com/docs/cowork/changelog
+    action: 'IP の許可リストでデスクトップアプリの接続を IPv4 だけ許しているなら、IPv6 の範囲も足します'
+  - date: 2026-12-15
+    product: claude-app
+    breaking: true
+    category: change
+    title: 'ローカル MCP サーバーに、省いた引数の既定値を補わなくなった'
+    url: https://claude.com/docs/cowork/changelog
+    action: '自作のローカル MCP サーバーで、引数の既定値をマニフェストにだけ書いているなら、サーバーのコードで既定値を当てます'
+  - date: 2026-12-15
+    product: openai-api
+    breaking: true
+    category: removal
+    title: 'ファインチューニングの API とダッシュボードの画面が終わった'
+    url: https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning
+    action: '`/v1/fine_tuning` でジョブを作っているなら、新しいジョブは作れません。作ったモデルは元のモデルが終わるまで使えるので、それまでに移る先を決めます'
+    pick: true
+  - date: 2026-12-15
+    product: openai-api
+    breaking: false
+    category: feature
+    title: 'Admin API で、Webhook を作ってテストで送れるようになった'
+    url: https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/webhooks/methods/create
+  - date: 2026-12-15
+    product: codex
+    breaking: false
+    category: change
+    title: 'Codex の新しいチャットが、GPT-6.3 Astra を既定で使うようになった'
+    url: https://github.com/openai/codex/releases/tag/rust-v0.178.0
+  - date: 2026-12-15
+    product: codex
+    breaking: false
+    category: feature
+    title: 'Codex で /goal と /persistent を使い、長い作業を続けさせられるようになった'
+    url: https://github.com/openai/codex/releases/tag/rust-v0.178.0
+  - date: 2026-12-15
+    product: gemini
+    breaking: false
+    category: feature
+    title: 'Mac 版の Gemini アプリの PC 操作が、日本の無料プランでも使えるようになった'
+    url: https://gemini.google/release-notes/
+    pick: true
+  - date: 2026-12-15
+    product: gemini
+    breaking: false
+    category: feature
+    title: 'Mac 版の Gemini アプリで、文書・スライド・表などのファイルを作れるようになった'
+    url: https://gemini.google/release-notes/
+  - date: 2026-12-15
+    product: gemini
+    breaking: false
+    category: feature
+    title: 'Windows 版の Gemini アプリに、小さなチャットの窓と画面の共有が入った'
+    url: https://gemini.google/release-notes/
+  - date: 2026-12-15
+    product: gemini-api
+    breaking: true
+    category: deprecation
+    title: 'gemini-4-argon を呼ぶと、Gemini 4 Carbon が答えるようになった'
+    url: https://aistudio.google.com/docs/changelog#12-15-2026
+    action: '`gemini-4-argon` を指定しているなら、Carbon の料金になっています。新しいプロジェクトからは呼べないので、モデル名を `gemini-4-carbon`（速さを取るなら `gemini-4-neon`）に書き換えます'
+  - date: 2026-12-15
+    product: gemini-api
+    breaking: true
+    category: removal
+    title: 'Lyria RealTime と Live Music API が終わった'
+    url: https://aistudio.google.com/docs/changelog#12-15-2026
+    action: '`lyria-realtime-exp`・Live Music API を呼んでいるなら、呼び出しを外します。その場で作らなくてよければ `lyria-4` などに移ります'
+  - date: 2026-12-15
+    product: gemini-api
+    breaking: false
+    category: feature
+    title: '曲を作る Lyria 4 が、API で一般提供になった'
+    url: https://aistudio.google.com/docs/changelog#12-15-2026
+  - date: 2026-12-15
+    product: gemini-api
+    breaking: false
+    category: feature
+    title: 'はい・いいえを判定する Gemini Decision 2 が出た'
+    url: https://aistudio.google.com/docs/changelog#12-15-2026
+  - date: 2026-12-15
+    product: gemini-cli
+    breaking: true
+    category: change
+    title: 'Gemini CLI の標準のサンドボックスに、npm と npx が入らなくなった'
+    url: https://github.com/google-gemini/gemini-cli/releases/tag/v0.74.0
+    action: 'Docker のサンドボックスの中で `npm`・`npx`（npx で起動する MCP サーバーなど）を使っているなら、v0.74.0 に上げたあと動くかを確かめます。要るなら、ドキュメントの方法で入れるよう設定します'
+  - date: 2026-12-16
+    product: claude-code
+    breaking: false
+    category: change
+    title: '自動メモリーの MEMORY.md が、必ず従う指示としては扱われなくなった'
+    url: https://code.claude.com/docs/en/changelog#2-1-348
+  - date: 2026-12-16
+    product: claude-code
+    breaking: true
+    category: change
+    title: 'プランで始めた会話を Console の API キーで続ける前に、止まるようになった'
+    url: https://code.claude.com/docs/en/changelog#2-1-348
+    action: 'Claude のプランで始めた会話を API キーで続けているなら、VS Code では `/fork`、`claude -p` では `--fork-session` を使います'
+  - date: 2026-12-16
+    product: claude-api
+    breaking: false
+    category: feature
+    title: '自社のアプリに「Claude でサインイン」を付けられるようになった（ベータ）'
+    url: https://platform.claude.com/docs/en/release-notes/overview
+  - date: 2026-12-16
+    product: claude-api
+    breaking: false
+    category: feature
+    title: 'Rust の SDK が公開ベータになった'
+    url: https://platform.claude.com/docs/en/release-notes/overview
+  - date: 2026-12-16
+    product: claude-app
+    breaking: false
+    category: feature
+    title: 'Outlook 版の Claude が、すべての有料プランで正式版になった'
+    url: https://claude.com/resources/articles/claude-for-microsoft-365-enterprise
+  - date: 2026-12-16
+    product: claude-app
+    breaking: true
+    category: change
+    title: 'Enterprise で、Web 検索が2027年1月15日から既定で有効になる'
+    url: https://claude.com/changelog/web-search-on-by-default
+    action: 'Enterprise で Web 検索を止めておくなら、1月15日までに Organization settings > Capabilities で Keep disabled を選びます'
+  - date: 2026-12-16
+    product: gemini-api
+    breaking: false
+    category: feature
+    title: '音声で対話する Gemini Live 1 が、API で一般提供になった'
+    url: https://aistudio.google.com/docs/changelog#12-16-2026
+  - date: 2026-12-16
+    product: gemini-api
+    breaking: false
+    category: feature
+    title: '聞きながら話せる Gemini Live Duplex 1 と、WebRTC での接続が出た'
+    url: https://aistudio.google.com/docs/changelog#12-16-2026
+  - date: 2026-12-16
+    product: gemini
+    breaking: false
+    category: feature
+    title: 'スマホの Gemini Live が Gemini Live 1 になった'
+    url: https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/
+  - date: 2026-12-17
+    product: claude-code
+    breaking: true
+    category: change
+    title: 'サンドボックスで、プロジェクトのシェルの設定が読み込まれなくなった'
+    url: https://code.claude.com/docs/en/changelog#2-1-349
+    action: 'サンドボックスで、プロジェクトだけのエイリアスや環境変数に頼っているなら、要る環境変数を設定ファイルの `env` に書きます'
+  - date: 2026-12-17
+    product: claude-code
+    breaking: true
+    category: change
+    title: 'プロジェクトが指定するだけで、入れていないプラグインは読み込まなくなった'
+    url: https://code.claude.com/docs/en/changelog#2-1-349
+    action: 'プロジェクトの `enabledPlugins` で、各自が入れていないプラグインを読み込ませているなら、各自に `claude plugin install` で入れてもらいます'
+  - date: 2026-12-17
+    product: claude-code
+    breaking: false
+    category: feature
+    title: 'MCP サーバーからのイベントを受け取れるようになった（ベータ）'
+    url: https://code.claude.com/docs/en/changelog#2-1-349
+  - date: 2026-12-17
+    product: claude-app
+    breaking: false
+    category: feature
+    title: 'ほかのアプリで声で入力できる quick write と、通訳がベータに'
+    url: https://claude.com/resources/articles/talk-instead-of-type
+  - date: 2026-12-17
+    product: claude-app
+    breaking: false
+    category: feature
+    title: 'Claude Sheets・Whiteboards・Motion が正式版になった'
+    url: https://claude.com/changelog/claude-sheets-is-generally-available
+  - date: 2026-12-17
+    product: claude-app
+    breaking: true
+    category: deprecation
+    title: '古い暗号の方式しか使えないサーバーへの接続が、2027年1月4日から止まる'
+    url: https://claude.com/docs/cowork/changelog
+    action: 'Azure DevOps や AWS CodeCommit に SSH で git 接続しているなら、`https://` の URL に替えます。DSA 鍵などしか使えないサーバーは更新します'
+  - date: 2026-12-17
+    product: codex
+    breaking: false
+    category: change
+    title: 'Codex で、サンドボックスの外で動かし直すときに、改めて承認が要るようになった'
+    url: https://github.com/openai/codex/releases/tag/rust-v0.179.0
+  - date: 2026-12-17
+    product: flux
+    breaking: true
+    category: change
+    title: 'FLUX の MCP サーバーが Studio のクレジットを使う形になり、ツールの名前が変わった'
+    url: https://docs.bfl.ml/release-notes
+    action: 'AI ツールから FLUX の MCP サーバーにつないでいるなら、次につなぐときに flux.bfl.ai でサインインし、組織を選びます。ツールの名前を指定して呼ぶ処理は、`studio_runs_create` などの新しい名前に書き換えます'
+  - date: 2026-12-18
+    product: claude-code
+    breaking: true
+    category: change
+    title: '証明書を設定したプランでの利用で、/v1/messages/ の下にもリクエストが飛ぶようになった'
+    url: https://code.claude.com/docs/en/changelog#2-1-352
+    action: 'プロキシの許可を `/v1/messages` の完全一致で書いているなら、前方一致にします。2027年1月5日からは、すべての有料プランが対象です'
+  - date: 2026-12-18
+    product: claude-code
+    breaking: true
+    category: change
+    title: 'Claude apps gateway の既定のモデルが変わった'
+    url: https://code.claude.com/docs/en/changelog#2-1-352
+    action: 'Claude apps gateway でモデルを指定せずに使い、前のモデルに留まりたいなら、`ANTHROPIC_DEFAULT_OPUS_MODEL` などを設定します'
+  - date: 2026-12-18
+    product: claude-code
+    breaking: true
+    category: deprecation
+    title: '2027年2月16日から、auto モードにはサーバー側の安全チェックが必須になる'
+    url: https://claude.com/changelog/auto-mode-changes-february-16
+    action: 'auto モードを使っているなら、Claude Code を 2.1.345 以上（Agent SDK・GitHub Actions も新しい版）に上げます。ゲートウェイは要求と応答を変えずに通します'
+  - date: 2026-12-18
+    product: claude-api
+    breaking: true
+    category: change
+    title: 'API と claude.ai の TLS 証明書が、P-384 の鍵に変わる'
+    url: https://platform.claude.com/docs/en/release-notes/overview
+    action: 'TLS 1.2 で P-384 に対応していないプロキシを使っているか、証明書をピン留めしているなら、TLS 1.3 か P-384 を有効にし、ピン留めを見直します'
+  - date: 2026-12-18
+    product: claude-api
+    breaking: false
+    category: feature
+    title: 'MCP コネクタで、ツールが返す画像を Claude が受け取れるようになった（ベータ）'
+    url: https://platform.claude.com/docs/en/release-notes/overview
+  - date: 2026-12-18
+    product: claude-app
+    breaking: false
+    category: feature
+    title: 'コネクタの先のアプリと、ファイルをやり取りできるようになった'
+    url: https://claude.com/changelog/files-now-work-with-connectors
+  - date: 2026-12-18
+    product: openai-api
+    breaking: false
+    category: feature
+    title: '音声の GPT-Live-1.2 で、話しながら映像を送れるようになった'
+    url: https://developers.openai.com/api/docs/models/gpt-live-1.2
+  - date: 2026-12-18
+    product: chatgpt
+    breaking: false
+    category: feature
+    title: 'ChatGPT の音声が GPT-Live-1.2 になり、iOS と Android で映像と画面を見せられるようになった'
+    url: https://openai.com/index/introducing-gpt-live-1-2
+  - date: 2026-12-18
+    product: chatgpt
+    breaking: false
+    category: feature
+    title: 'ChatGPT に、マーケティング向けの Marketing プラグインが出た'
+    url: https://openai.com/index/market-beyond-your-means
+  - date: 2026-12-18
+    product: gemini-api
+    breaking: false
+    category: feature
+    title: '速くて安い新しいモデル Gemini Helium が、API で一般提供になった'
+    url: https://aistudio.google.com/docs/changelog#12-18-2026
+  - date: 2026-12-18
+    product: gemini
+    breaking: false
+    category: feature
+    title: 'Gemini アプリで、Gemini Helium が使われるようになった'
+    url: https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/
+  - date: 2026-12-18
+    product: gemini-api
+    breaking: false
+    category: feature
+    title: '動画の長さに合わせて、処理のしかたを自動で選べるようになった'
+    url: https://aistudio.google.com/docs/changelog#12-18-2026
+  - date: 2026-12-19
+    product: claude-code
+    breaking: false
+    category: feature
+    title: 'MCP サーバーが配るスキルが正式版になった'
+    url: https://code.claude.com/docs/en/changelog#2-1-353
+  - date: 2026-12-19
+    product: claude-code
+    breaking: true
+    category: change
+    title: 'ANTHROPIC_AUTH_TOKEN と独自の URL の組み合わせで、x-api-key を送らなくなった'
+    url: https://code.claude.com/docs/en/changelog#2-1-353
+    action: '`ANTHROPIC_AUTH_TOKEN` と独自の `ANTHROPIC_BASE_URL` でプロキシにつなぎ、401 が返るなら、`ANTHROPIC_API_KEY` か `apiKeyHelper` を設定します'
+  - date: 2026-12-19
+    product: claude-code
+    breaking: false
+    category: deprecation
+    title: 'Bedrock の Opus 4.1 が、2027年1月8日に終わる'
+    url: https://code.claude.com/docs/en/changelog#2-1-353
+---
+
+import Points from '../../../components/mdx/Points.astro';
+
+## 要点
+
+<Points icons="triangle-alert, list-checks, sparkles, search">
+
+- Claude Design と Claude Science が Claude に組み込まれ、単独のサイトとアプリは終わりました。OpenAI のファインチューニングの API も終わりました。
+- 対応が必要な変更は24件です。Claude Code を社内のプロキシや証明書の下で使う人と、Claude を組織で管理する人が中心です。
+- Gemini Helium、Gemini Live 1、Lyria 4 が登場しました。Mac 版の Gemini アプリの PC 操作は、日本の無料プランでも使えるようになりました。
+- Sora には、この週の公式の変更は見つかりませんでした。Midjourney は、公式の更新情報を確かめられていません。
+
+</Points>
+
+## 日付の見方
+
+<Points icons="clock, list-checks">
+
+- 日付は、各社の発表に書かれた日付です。多くは米国時間なので、日本時間では翌日のことがあります。
+- 変更は日付の順に並べています。製品や破壊的な変更で絞り込めます。
+
+</Points>
