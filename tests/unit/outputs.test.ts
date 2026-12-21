@@ -66,6 +66,34 @@ describe('toMarkdownExport（T053 .md 版）', () => {
     expect(out).not.toMatch(/<\/?(Flow|Compare|Side)/);
   });
 
+  test('実際の出力（Terminal）とファイル（Files・File）は、見出しの1行と中身に戻す', () => {
+    const out = toMarkdownExport({
+      title: 't',
+      description: 'd',
+      url: 'u',
+      verified: 'v',
+      sources: [],
+      body: [
+        '<Terminal prompt="フォルダーを説明して" caption="2026-12-21 に実行">',
+        '小さなプロジェクトです。',
+        '</Terminal>',
+        '',
+        '<Files>',
+        '<File name="src/a.js" label="頼む前">',
+        '```js',
+        'const a = 1;',
+        '```',
+        '</File>',
+        '</Files>',
+      ].join('\n'),
+    });
+    expect(out).toContain(
+      '実際の出力（2026-12-21 に実行）：\n\n> フォルダーを説明して\n\n小さなプロジェクトです。',
+    );
+    expect(out).toContain('**頼む前**（src/a.js）\n\n```js\nconst a = 1;\n```');
+    expect(out).not.toMatch(/<\/?(Terminal|Files|File)\b/);
+  });
+
   test('積み重ね（Stack）と入れ子（Nest）の図も、図の説明の1行と一覧に戻す', () => {
     const out = toMarkdownExport({
       title: 't',

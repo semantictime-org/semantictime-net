@@ -1,0 +1,166 @@
+---
+// 実際に動かした画面（ターミナル）。prompt は打った依頼、中身（slot）は返事をそのまま写す。
+// caption に、いつ・どの版で動かしたかを書く（作った例ではなく実物だと分かるように）。
+// 名前・パス・モデル名など、個人や環境が分かる行は写さない（DESIGN.md「実物を見せる」）。
+interface Props {
+  /** 打った依頼。PowerShell のコマンドなら command を true にして PS> を付ける */
+  prompt: string;
+  caption: string;
+  command?: boolean;
+  title?: string;
+}
+
+const { prompt, caption, command = false, title = command ? 'PowerShell' : 'Claude Code' } =
+  Astro.props;
+---
+
+<figure class="terminal" data-terminal>
+  <div class="window">
+    <div class="bar" aria-hidden="true">
+      <span class="light"></span>
+      <span class="light"></span>
+      <span class="light"></span>
+      <span class="name">{title}</span>
+    </div>
+    <p class="prompt">
+      <span class="mark" aria-hidden="true">{command ? 'PS>' : '>'}</span>
+      <span>{prompt}</span>
+    </p>
+    <div class="reply">
+      <slot />
+    </div>
+  </div>
+  <figcaption>
+    <span class="real">実際の出力</span>
+    {caption}
+  </figcaption>
+</figure>
+
+<style>
+  .terminal {
+    margin: var(--space-6) 0;
+  }
+
+  .window {
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    background: var(--color-band);
+    color: var(--color-on-band);
+    box-shadow: 0 12px 32px color-mix(in srgb, var(--color-band) 25%, transparent);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: var(--space-2) var(--space-4);
+    border-block-end: 1px solid var(--color-band-rule);
+  }
+
+  .light {
+    width: 10px;
+    height: 10px;
+    border-radius: var(--radius-pill);
+    background: var(--color-on-band-faint);
+  }
+
+  .name {
+    margin-inline-start: var(--space-2);
+    color: var(--color-on-band-muted);
+    font: var(--text-small) var(--font-data);
+  }
+
+  .prompt {
+    display: flex;
+    gap: var(--space-2);
+    margin: 0;
+    padding: var(--space-4) var(--space-6) 0;
+    color: var(--color-on-band);
+    font: 700 var(--text-nav) / 1.7 var(--font-data);
+  }
+
+  .mark {
+    color: var(--color-key-on-band);
+  }
+
+  .reply {
+    padding: var(--space-3) var(--space-6) var(--space-4);
+    border-inline-start: 3px solid var(--color-key-on-band);
+    margin: var(--space-3) var(--space-6) var(--space-6);
+    color: var(--color-on-band-muted);
+    font-size: var(--text-nav);
+    line-height: 1.8;
+  }
+
+  .reply :global(p) {
+    margin: 0 0 var(--space-3);
+  }
+
+  .reply :global(strong) {
+    color: var(--color-on-band);
+  }
+
+  .reply :global(:not(pre) > code) {
+    color: var(--color-on-band);
+    background: color-mix(in srgb, var(--color-on-band) 12%, transparent);
+  }
+
+  .reply :global(ul) {
+    margin: 0 0 var(--space-3);
+    padding-inline-start: 1.2em;
+  }
+
+  .reply :global(table) {
+    width: 100%;
+    margin-block-end: var(--space-4);
+    color: var(--color-on-band-muted);
+  }
+
+  .reply :global(th),
+  .reply :global(td) {
+    border-color: var(--color-band-rule);
+    background: transparent;
+    color: inherit;
+  }
+
+  .reply :global(td:first-child code) {
+    white-space: nowrap;
+  }
+
+  .reply :global(pre) {
+    border: 1px solid var(--color-band-rule);
+  }
+
+  .reply > :global(:last-child) {
+    margin-block-end: 0;
+  }
+
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-block-start: var(--space-2);
+    color: var(--color-ink-muted);
+    font-size: var(--text-small);
+  }
+
+  .real {
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-pill);
+    background: var(--color-key);
+    color: var(--color-on-band);
+    font-weight: 700;
+  }
+
+  @media (max-width: 700px) {
+    .prompt {
+      padding-inline: var(--space-4);
+    }
+
+    .reply {
+      margin-inline: var(--space-4);
+      padding-inline: var(--space-3);
+    }
+  }
+</style>

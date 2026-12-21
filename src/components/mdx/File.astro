@@ -1,0 +1,61 @@
+---
+// <Files> の 1 つ：ファイルの名前と、いつの中身か（label）を上に出し、中にコードのブロックを置く。
+// tone="after" は変わった後（青い枠）。
+interface Props {
+  name: string;
+  label: string;
+  tone?: 'before' | 'after';
+}
+
+const { name, label, tone = 'before' } = Astro.props;
+---
+
+<div class:list={['file', tone]}>
+  <p class="head">
+    <span class="label">{label}</span>
+    <span class="name">{name}</span>
+  </p>
+  <slot />
+</div>
+
+<style>
+  .file {
+    min-width: 0;
+    padding: var(--space-3);
+    border: 1px solid var(--color-code-rule);
+    border-radius: var(--radius-card);
+    background: var(--color-surface-soft);
+  }
+
+  .after {
+    border-color: var(--color-key);
+    background: var(--color-surface-tint);
+  }
+
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: baseline;
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-small);
+  }
+
+  .label {
+    font-weight: 700;
+  }
+
+  .after .label {
+    color: var(--color-key);
+  }
+
+  .name {
+    color: var(--color-ink-muted);
+    font-family: var(--font-data);
+  }
+
+  .file :global(pre),
+  .file :global(.scroll) {
+    margin: 0;
+  }
+</style>

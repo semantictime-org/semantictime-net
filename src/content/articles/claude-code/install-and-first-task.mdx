@@ -27,6 +27,7 @@ import Facts from '../../../components/mdx/Facts.astro';
 import Flow from '../../../components/mdx/Flow.astro';
 import Points from '../../../components/mdx/Points.astro';
 import Summary from '../../../components/mdx/Summary.astro';
+import Terminal from '../../../components/mdx/Terminal.astro';
 
 ## 要点
 
@@ -84,9 +85,11 @@ irm https://claude.ai/install.ps1 | iex
 
 ## 2. インストールできたか確かめる
 
-```powershell
-claude --version
-```
+<Terminal prompt="claude --version" command caption="2026-12-21、Windows 11 で実行">
+
+`2.1.352 (Claude Code)`
+
+</Terminal>
 
 <Points icons="circle-check, settings, terminal">
 
@@ -104,9 +107,27 @@ claude --version
 
 ## 4. 最初の作業を頼む
 
-```text
-> このフォルダーに何があるか、ざっと説明して
-```
+<Terminal prompt="このフォルダーに何があるか、ざっと説明して" caption="2026-12-21、Claude Code 2.1.352。ファイルが 4 つだけの小さなプロジェクトで実行し、返事はそのまま写しています">
+
+このフォルダーには、ネットショップのカート計算を例にした小さな Node.js プロジェクト「**sample-shop**」が入っています。ファイルは4つです。
+
+| ファイル           | 内容                                                                                                                              |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| `README.md`        | 「小さなネットショップのサンプルです。」という1行の説明だけ                                                                       |
+| `package.json`     | ES Modules を使う設定。スクリプトは `npm test`（`node --test`）と `npm run lint`（`eslint src`）の2つ                             |
+| `src/cart.js`      | `total(items, taxRate = 0.1)` という関数が1つ。商品の「単価 × 数量」を合計し、税（初期値10%）を足して四捨五入した税込み金額を返す |
+| `src/cart.test.js` | Node 標準のテスト機能で `total` を確認するテストが1件（100円×2個 → 220円）                                                        |
+
+**気づいた点**
+
+- `lint` スクリプトが `eslint` を呼んでいますが、依存パッケージにも設定ファイルにも eslint がないので、今のままでは動かない可能性が高いです。
+- Git リポジトリですが、まだコミットが1つもなく、全ファイルが未追跡（untracked）の状態です。
+
+Claude Code などのツールを試すための、最小限のデモ用プロジェクトのようです。
+
+</Terminal>
+
+ファイルを読むだけで、中身と「このままでは動かないところ」まで返してくれます。
 
 <Points icons="search, shield-check">
 

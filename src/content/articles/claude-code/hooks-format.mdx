@@ -12,10 +12,13 @@ level: intermediate
 features: [hooks]
 draft: false
 publishedAt: 2026-12-07
-verifiedAt: 2026-12-07
+verifiedAt: 2026-12-21
 verifiedWith:
-  claudeCode: 2.1.337
+  claudeCode: 2.1.352
   version: Windows 11 Pro 26300
+history:
+  - date: 2026-12-21
+    note: Claude Code 2.1.352 で手順をもう一度動かし、実際の出力と、ファイルの前後を載せた。
 sources:
   - https://code.claude.com/docs/en/hooks-guide
   - https://code.claude.com/docs/en/hooks
@@ -26,10 +29,13 @@ aiAssisted: draft
 import Callout from '../../../components/mdx/Callout.astro';
 import Compare from '../../../components/mdx/Compare.astro';
 import Facts from '../../../components/mdx/Facts.astro';
+import File from '../../../components/mdx/File.astro';
+import Files from '../../../components/mdx/Files.astro';
 import Flow from '../../../components/mdx/Flow.astro';
 import Points from '../../../components/mdx/Points.astro';
 import Side from '../../../components/mdx/Side.astro';
 import Summary from '../../../components/mdx/Summary.astro';
+import Terminal from '../../../components/mdx/Terminal.astro';
 
 ## 要点
 
@@ -106,11 +112,60 @@ import Summary from '../../../components/mdx/Summary.astro';
 
 ## 2. 試す
 
-```text
-> src/sample.js に、シングルクォートの文字列を1行足して
+Claude Code に、シングルクォートの文字列を足してもらいます。Prettier の初期設定ではダブルクォートにそろえるので、整形が動けばクォートが変わります。
+
+<Terminal prompt="src/sample.js に、シングルクォートの文字列を1行足して" caption="2026-12-21、Claude Code 2.1.352（Windows 11）。返事はそのまま写しています">
+
+`src/sample.js` に `export const farewell = 'さようなら';` をシングルクォートで追加しましたが、ファイルにはダブルクォートで残っています。編集後に PostToolUse フック（おそらく Prettier などのフォーマッタ）が動いて、クォートを書き換えたためです。
+
+今のファイルの中身はこうです：
+
+{/* prettier-ignore */}
+```js
+export const greet = (name) => {
+  return "こんにちは、" + name + "さん";
+};
+
+export const farewell = "さようなら";
 ```
 
+シングルクォートで残したい場合は、次のどちらかが必要です：
+
+- フォーマッタの設定でシングルクォートを使うようにする（Prettier なら `"singleQuote": true`）
+- フックの対象からこのファイルを外す
+
+どちらかで対応しましょうか？
+
+</Terminal>
+
+Claude Code 自身も、書き換えたあとにフックがファイルを直したことに気付いています。
+
 ## 3. 動いたか確かめる
+
+<Files>
+<File name="src/sample.js" label="頼む前">
+
+{/* prettier-ignore */}
+```js
+export const greet = (name) => {
+  return "こんにちは、" + name + "さん";
+};
+```
+
+</File>
+<File name="src/sample.js" label="頼んだ後（フックが整形）" tone="after">
+
+{/* prettier-ignore */}
+```js
+export const greet = (name) => {
+  return "こんにちは、" + name + "さん";
+};
+
+export const farewell = "さようなら";
+```
+
+</File>
+</Files>
 
 <Points icons="circle-check, search">
 

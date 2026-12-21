@@ -110,7 +110,7 @@ test('sitemap の記事には、最後に変えた日（検証日と公開日の
 }) => {
   const sitemap = await (await request.get('/sitemap-0.xml')).text();
   expect(sitemap).toContain(
-    '<loc>https://semantictime.net/claude-code/hooks-format/</loc><lastmod>2026-12-07T00:00:00.000Z</lastmod>',
+    '<loc>https://semantictime.net/claude-code/hooks-format/</loc><lastmod>2026-12-21T00:00:00.000Z</lastmod>',
   );
 });
 

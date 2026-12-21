@@ -136,6 +136,18 @@ describe('段落の長さ（T318）', () => {
     expect(rules('一つ目。\n二つ目。\n三つ目。\n四つ目。')).toContain('long-paragraph');
   });
 
+  test('Terminal の中（実際の出力の写し）は数えない', () => {
+    expect(
+      rules(
+        [
+          '<Terminal prompt="p" caption="c">',
+          '一つ目。二つ目。三つ目。四つ目。',
+          '</Terminal>',
+        ].join('\n'),
+      ),
+    ).toEqual([]);
+  });
+
   test('空行で分かれた段落は別々に数える', () => {
     expect(rules('一つ目。二つ目。三つ目。\n\n四つ目。五つ目。六つ目。')).toEqual([]);
   });

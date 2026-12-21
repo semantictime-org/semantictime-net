@@ -1,15 +1,21 @@
 // 記事の .md 版（エージェントが読むための版）を作る（T053）。純粋関数。
 // import の行を消し、Callout を blockquote にする。図と構造の部品（Flow など）は包んでいる一覧だけを残し、
 // 図の説明（caption）は「図：」の1行に、Side の題は太字の1行にする。
+// Terminal は「実際の出力」の1行と、頼んだ文の引用と、返事にする。File は太字の名前の1行と中身にする。
 // それ以外の JSX は content-lint（scripts/lint-content.ts）がビルドの前に止める。
 
 const IMPORT_LINE = /^import\s.+$\n?/gm;
 const CALLOUT = /<Callout\b([^>]*)>([\s\S]*?)<\/Callout>/g;
 const TITLE_ATTR = /\btitle="([^"]*)"/;
 const CAPTION_ATTR = /\bcaption="([^"]*)"/;
+const PROMPT_ATTR = /\bprompt="([^"]*)"/;
+const NAME_ATTR = /\bname="([^"]*)"/;
+const LABEL_ATTR = /\blabel="([^"]*)"/;
+const TERMINAL = /^[ \t]*<Terminal\b([^>]*)>([\s\S]*?)^[ \t]*<\/Terminal>/gm;
+const FILE = /^[ \t]*<File\b([^>]*)>([\s\S]*?)^[ \t]*<\/File>/gm;
 const SIDE = /^[ \t]*<Side\b([^>]*)>([\s\S]*?)^[ \t]*<\/Side>/gm;
 const WRAPPER =
-  /^[ \t]*<(Flow|Points|Facts|Compare|Stack|Nest|Summary)\b([^>]*)>([\s\S]*?)^[ \t]*<\/\1>/gm;
+  /^[ \t]*<(Flow|Points|Facts|Compare|Stack|Nest|Summary|Files)\b([^>]*)>([\s\S]*?)^[ \t]*<\/\1>/gm;
 const LEADING_SPACE = /^[ \t]*/;
 const EXTRA_BLANK_LINES = /\n{3,}/g;
 
@@ -49,6 +55,18 @@ const wrapperToMarkdown = (_: string, _name: string, attrs: string, inner: strin
   return block(caption ? `図：${caption}` : undefined, inner);
 };
 
+const terminalToMarkdown = (_: string, attrs: string, inner: string): string => {
+  const caption = CAPTION_ATTR.exec(attrs)?.[1];
+  const prompt = PROMPT_ATTR.exec(attrs)?.[1] ?? '';
+  return block(`実際の出力${caption ? `（${caption}）` : ''}：\n\n${quote([prompt])}`, inner);
+};
+
+const fileToMarkdown = (_: string, attrs: string, inner: string): string => {
+  const name = NAME_ATTR.exec(attrs)?.[1] ?? '';
+  const label = LABEL_ATTR.exec(attrs)?.[1];
+  return block(label ? `**${label}**（${name}）` : `**${name}**`, inner);
+};
+
 export interface MarkdownExportInput {
   readonly title: string;
   readonly description: string;
@@ -64,6 +82,8 @@ export const toMarkdownExport = (input: MarkdownExportInput): string => {
   const body = input.body
     .replace(IMPORT_LINE, '')
     .replace(CALLOUT, calloutToQuote)
+    .replace(TERMINAL, terminalToMarkdown)
+    .replace(FILE, fileToMarkdown)
     .replace(SIDE, sideToMarkdown)
     .replace(WRAPPER, wrapperToMarkdown)
     .replace(EXTRA_BLANK_LINES, '\n\n')
