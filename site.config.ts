@@ -5,9 +5,9 @@ export const SITE = {
   url: 'https://semantictime.net',
   name: 'semantictime.net',
   description:
-    'Claude・ChatGPT・Gemini など各社の AI の使い方と変更を、同じ扱いで整理する日本語の非公式ガイド。手順には、手元で確かめた日と版を載せています。',
+    'Claude・ChatGPT・Gemini などの AI のノウハウと TIPS を、初級から上級まで体系的にまとめた日本語の非公式ガイド。手順には、手元で確かめた日と版を載せています。',
   // ホームの <title> に使う。サイト名だけでは何のサイトか伝わらないため
-  tagline: 'AI の使い方と変化を、ひとつの場所で',
+  tagline: 'AI の使い方を、はじめてから使いこなしまで',
   // Cloudflare Web Analytics のトークン（公開値）。Task 4.4 で設定するまでは計測しない
   analyticsToken: undefined,
   timezone: 'Asia/Tokyo',
