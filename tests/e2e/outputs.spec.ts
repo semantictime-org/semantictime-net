@@ -105,6 +105,15 @@ test('T064・T051: sitemap に 404 と下書きが含まれない', async ({ req
   expect(sitemap).not.toContain('draft-sample');
 });
 
+test('sitemap の記事には、最後に変えた日（検証日と公開日の新しいほう）を lastmod で付ける', async ({
+  request,
+}) => {
+  const sitemap = await (await request.get('/sitemap-0.xml')).text();
+  expect(sitemap).toContain(
+    '<loc>https://semantictime.net/claude-code/hooks-format/</loc><lastmod>2026-12-07T00:00:00.000Z</lastmod>',
+  );
+});
+
 test('T051: 下書きは .md 版も作らない', async ({ request }) => {
   expect((await request.get('/claude-code/draft-sample.md')).status()).toBe(404);
 });
