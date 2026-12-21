@@ -132,7 +132,7 @@ for (const [width, size] of [
   });
 }
 
-test('本文の h2 は色の帯と左の線で区切り、欄の幅いっぱいにする（白い面が続いて節の切れ目が見えないため）', async ({
+test('本文の h2 は左の線と下の細い罫で区切り、面は塗らない。罫は欄の幅いっぱい（節の切れ目を見せつつ重くしない）', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -144,12 +144,14 @@ test('本文の h2 は色の帯と左の線で区切り、欄の幅いっぱい�
     return {
       bg: cs.backgroundColor,
       line: cs.borderInlineStartWidth,
+      rule: cs.borderBlockEndWidth,
       width: el.getBoundingClientRect().width,
       prose: document.querySelector('.prose')?.getBoundingClientRect().width ?? 0,
     };
   });
-  expect(h2.bg).not.toBe('rgba(0, 0, 0, 0)');
-  expect(h2.line).toBe('6px');
+  expect(h2.bg).toBe('rgba(0, 0, 0, 0)');
+  expect(h2.line).toBe('4px');
+  expect(h2.rule).toBe('1px');
   expect(h2.width).toBeGreaterThan(h2.prose - 2);
 });
 
