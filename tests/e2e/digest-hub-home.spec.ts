@@ -369,3 +369,62 @@ test('記事の最後の案内は、次の駅と同じ記事を連載の回や�
     }
   }
 });
+
+test('読んだ駅：記事を開くと、路線図・一覧・記事の冒頭の路線で塗られ、路線図に読んだ数が出る', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('[data-visited-progress]')).toBeHidden();
+  const first = await page.locator('[data-route-map] .wide a.station').first().getAttribute('href');
+  await page.goto(first ?? '/');
+  await page.goto('/');
+  await expect(page.locator(`[data-route-map] .wide a.station.visited`)).toHaveCount(1);
+  await expect(page.locator('[data-visited-progress]')).toContainText('読んだ駅 1 /');
+  await page.goto('/level/beginner/');
+  await expect(page.locator('[data-level-list] a.row.visited')).toHaveCount(1);
+  // サーバーには送らない（localStorage の値だけ）
+  const stored = await page.evaluate(() => localStorage.getItem('semantictime:visited'));
+  expect(stored).toBe(first);
+});
+
+test('予定の駅：路線図に点線の駅で出し、リンクにしない。凡例を添える', async ({ page }) => {
+  await page.goto('/');
+  const map = page.locator('[data-route-map]');
+  const planned = map.locator('.wide .planned');
+  expect(await planned.count()).toBeGreaterThan(0);
+  await expect(map.locator('.wide .planned a')).toHaveCount(0);
+  await expect(map.locator('.legend')).toContainText('予定の記事');
+});
+
+test('路線の終点の記事は、次の予定の駅を案内する', async ({ page }) => {
+  await page.goto('/');
+  const last = await page.locator('[data-route-map] .wide a.station').last().getAttribute('href');
+  await page.goto(last ?? '/');
+  await expect(page.locator('[data-next-stop]')).toContainText('次は予定の駅');
+});
+
+test('狭い画面のホームは縦の路線：駅の題まで読め、レベルのカードは出さない', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const map = page.locator('[data-route-map]');
+  await expect(map.locator('.wide')).toBeHidden();
+  const wideStations = await map.locator('.wide a.station').count();
+  await expect(map.locator('.tall .stop a')).toHaveCount(wideStations);
+  await expect(map.locator('.tall .stop a').first()).toBeVisible();
+  await expect(page.locator('[data-road]')).toBeHidden();
+});
+
+test('狭い画面の記事も、冒頭に小さな路線を出す', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/level/beginner/');
+  const href = await page.locator('[data-level-list] a.row').first().getAttribute('href');
+  await page.goto(href ?? '/');
+  await expect(page.locator('[data-route-strip]')).toBeVisible();
+  await expect(page.locator('[data-route-strip] [aria-current="step"] .dot')).toBeVisible();
+  await expect(page.locator('[data-route-strip]')).toContainText('駅目');
+  const [scroll, inner] = await page.evaluate(() => [
+    document.scrollingElement?.scrollWidth ?? 0,
+    window.innerWidth,
+  ]);
+  expect(scroll).toBeLessThanOrEqual(inner);
+});

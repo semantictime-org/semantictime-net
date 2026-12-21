@@ -11,6 +11,7 @@ import { LEVEL_GOAL, LEVEL_LABEL, levelHref, ROUTES, TYPE_LABEL } from '../lib/a
 import { buildFrontPage, EMPTY_VENDOR, levelRoad } from '../lib/home';
 import { loadCatalog, type ArticleSummary } from '../queries/catalog';
 import { productDirectory } from '../queries/directory';
+import { loadPlanned } from '../queries/planned';
 
 const NEW_COUNT = 4;
 const ROAD_COUNT = 3;
@@ -42,7 +43,8 @@ const fresh = buildFrontPage(
   NEW_COUNT,
 ).top;
 
-// 学びの路線図：駅は記事、線路は製品（会社の順）
+// 学びの路線図：駅は記事、線路は製品（会社の順）。これから書く記事は予定の駅
+const planned = await loadPlanned(catalog);
 const routeSteps = road.map((step) => ({
   level: step.level,
   stations: step.items.map(({ a }) => ({
@@ -51,10 +53,16 @@ const routeSteps = road.map((step) => ({
     code: a.station ?? '',
     lane: a.productName ?? '',
   })),
+  planned: planned
+    .filter((p) => p.level === step.level)
+    .map((p) => ({ title: p.title, lane: p.productName })),
 }));
-const lanes = products
+const lanes = productDirectory(catalog)
+  .flatMap((g) => g.products)
   .map((p) => p.name)
-  .filter((name) => routeSteps.some((s) => s.stations.some((st) => st.lane === name)));
+  .filter((name) =>
+    routeSteps.some((s) => [...s.stations, ...s.planned].some((st) => st.lane === name)),
+  );
 
 // 今週の公式の変更：いちばん新しいニュース 1 本
 const latestNews = buildFrontPage(
@@ -124,6 +132,17 @@ const metaOf = (a: ArticleSummary) =>
                   {LEVEL_LABEL[step.level]}の記事 {step.items.length} 本 →
                 </a>
               </>
+            ) : planned.some((p) => p.level === step.level) ? (
+              <ul class="road-planned">
+                {planned
+                  .filter((p) => p.level === step.level)
+                  .map((p) => (
+                    <li>
+                      <span class="planned-tag">予定</span>
+                      {p.title}
+                    </li>
+                  ))}
+              </ul>
             ) : (
               <p class="road-soon">準備中</p>
             )}
@@ -348,6 +367,22 @@ const metaOf = (a: ArticleSummary) =>
     text-decoration: underline;
   }
 
+  .road-planned li {
+    padding-block: var(--space-2);
+    border-block-start: 1px dashed var(--color-rule);
+    color: var(--color-ink-muted);
+    font-size: var(--text-small);
+    line-height: 1.6;
+  }
+
+  .planned-tag {
+    margin-inline-end: var(--space-2);
+    padding: 0 var(--space-2);
+    border: 1px dashed var(--color-ink-muted);
+    border-radius: var(--radius-pill);
+    font-weight: 700;
+  }
+
   .road-soon {
     margin: 0;
     color: var(--color-ink-muted);
@@ -462,8 +497,9 @@ const metaOf = (a: ArticleSummary) =>
       width: calc(100% - 2 * var(--gutter-narrow));
     }
 
+    /* 狭い画面では、路線図の縦の路線が題まで見せるので、カードは出さない */
     .road {
-      grid-template-columns: minmax(0, 1fr);
+      display: none;
     }
 
     .river a {

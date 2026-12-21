@@ -39,6 +39,8 @@ import { articleNav } from '../lib/related';
 import { levelRoad, routeWindow } from '../lib/home';
 import { buildHub } from '../queries/hub';
 import { productDirectory } from '../queries/directory';
+import { loadPlanned } from '../queries/planned';
+import { LEVELS } from '../lib/taxonomy';
 
 export const getStaticPaths = (async () => {
   const articles = await publishedArticles();
@@ -120,6 +122,13 @@ const stopOf = (o: (typeof routeOrder)[number], offset: number) => ({
 });
 const routeNext = routeAt && routeOrder[routeAt.index + 1];
 const routePrev = routeAt && routeOrder[routeAt.index - 1];
+// 路線の終点では、この先の予定の駅を 1 つだけ案内する（レベルの順）
+const upcoming =
+  routeAt && !routeNext
+    ? (await loadPlanned(catalog)).toSorted(
+        (a, b) => LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level),
+      )[0]
+    : undefined;
 
 const page: ArticlePage = {
   id: entry.id,
@@ -181,6 +190,11 @@ const page: ArticlePage = {
     stops: routeAt.stops.map((s) => stopOf(s.item, s.offset)),
     prev: routePrev && stopOf(routePrev, -1),
     next: routeNext && { ...stopOf(routeNext, 1), description: routeNext.a.entry.data.description },
+    upcoming: upcoming && {
+      title: upcoming.title,
+      levelLabel: LEVEL_LABEL[upcoming.level],
+      productName: upcoming.productName,
+    },
   },
   headings,
   seo: {

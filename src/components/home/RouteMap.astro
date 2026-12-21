@@ -1,9 +1,12 @@
 ---
 // ホームの「学びの路線図」（DESIGN.md の Motion「路線の青い1本が描かれ、駅が現れる」）。
 // 記事を駅にし、読む順に 1 本の線でつなぐ。横は初級 → 中級 → 上級、縦は製品の線路。
-// 記事のデータから描くので、記事を足せば駅が増える。記事のないレベルは点線と「準備中」の終点。
+// 記事のデータから描くので、記事を足せば駅が増える。これから書く記事（src/data/planned.yaml）は点線の「予定の駅」。
+// 予定もないレベルは点線と「準備中」の終点。読んだ駅は塗る（ブラウザの中だけの記録。VisitedMarks）。
+// 広い画面は横の路線図、狭い画面は縦の路線（題も読める）に切り替える。
 import { LEVEL_GOAL, LEVEL_LABEL, levelHref } from '../../lib/article-view';
 import type { Level } from '../../lib/taxonomy';
+import VisitedMarks from '../route/VisitedMarks.astro';
 
 interface Station {
   readonly href: string;
@@ -12,8 +15,17 @@ interface Station {
   readonly lane: string;
 }
 
+interface Planned {
+  readonly title: string;
+  readonly lane: string;
+}
+
 interface Props {
-  readonly steps: readonly { readonly level: Level; readonly stations: readonly Station[] }[];
+  readonly steps: readonly {
+    readonly level: Level;
+    readonly stations: readonly Station[];
+    readonly planned: readonly Planned[];
+  }[];
   /** 線路の順（製品の順） */
   readonly lanes: readonly string[];
 }
@@ -27,7 +39,9 @@ const LANE_GAP = 52;
 // 段の名前と説明が隣の段に重ならない最小の幅（駅 2 つ分）
 const MIN_SLOTS = 2;
 const H = TOP + (lanes.length - 1) * LANE_GAP + 44;
-const slots = steps.reduce((n, s) => n + Math.max(s.stations.length, MIN_SLOTS), 0);
+const slotsOf = (s: (typeof steps)[number]) =>
+  Math.max(s.stations.length + s.planned.length, MIN_SLOTS);
+const slots = steps.reduce((n, s) => n + slotsOf(s), 0);
 const slotW = (W - LABEL_W - 16) / slots;
 const laneY = (lane: string) => TOP + Math.max(lanes.indexOf(lane), 0) * LANE_GAP;
 
@@ -35,40 +49,66 @@ let slot = 0;
 let lastY = TOP;
 const zones = steps.map((step) => {
   const start = LABEL_W + slot * slotW;
+  const used = step.stations.length + step.planned.length;
+  const pad = (slotsOf(step) - used) / 2;
+  const xAt = (i: number) => LABEL_W + (slot + pad + i + 0.5) * slotW;
   const stations = step.stations.map((s, i) => {
-    const pad = (Math.max(step.stations.length, MIN_SLOTS) - step.stations.length) / 2;
-    const x = LABEL_W + (slot + pad + i + 0.5) * slotW;
     lastY = laneY(s.lane);
-    return { ...s, x, y: lastY };
+    return { ...s, x: xAt(i), y: lastY };
   });
+  // 予定の駅は、手前の駅と同じ線路から順に並べる（線路の乗り換えを減らす）
+  const fromLane = Math.round((lastY - TOP) / LANE_GAP);
+  const planned = step.planned
+    .toSorted(
+      (a, b) =>
+        Math.abs(lanes.indexOf(a.lane) - fromLane) - Math.abs(lanes.indexOf(b.lane) - fromLane),
+    )
+    .map((p, i) => {
+      lastY = laneY(p.lane);
+      return { ...p, x: xAt(step.stations.length + i), y: lastY };
+    });
   const terminal =
-    stations.length === 0 ? { x: LABEL_W + (slot + MIN_SLOTS / 2) * slotW, y: lastY } : undefined;
-  slot += Math.max(step.stations.length, MIN_SLOTS);
-  return { ...step, start, end: LABEL_W + slot * slotW, stations, terminal };
+    used === 0 ? { x: LABEL_W + (slot + MIN_SLOTS / 2) * slotW, y: lastY } : undefined;
+  slot += slotsOf(step);
+  return { ...step, start, stations, planned, terminal };
 });
 
 // 地下鉄の路線図のように、水平と 45° だけで折れる線
-const leg = (a: { x: number; y: number }, b: { x: number; y: number }) => {
+type Point = { readonly x: number; readonly y: number };
+const leg = (a: Point, b: Point) => {
   const dy = b.y - a.y;
   const bend = b.x - Math.abs(dy) - slotW * 0.2;
   return dy === 0 || bend <= a.x
     ? `L${b.x} ${b.y}`
     : `L${bend} ${a.y} L${bend + Math.abs(dy)} ${b.y} L${b.x} ${b.y}`;
 };
+const pathThrough = (from: Point | undefined, points: readonly Point[]) =>
+  from
+    ? `M${from.x} ${from.y} ` + points.map((p, i) => leg(points[i - 1] ?? from, p)).join(' ')
+    : '';
+
 const points = zones.flatMap((z) => z.stations);
 const first = points[0];
 const route = first
   ? `M${LABEL_W - 8} ${first.y} ` + points.map((p, i) => leg(points[i - 1] ?? first, p)).join(' ')
   : '';
-const last = points.at(-1);
-const pending = zones.flatMap((z) => (z.terminal ? [z.terminal] : []));
-const dashed = last
-  ? `M${last.x} ${last.y} ` + pending.map((p, i) => leg(pending[i - 1] ?? last, p)).join(' ')
-  : '';
+// 最後の駅の先：予定の駅と準備中の終点を、読む順に点線でつなぐ
+const ahead = zones.flatMap((z) => [...z.planned, ...(z.terminal ? [z.terminal] : [])]);
+const dashed = ahead.length > 0 ? pathThrough(points.at(-1), ahead) : '';
+const plannedCount = zones.reduce((n, z) => n + z.planned.length, 0);
 ---
 
 <figure class="map" data-route-map>
+  <p class="progress" data-visited-progress hidden>
+    読んだ駅{' '}
+    <strong class="mono" data-visited-count>
+      0
+    </strong>{' '}
+    / {points.length}
+  </p>
+
   <svg
+    class="wide"
     viewBox={`0 0 ${W} ${H}`}
     role="group"
     aria-label="学びの路線図：初級から上級まで、記事を読む順につないだ図"
@@ -76,14 +116,25 @@ const dashed = last
     {zones.map((z, i) => (
       <g class="zone">
         {i > 0 && <line class="divider" x1={z.start} x2={z.start} y1="8" y2={H - 8} />}
-        <a href={levelHref(z.level)}>
-          <text class="zone-name" x={z.start + 14} y="28">
-            {i + 1} {LEVEL_LABEL[z.level]}
-          </text>
-          <text class="zone-goal" x={z.start + 14} y="48">
-            {LEVEL_GOAL[z.level]}
-          </text>
-        </a>
+        {z.stations.length > 0 ? (
+          <a href={levelHref(z.level)}>
+            <text class="zone-name" x={z.start + 14} y="28">
+              {i + 1} {LEVEL_LABEL[z.level]}
+            </text>
+            <text class="zone-goal" x={z.start + 14} y="48">
+              {LEVEL_GOAL[z.level]}
+            </text>
+          </a>
+        ) : (
+          <g>
+            <text class="zone-name" x={z.start + 14} y="28">
+              {i + 1} {LEVEL_LABEL[z.level]}
+            </text>
+            <text class="zone-goal" x={z.start + 14} y="48">
+              {LEVEL_GOAL[z.level]}
+            </text>
+          </g>
+        )}
       </g>
     ))}
     {lanes.map((lane) => (
@@ -94,10 +145,10 @@ const dashed = last
         </text>
       </g>
     ))}
-    {dashed && pending.length > 0 && <path class="route pending" d={dashed} />}
+    {dashed && <path class="route pending" d={dashed} />}
     <path class="route" d={route} pathLength="1" />
     {points.map((p, i) => (
-      <a class="station" href={p.href} aria-label={`${p.code} ${p.title}`}>
+      <a class="station" href={p.href} aria-label={`${p.code} ${p.title}`} data-stop-href={p.href}>
         <title>{p.title}</title>
         <circle cx={p.x} cy={p.y} r="9" />
         <text x={p.x} y={p.y + 28}>
@@ -110,47 +161,125 @@ const dashed = last
         )}
       </a>
     ))}
-    {pending.map((p) => (
-      <g class="terminal">
-        <circle cx={p.x} cy={p.y} r="9" />
-        <text x={p.x} y={p.y + 28}>
-          準備中
-        </text>
-      </g>
-    ))}
+    {zones.flatMap((z) =>
+      z.planned.map((p) => (
+        <g class="planned" role="img" aria-label={`予定の駅：${p.title}`}>
+          <title>予定：{p.title}</title>
+          <circle cx={p.x} cy={p.y} r="9" />
+          <text x={p.x} y={p.y + 28}>
+            予定
+          </text>
+        </g>
+      )),
+    )}
+    {zones.flatMap((z) =>
+      z.terminal
+        ? [
+            <g class="terminal">
+              <circle cx={z.terminal.x} cy={z.terminal.y} r="9" />
+              <text x={z.terminal.x} y={z.terminal.y + 28}>
+                準備中
+              </text>
+            </g>,
+          ]
+        : [],
+    )}
   </svg>
-  <figcaption class="hint">横にずらすと、中級・上級まで見られます</figcaption>
+
+  {/* 狭い画面：縦の路線。題まで読め、横にずらさなくてよい */}
+  <ol class="tall" aria-label="学びの路線（読む順）">
+    {zones.map((z, i) => (
+      <>
+        <li class="zone-row">
+          <span class="zone-no">{i + 1}</span>
+          <span class="zone-text">
+            <strong>{LEVEL_LABEL[z.level]}</strong>
+            <span>{LEVEL_GOAL[z.level]}</span>
+          </span>
+          {z.stations.length > 0 && (
+            <a class="zone-all" href={levelHref(z.level)}>
+              {z.stations.length} 本 →
+            </a>
+          )}
+        </li>
+        {z.stations.map((s) => (
+          <li class="stop">
+            <a href={s.href} data-stop-href={s.href}>
+              <span class="dot" aria-hidden="true" />
+              <span class="code">{s.code}</span>
+              <span class="title">{s.title}</span>
+            </a>
+          </li>
+        ))}
+        {z.planned.map((p) => (
+          <li class="stop planned-row">
+            <span class="dot" aria-hidden="true" />
+            <span class="code">予定</span>
+            <span class="title">{p.title}</span>
+          </li>
+        ))}
+        {z.terminal && (
+          <li class="stop planned-row">
+            <span class="dot" aria-hidden="true" />
+            <span class="title">準備中</span>
+          </li>
+        )}
+      </>
+    ))}
+  </ol>
+  {plannedCount > 0 && (
+    <figcaption class="legend">
+      <span class="legend-dot" aria-hidden="true" />
+      点線の駅は、これから書く予定の記事です。
+    </figcaption>
+  )}
 </figure>
+<VisitedMarks />
 
 <style>
   .map {
     margin: 0 0 var(--space-6);
-    padding: var(--space-4) var(--space-6) var(--space-2);
-    overflow-x: auto;
+    padding: var(--space-4) var(--space-6) var(--space-4);
     border-radius: var(--radius-card);
     background: var(--color-band);
   }
 
-  svg {
+  .progress {
+    margin: 0;
+    color: var(--color-on-band-muted);
+    font-size: var(--text-small);
+    text-align: end;
+  }
+
+  .progress strong {
+    color: var(--color-key-on-band);
+    font-size: 1.25rem;
+  }
+
+  .wide {
     display: block;
     width: 100%;
-    min-width: 760px;
     height: auto;
     font-family: var(--font-body);
   }
 
-  .hint {
+  .tall {
     display: none;
+  }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
     color: var(--color-on-band-muted);
     font-size: var(--text-small);
   }
 
-  @media (max-width: 800px) {
-    .hint {
-      display: block;
-      position: sticky;
-      left: 0;
-    }
+  .legend-dot {
+    width: 14px;
+    height: 14px;
+    border: 2px dashed var(--color-on-band-faint);
+    border-radius: var(--radius-pill);
   }
 
   .divider {
@@ -210,7 +339,14 @@ const dashed = last
     transition: r var(--duration-fast) var(--ease-spring);
   }
 
+  /* 読んだ駅は塗る */
+  .station.visited circle {
+    fill: var(--color-key-on-band);
+    stroke: var(--color-key-on-band);
+  }
+
   .station text,
+  .planned text,
   .terminal text {
     fill: var(--color-on-band);
     font: 400 14px var(--font-display);
@@ -220,7 +356,7 @@ const dashed = last
 
   .station .start {
     fill: var(--color-key-on-band);
-    font: 700 12px var(--font-body);
+    font: 700 13px var(--font-body);
   }
 
   .station:hover circle,
@@ -230,11 +366,13 @@ const dashed = last
   }
 
   .station,
+  .planned,
   .terminal {
     animation: appear var(--duration-normal) var(--ease-out-expo) both;
     animation-delay: calc(var(--duration-draw) * 0.5);
   }
 
+  .planned circle,
   .terminal circle {
     fill: var(--color-band);
     stroke: var(--color-on-band-faint);
@@ -242,9 +380,141 @@ const dashed = last
     stroke-dasharray: 4 4;
   }
 
+  .planned text,
   .terminal text {
     fill: var(--color-on-band-muted);
-    font: 700 12px var(--font-body);
+    font: 700 13px var(--font-body);
+  }
+
+  /* 縦の路線（狭い画面） */
+  @media (max-width: 700px) {
+    .map {
+      padding: var(--space-4);
+    }
+
+    .wide {
+      display: none;
+    }
+
+    .tall {
+      display: block;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+  }
+
+  .tall li {
+    position: relative;
+  }
+
+  /* 駅をつなぐ縦の線：通った区間は光る線、予定の区間は点線 */
+  .stop::before {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 9px;
+    inline-size: 4px;
+    background: var(--color-key-on-band);
+    box-shadow: 0 0 6px var(--color-key);
+    content: '';
+  }
+
+  .planned-row::before {
+    inline-size: 0;
+    border-inline-start: 2px dashed var(--color-on-band-faint);
+    background: none;
+    box-shadow: none;
+  }
+
+  .stop a,
+  .planned-row {
+    display: grid;
+    grid-template-columns: 22px 3.5em minmax(0, 1fr);
+    gap: var(--space-2);
+    align-items: center;
+    padding-block: var(--space-2);
+    color: var(--color-on-band);
+    text-decoration: none;
+  }
+
+  .dot {
+    position: relative;
+    width: 18px;
+    height: 18px;
+    margin-inline-start: 2px;
+    border: 4px solid var(--color-on-band);
+    border-radius: var(--radius-pill);
+    background: var(--color-band);
+  }
+
+  .stop a.visited .dot {
+    border-color: var(--color-key-on-band);
+    background: var(--color-key-on-band);
+  }
+
+  .planned-row .dot {
+    border: 2px dashed var(--color-on-band-faint);
+  }
+
+  .stop .code {
+    color: var(--color-key-on-band);
+    font: 400 1rem / 1 var(--font-display);
+    letter-spacing: 0.04em;
+  }
+
+  .planned-row .code,
+  .planned-row .title {
+    color: var(--color-on-band-muted);
+    font-size: var(--text-small);
+  }
+
+  .planned-row .code {
+    font: 700 var(--text-small) var(--font-body);
+  }
+
+  .stop .title {
+    font-size: var(--text-small);
+    font-weight: 700;
+    line-height: 1.5;
+  }
+
+  .zone-row {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+    gap: var(--space-2);
+    align-items: center;
+    padding-block: var(--space-3) var(--space-2);
+  }
+
+  .zone-no {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: var(--radius-pill);
+    background: var(--color-key);
+    color: var(--color-on-band);
+    font: 400 0.875rem / 1 var(--font-display);
+  }
+
+  .zone-text {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-2);
+    align-items: baseline;
+    color: var(--color-on-band-muted);
+    font-size: var(--text-small);
+  }
+
+  .zone-text strong {
+    color: var(--color-on-band);
+    font-size: var(--text-nav);
+  }
+
+  .zone-all {
+    color: var(--color-key-on-band);
+    font-size: var(--text-small);
+    font-weight: 700;
   }
 
   @keyframes draw {
@@ -266,6 +536,7 @@ const dashed = last
   @media (prefers-reduced-motion: reduce) {
     .route,
     .station,
+    .planned,
     .terminal {
       animation: none;
     }

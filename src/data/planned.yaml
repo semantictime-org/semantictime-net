@@ -1,0 +1,14 @@
+# 学びの路線の「予定の駅」：これから書く記事。路線図とレベルのカードに点線の駅で出す（リンクはしない）。
+# 記事を公開したら、ここから消す。level は beginner / intermediate / advanced、product は products.yaml の ID。
+- id: claude-code-subagents
+  level: advanced
+  product: claude-code
+  title: サブエージェントで、調べものと実装を分けて任せる
+- id: claude-code-ci-review
+  level: advanced
+  product: claude-code
+  title: Claude Code を CI で動かし、プルリクエストを自動で見直す
+- id: ai-delegation-design
+  level: advanced
+  product: ai-basics
+  title: AI に任せる仕組みの設計：人が確かめる所を先に決める

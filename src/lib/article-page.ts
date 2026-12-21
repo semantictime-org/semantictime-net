@@ -54,6 +54,10 @@ export interface ArticlePage {
         readonly stops: readonly RouteStop[];
         readonly prev: RouteStop | undefined;
         readonly next: (RouteStop & { readonly description: string }) | undefined;
+        /** 路線の終点のとき、この先の予定の駅（src/data/planned.yaml の最初の 1 つ） */
+        readonly upcoming:
+          | { readonly title: string; readonly levelLabel: string; readonly productName: string }
+          | undefined;
       }
     | undefined;
   readonly headings: readonly MarkdownHeading[];
