@@ -172,10 +172,13 @@ test('ホームは検証日と状態を見せる（公開日ではなく）', as
   await expect(page.getByRole('list', { name: '検証の状況' })).toContainText('見直しが必要');
 });
 
-test('ホームの冒頭は、各社の使い方と変化をまとめるサイトだと伝える', async ({ page }) => {
+test('ホームの冒頭は、初級から上級まで AI の使い方を体系的に学べるサイトだと伝える', async ({
+  page,
+}) => {
   await page.goto('/');
-  await expect(page.locator('h1')).toHaveText('AI の使い方と変化を、ひとつの場所で。');
-  await expect(page).toHaveTitle('AI の使い方と変化を、ひとつの場所で | semantictime.net');
+  await expect(page.locator('h1')).toHaveText('AI の使い方を、はじめてから使いこなしまで。');
+  await expect(page).toHaveTitle('AI の使い方を、はじめてから使いこなしまで | semantictime.net');
+  await expect(page.locator('.hero .lead')).toContainText('初級・中級・上級の順に体系的に');
 });
 
 test('製品のハブは読者向けの言葉で書き、作る側の決まりを出さない', async ({ page }) => {
