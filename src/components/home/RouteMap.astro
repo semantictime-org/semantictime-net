@@ -1,0 +1,273 @@
+---
+// ホームの「学びの路線図」（DESIGN.md の Motion「路線の青い1本が描かれ、駅が現れる」）。
+// 記事を駅にし、読む順に 1 本の線でつなぐ。横は初級 → 中級 → 上級、縦は製品の線路。
+// 記事のデータから描くので、記事を足せば駅が増える。記事のないレベルは点線と「準備中」の終点。
+import { LEVEL_GOAL, LEVEL_LABEL, levelHref } from '../../lib/article-view';
+import type { Level } from '../../lib/taxonomy';
+
+interface Station {
+  readonly href: string;
+  readonly title: string;
+  readonly code: string;
+  readonly lane: string;
+}
+
+interface Props {
+  readonly steps: readonly { readonly level: Level; readonly stations: readonly Station[] }[];
+  /** 線路の順（製品の順） */
+  readonly lanes: readonly string[];
+}
+
+const { steps, lanes } = Astro.props;
+
+const W = 1184;
+const LABEL_W = 132;
+const TOP = 104;
+const LANE_GAP = 52;
+// 段の名前と説明が隣の段に重ならない最小の幅（駅 2 つ分）
+const MIN_SLOTS = 2;
+const H = TOP + (lanes.length - 1) * LANE_GAP + 44;
+const slots = steps.reduce((n, s) => n + Math.max(s.stations.length, MIN_SLOTS), 0);
+const slotW = (W - LABEL_W - 16) / slots;
+const laneY = (lane: string) => TOP + Math.max(lanes.indexOf(lane), 0) * LANE_GAP;
+
+let slot = 0;
+let lastY = TOP;
+const zones = steps.map((step) => {
+  const start = LABEL_W + slot * slotW;
+  const stations = step.stations.map((s, i) => {
+    const pad = (Math.max(step.stations.length, MIN_SLOTS) - step.stations.length) / 2;
+    const x = LABEL_W + (slot + pad + i + 0.5) * slotW;
+    lastY = laneY(s.lane);
+    return { ...s, x, y: lastY };
+  });
+  const terminal =
+    stations.length === 0 ? { x: LABEL_W + (slot + MIN_SLOTS / 2) * slotW, y: lastY } : undefined;
+  slot += Math.max(step.stations.length, MIN_SLOTS);
+  return { ...step, start, end: LABEL_W + slot * slotW, stations, terminal };
+});
+
+// 地下鉄の路線図のように、水平と 45° だけで折れる線
+const leg = (a: { x: number; y: number }, b: { x: number; y: number }) => {
+  const dy = b.y - a.y;
+  const bend = b.x - Math.abs(dy) - slotW * 0.2;
+  return dy === 0 || bend <= a.x
+    ? `L${b.x} ${b.y}`
+    : `L${bend} ${a.y} L${bend + Math.abs(dy)} ${b.y} L${b.x} ${b.y}`;
+};
+const points = zones.flatMap((z) => z.stations);
+const first = points[0];
+const route = first
+  ? `M${LABEL_W - 8} ${first.y} ` + points.map((p, i) => leg(points[i - 1] ?? first, p)).join(' ')
+  : '';
+const last = points.at(-1);
+const pending = zones.flatMap((z) => (z.terminal ? [z.terminal] : []));
+const dashed = last
+  ? `M${last.x} ${last.y} ` + pending.map((p, i) => leg(pending[i - 1] ?? last, p)).join(' ')
+  : '';
+---
+
+<figure class="map" data-route-map>
+  <svg
+    viewBox={`0 0 ${W} ${H}`}
+    role="group"
+    aria-label="学びの路線図：初級から上級まで、記事を読む順につないだ図"
+  >
+    {zones.map((z, i) => (
+      <g class="zone">
+        {i > 0 && <line class="divider" x1={z.start} x2={z.start} y1="8" y2={H - 8} />}
+        <a href={levelHref(z.level)}>
+          <text class="zone-name" x={z.start + 14} y="28">
+            {i + 1} {LEVEL_LABEL[z.level]}
+          </text>
+          <text class="zone-goal" x={z.start + 14} y="48">
+            {LEVEL_GOAL[z.level]}
+          </text>
+        </a>
+      </g>
+    ))}
+    {lanes.map((lane) => (
+      <g class="lane">
+        <line x1={LABEL_W - 8} x2={W - 8} y1={laneY(lane)} y2={laneY(lane)} />
+        <text x="0" y={laneY(lane) + 5}>
+          {lane}
+        </text>
+      </g>
+    ))}
+    {dashed && pending.length > 0 && <path class="route pending" d={dashed} />}
+    <path class="route" d={route} pathLength="1" />
+    {points.map((p, i) => (
+      <a class="station" href={p.href} aria-label={`${p.code} ${p.title}`}>
+        <title>{p.title}</title>
+        <circle cx={p.x} cy={p.y} r="9" />
+        <text x={p.x} y={p.y + 28}>
+          {p.code}
+        </text>
+        {i === 0 && (
+          <text class="start" x={p.x} y={p.y - 18}>
+            ここから
+          </text>
+        )}
+      </a>
+    ))}
+    {pending.map((p) => (
+      <g class="terminal">
+        <circle cx={p.x} cy={p.y} r="9" />
+        <text x={p.x} y={p.y + 28}>
+          準備中
+        </text>
+      </g>
+    ))}
+  </svg>
+  <figcaption class="hint">横にずらすと、中級・上級まで見られます</figcaption>
+</figure>
+
+<style>
+  .map {
+    margin: 0 0 var(--space-6);
+    padding: var(--space-4) var(--space-6) var(--space-2);
+    overflow-x: auto;
+    border-radius: var(--radius-card);
+    background: var(--color-band);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    min-width: 760px;
+    height: auto;
+    font-family: var(--font-body);
+  }
+
+  .hint {
+    display: none;
+    color: var(--color-on-band-muted);
+    font-size: var(--text-small);
+  }
+
+  @media (max-width: 800px) {
+    .hint {
+      display: block;
+      position: sticky;
+      left: 0;
+    }
+  }
+
+  .divider {
+    stroke: var(--color-band-rule);
+    stroke-dasharray: 4 6;
+  }
+
+  .zone-name {
+    fill: var(--color-on-band);
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .zone-goal {
+    fill: var(--color-on-band-muted);
+    font-size: 13px;
+  }
+
+  .zone a:hover .zone-name {
+    fill: var(--color-key-on-band);
+  }
+
+  .lane line {
+    stroke: var(--color-band-rule);
+    stroke-width: 1;
+  }
+
+  .lane text {
+    fill: var(--color-on-band-muted);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .route {
+    fill: none;
+    stroke: var(--color-key-on-band);
+    stroke-width: 6;
+    filter: drop-shadow(0 0 6px var(--color-key));
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    animation: draw var(--duration-draw) var(--ease-out-expo) both;
+  }
+
+  .route.pending {
+    stroke: var(--color-on-band-faint);
+    filter: none;
+    stroke-width: 3;
+    stroke-dasharray: 6 8;
+    animation: none;
+  }
+
+  .station circle {
+    fill: var(--color-band);
+    stroke: var(--color-on-band);
+    stroke-width: 4;
+    transition: r var(--duration-fast) var(--ease-spring);
+  }
+
+  .station text,
+  .terminal text {
+    fill: var(--color-on-band);
+    font: 400 14px var(--font-display);
+    letter-spacing: 0.04em;
+    text-anchor: middle;
+  }
+
+  .station .start {
+    fill: var(--color-key-on-band);
+    font: 700 12px var(--font-body);
+  }
+
+  .station:hover circle,
+  .station:focus-visible circle {
+    r: 13;
+    fill: var(--color-key-on-band);
+  }
+
+  .station,
+  .terminal {
+    animation: appear var(--duration-normal) var(--ease-out-expo) both;
+    animation-delay: calc(var(--duration-draw) * 0.5);
+  }
+
+  .terminal circle {
+    fill: var(--color-band);
+    stroke: var(--color-on-band-faint);
+    stroke-width: 2;
+    stroke-dasharray: 4 4;
+  }
+
+  .terminal text {
+    fill: var(--color-on-band-muted);
+    font: 700 12px var(--font-body);
+  }
+
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .route,
+    .station,
+    .terminal {
+      animation: none;
+    }
+  }
+</style>

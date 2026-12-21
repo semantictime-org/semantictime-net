@@ -1,6 +1,8 @@
 ---
 // ニュースの一覧（/news/）。新しい順。同じ日なら ID の逆順（新しい週が先）。
 // 1 本ずつカードにし、変わった製品を札で並べる（どの製品の話かを、題を読む前に見せる）。
+// 一覧の下に「変更の記録」の帯（2026-12-21 にホームから移した。ホームは学ぶ記事を主役にする）。
+import ChangelogBand from '../../components/home/ChangelogBand.astro';
 import PageHero from '../../components/page/PageHero.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { articleHref, ROUTES } from '../../lib/article-view';
@@ -8,12 +10,21 @@ import { toJstDate } from '../../lib/dates';
 import { publishedArticles } from '../../queries/articles';
 import { loadCatalog } from '../../queries/catalog';
 import { productDirectory } from '../../queries/directory';
+import { changeFlow, vendorActivity } from '../../lib/home';
+import {
+  checkedLabel,
+  loadJudgments,
+  loadUpstream,
+  relatedFor,
+  upstreamFor,
+} from '../../queries/upstream';
 
 const TITLE = 'ニュース';
 const LEAD = '各社の公式の変更のうち、知っておきたいものを一次情報で確かめて載せています。';
 
 // 札はホームの「会社と製品」と同じ順（会社の order → 分野）にそろえ、カードどうしで見比べられるようにする
-const products = productDirectory(await loadCatalog()).flatMap((g) => g.products);
+const catalog = await loadCatalog();
+const products = productDirectory(catalog).flatMap((g) => g.products);
 const news = (await publishedArticles())
   .filter((a) => a.data.type === 'news')
   .toSorted(
@@ -30,6 +41,39 @@ const news = (await publishedArticles())
       .filter((p) => a.data.changes?.some((c) => c.product.id === p.id))
       .map((p) => p.name),
   }));
+
+// 変更の記録の帯：会社ごとの直近の変更と、公開中の記事への影響。取得していないビルドでは出さない
+const CHANGELOG_DAYS = 7;
+const listed = [...catalog.summaryById.values()].filter((a) => a.entry.data.type !== 'landing');
+const upstream = await loadUpstream();
+const relatedIds = (await Promise.all(listed.map((a) => relatedFor(a.entry))))
+  .flatMap((items) => items ?? [])
+  .map((i) => i.id);
+const reverify = (await Promise.all(listed.map((a) => upstreamFor(a.entry)))).filter(
+  (u) => u?.state === 'action',
+).length;
+const activity =
+  upstream.checkedAt &&
+  vendorActivity(
+    catalog.vendors
+      .toSorted((a, b) => a.data.order - b.data.order)
+      .map((v) => ({ id: v.id, name: v.data.name, changelogs: v.data.changelogs })),
+    upstream.sources,
+    upstream.items,
+    toJstDate(upstream.checkedAt),
+    CHANGELOG_DAYS,
+  );
+const changelog = upstream.checkedAt &&
+  activity && {
+    checkedLabel: checkedLabel(upstream.checkedAt),
+    vendors: activity,
+    flow: changeFlow({
+      recent: activity.reduce((sum, v) => sum + v.count, 0),
+      relatedIds,
+      judged: new Set(loadJudgments().keys()),
+      reverify,
+    }),
+  };
 const crumbs = [{ label: 'ホーム', href: ROUTES.home }, { label: TITLE }];
 ---
 
@@ -62,6 +106,7 @@ const crumbs = [{ label: 'ホーム', href: ROUTES.home }, { label: TITLE }];
       </ol>
     )}
   </div>
+  {changelog && <ChangelogBand days={CHANGELOG_DAYS} {...changelog} />}
 </BaseLayout>
 
 <style>

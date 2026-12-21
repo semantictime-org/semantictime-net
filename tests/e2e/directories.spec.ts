@@ -34,13 +34,3 @@ test('連載の一覧は説明と回数を出し、公開済みの回がある�
   );
   await expect(page.locator('[data-series="ai-glossary"]')).toContainText('準備中');
 });
-
-test('ホームの右の列から、一覧のページへ移れる', async ({ page }) => {
-  await page.goto('/');
-  await expect(
-    page.locator('#vendors').getByRole('link', { name: 'すべての製品 →' }),
-  ).toHaveAttribute('href', '/products/');
-  await expect(
-    page.locator('#series').getByRole('link', { name: 'すべての連載 →' }),
-  ).toHaveAttribute('href', '/series/');
-});

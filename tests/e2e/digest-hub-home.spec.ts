@@ -106,40 +106,6 @@ test.describe('JS が無効のとき', () => {
   });
 });
 
-test('ホームは新しい順：トップに 3 本、残りは公開日ごとに並ぶ', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.locator('[data-top] .title')).toHaveText([
-    '第46週の公式の変更',
-    'Claude のプランの選び方',
-    'Codex CLI を入れて最初の作業を頼む',
-  ]);
-  await expect(page.locator('[data-river] h3')).toHaveText(['10月2日(金)', '9月1日(火)']);
-  await expect(page.locator('[data-river] li').first()).toContainText('CC07');
-  await expect(page.locator('[data-river] li').first()).toContainText(
-    'Hooks で保存のたびに整形する',
-  );
-});
-
-test('T317: 記事のある会社は order の順に並び、製品はハブへリンクする', async ({ page }) => {
-  await page.goto('/');
-  // 記事のある会社だけを order の順に。記事のない製品は「準備中」に 1 行でたたむ
-  await expect(page.locator('#vendors h3')).toHaveText(['Anthropic', 'OpenAI']);
-  await expect(page.locator('#vendors .pending')).toContainText('製品は準備中');
-  const vendors = page.locator('#vendors');
-  await expect(vendors.getByRole('link', { name: /Claude Code/ })).toHaveAttribute(
-    'href',
-    '/claude-code/',
-  );
-  await expect(vendors.getByRole('link', { name: /Gemini/ })).toHaveCount(0);
-});
-
-test('連載の欄から連載のページへ行ける', async ({ page }) => {
-  await page.goto('/');
-  await expect(
-    page.locator('#series').getByRole('link', { name: /はじめての Claude Code/ }),
-  ).toHaveAttribute('href', '/series/claude-code-first-steps/');
-});
-
 test('製品のハブは記事を並べ、記事番号でリンクする', async ({ page }) => {
   await page.goto('/claude-code/');
   await expect(page.locator('h1')).toHaveText('Claude Code の使い方');
@@ -161,15 +127,6 @@ test('製品のハブの英字見出しは製品 ID から作る（日本語を�
 }) => {
   await page.goto('/claude-app/');
   await expect(page.locator('p.en').first()).toHaveText('CLAUDE APP');
-});
-
-test('ホームは検証日と状態を見せる（公開日ではなく）', async ({ page }) => {
-  await page.goto('/');
-  const first = page.locator('[data-top] li').first();
-  await expect(first).toContainText('出典確認 2026-11-14');
-  await expect(page.locator('[data-top] li').nth(1)).toContainText('検証');
-  await expect(page.locator('[data-top] li').nth(1).locator('.pill')).toBeVisible();
-  await expect(page.getByRole('list', { name: '検証の状況' })).toContainText('見直しが必要');
 });
 
 test('ホームの冒頭は、初級から上級まで AI の使い方を体系的に学べるサイトだと伝える', async ({
@@ -201,54 +158,21 @@ test('ニュースは「今週はこの3つ」→ 本文（要点）→ 製品�
   expect(pickerY).toBeLessThan(tableY);
 });
 
-test('ホームの帯に扱う製品、下に公式の変更の帯を出す（帯を低くするため、検証票は帯に重ねない）', async ({
-  page,
-}) => {
-  await page.goto('/');
-  await expect(page.locator('.hero-ticket')).toHaveCount(0);
-  await expect(page.getByRole('list', { name: '扱う製品' })).toContainText('Claude Code');
-
-  const band = page.getByRole('region', { name: '変わった、そのあと。' });
-  await expect(band).toContainText('直近 7 日に');
-  await expect(band.getByRole('row').nth(1)).toContainText('Anthropic');
-});
-
 test('狭い画面の新着：状態の札は題の下（2列目）に置き、日付を途中で折り返さない', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  const item = page.locator('[data-river] li a').first();
+  const item = page.locator('[data-new] li a').first();
   const [text, pill] = await Promise.all([
     item.locator('.text').boundingBox(),
     item.locator('.pill').boundingBox(),
   ]);
   expect(Math.round(pill?.x ?? 0)).toBe(Math.round(text?.x ?? -1));
   const heights = await page
-    .locator('[data-river] .meta .nb')
+    .locator('[data-new] .meta .nb')
     .evaluateAll((spans) => spans.map((s) => s.getClientRects().length));
   for (const lines of heights) expect(lines).toBe(1);
-});
-
-test('ホームの「目的から探す」：アイコンのカードが行き先と本数を示し、狭い画面では 2 列', async ({
-  page,
-}) => {
-  await page.goto('/');
-  const cards = page.locator('[data-goals] a');
-  expect(await cards.count()).toBeGreaterThan(0);
-  for (const card of await cards.all()) {
-    await expect(card.locator('svg')).toBeVisible();
-    await expect(card).toContainText(/記事 [1-9]\d* 本/);
-    const href = await card.getAttribute('href');
-    expect((await page.request.get(href ?? '')).status()).toBe(200);
-  }
-
-  await page.setViewportSize({ width: 390, height: 844 });
-  const columns = await page
-    .locator('[data-goals]')
-    .evaluate((ul) => getComputedStyle(ul).gridTemplateColumns.split(' ').length);
-  expect(columns).toBe(2);
-  await expect(page.locator('[data-goals] .goal-desc').first()).toBeHidden();
 });
 
 test('ニュースの一覧はカード：変わった製品を札で並べ、狭い画面では 1 列', async ({ page }) => {
@@ -310,4 +234,99 @@ test('ホームの「レベルの順に学ぶ」：初級・中級・上級の3�
     .click();
   await expect(page).toHaveURL(/\/level\/advanced\/$/);
   await expect(page.locator('[data-level-list] li')).toHaveCount(1);
+});
+
+test('ホームは入口を絞る：主ボタンは初級の 1 本目へ、右の列・目的のカード・変更の帯は置かない', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const first = await page
+    .locator('[data-road] > li')
+    .first()
+    .locator('ul a')
+    .first()
+    .getAttribute('href');
+  await expect(page.getByRole('link', { name: '初級の1本目から読む →' })).toHaveAttribute(
+    'href',
+    first ?? '',
+  );
+  await expect(page.locator('main aside')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: '目的から探す' })).toHaveCount(0);
+  await expect(page.getByRole('region', { name: '変わった、そのあと。' })).toHaveCount(0);
+});
+
+test('ホームの「製品から探す」：記事のある製品だけをハブへつなぐ', async ({ page }) => {
+  await page.goto('/');
+  const products = page.locator('[data-products]');
+  await expect(products.getByRole('link', { name: /Claude Code/ })).toHaveAttribute(
+    'href',
+    '/claude-code/',
+  );
+  await expect(products.getByRole('link', { name: /Gemini/ })).toHaveCount(0);
+  for (const card of await products.locator('a').all()) {
+    await expect(card).toContainText(/記事 [1-9]\d* 本/);
+  }
+});
+
+test('ホームの「新しい記事」：ニュースを入れず、検証日と状態を見せ、全件へつなぐ', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const items = page.locator('[data-new] li');
+  expect(await items.count()).toBeLessThanOrEqual(4);
+  await expect(page.locator('[data-new]')).not.toContainText('第46週');
+  await expect(items.first()).toContainText(/検証|出典確認/);
+  await expect(items.first().locator('.pill')).toBeVisible();
+  await expect(
+    page.locator('[data-new]').getByRole('link', { name: '記事をすべて見る →' }),
+  ).toHaveAttribute('href', '/archive/');
+});
+
+test('ホームの最後に、いちばん新しいニュースを 1 行だけ置く', async ({ page }) => {
+  await page.goto('/');
+  const news = page.locator('[data-news]');
+  await expect(news.getByRole('link', { name: '第46週の公式の変更' })).toBeVisible();
+  await expect(news).toContainText('変更 3 件');
+  await expect(news.getByRole('link', { name: 'ニュースの一覧 →' })).toHaveAttribute(
+    'href',
+    '/news/',
+  );
+});
+
+test('ニュースの一覧の下に、公式の変更の帯を出す', async ({ page }) => {
+  await page.goto('/news/');
+  const band = page.getByRole('region', { name: '変わった、そのあと。' });
+  await expect(band).toContainText('直近 7 日に');
+  await expect(band.getByRole('row').nth(1)).toContainText('Anthropic');
+});
+
+test('学びの路線図：記事を駅にして読む順につなぎ、最初の駅は主ボタンと同じ記事、記事のないレベルは準備中', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const map = page.locator('[data-route-map]');
+  const stations = map.locator('a.station');
+  // 駅の数は、レベルの段に並ぶ記事の数と同じ（ニュースは入れない）
+  const total = await page
+    .locator('[data-road] .road-all')
+    .evaluateAll((links) =>
+      links.reduce((n, a) => n + Number(/(\d+) 本/.exec(a.textContent ?? '')?.[1] ?? 0), 0),
+    );
+  await expect(stations).toHaveCount(total);
+  await expect(map).not.toContainText('第46週');
+  const cta = await page.getByRole('link', { name: '初級の1本目から読む →' }).getAttribute('href');
+  await expect(stations.first()).toHaveAttribute('href', cta ?? '');
+  await expect(map.locator('.terminal')).toHaveCount(
+    await page.locator('[data-road] > li.soon').count(),
+  );
+});
+
+test('狭い画面でも、路線図はページを横にはみ出させない', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const [scroll, inner] = await page.evaluate(() => [
+    document.scrollingElement?.scrollWidth ?? 0,
+    window.innerWidth,
+  ]);
+  expect(scroll).toBeLessThanOrEqual(inner);
 });
