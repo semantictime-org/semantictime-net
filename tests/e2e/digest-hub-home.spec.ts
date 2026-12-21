@@ -330,3 +330,42 @@ test('狭い画面でも、路線図はページを横にはみ出させない',
   ]);
   expect(scroll).toBeLessThanOrEqual(inner);
 });
+
+test('記事の冒頭に学びの路線、最後に次の駅：レベルの一覧と同じ読む順でつなぐ', async ({ page }) => {
+  await page.goto('/level/beginner/');
+  const hrefs = await page
+    .locator('[data-level-list] a.row')
+    .evaluateAll((links) => links.map((a) => a.getAttribute('href') ?? ''));
+  expect(hrefs.length).toBeGreaterThanOrEqual(2);
+  // 読む順の一覧は、左に路線の線と駅の丸
+  await expect(page.locator('[data-level-list] a.row .rail')).toHaveCount(hrefs.length);
+
+  await page.goto(hrefs[0] ?? '/');
+  const strip = page.getByRole('navigation', { name: '学びの路線' });
+  await expect(strip).toContainText('1 / ');
+  await expect(strip.locator('[aria-current="step"]')).toHaveCount(1);
+  await expect(page.locator('[data-next-stop]')).toHaveAttribute('href', hrefs[1] ?? '');
+});
+
+test('ニュースの記事には学びの路線を出さない', async ({ page }) => {
+  await page.goto('/news/week-46/');
+  await expect(page.locator('[data-route-strip]')).toHaveCount(0);
+  await expect(page.locator('[data-next-stop]')).toHaveCount(0);
+});
+
+test('記事の最後の案内は、次の駅と同じ記事を連載の回や同じ製品の記事に重ねない', async ({
+  page,
+}) => {
+  for (const level of ['beginner', 'intermediate']) {
+    await page.goto(`/level/${level}/`);
+    const hrefs = await page
+      .locator('[data-level-list] a.row')
+      .evaluateAll((links) => links.map((a) => a.getAttribute('href') ?? ''));
+    for (const href of hrefs) {
+      await page.goto(href);
+      const nav = page.getByRole('navigation', { name: '次に読む' });
+      const next = await nav.locator('[data-next-stop]').getAttribute('href');
+      await expect(nav.locator(`a[href="${next}"]`)).toHaveCount(1);
+    }
+  }
+});

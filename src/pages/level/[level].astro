@@ -48,7 +48,7 @@ const crumbs = [{ label: 'ホーム', href: ROUTES.home }, { label: LEVEL_LABEL[
     <ol class="list" data-level-list>
       {articles.map((a) => (
         <li>
-          <ArticleRow article={a} />
+          <ArticleRow article={a} route />
         </li>
       ))}
     </ol>

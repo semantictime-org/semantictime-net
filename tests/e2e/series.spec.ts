@@ -21,12 +21,17 @@ test('公開済みの記事がない連載のページは作らない', async ({
   expect(res?.status()).toBe(404);
 });
 
-test('記事の最後に、連載の前後の回へのリンクを出す', async ({ page }) => {
+test('記事の最後に、連載の前後の回へのリンクを出す（次の駅と同じ記事なら、次の駅のカードだけ）', async ({
+  page,
+}) => {
   await page.goto('/claude-code/hooks-format/');
   const nav = page.getByRole('navigation', { name: '次に読む' });
-  await expect(
-    nav.getByRole('link', { name: /前の回.*settings\.json の設定項目/ }),
-  ).toHaveAttribute('href', '/claude-code/settings-reference/');
+  // 連載の前の回（settings.json の設定項目）は、学びの路線の次の駅でもあるので、次の駅のカードで案内する
+  await expect(nav.locator('[data-next-stop]')).toHaveAttribute(
+    'href',
+    '/claude-code/settings-reference/',
+  );
+  await expect(nav.locator('a[href="/claude-code/settings-reference/"]')).toHaveCount(1);
   await expect(nav.getByRole('link', { name: /次の回/ })).toHaveCount(0);
 
   await page.goto('/claude-code/settings-reference/');
@@ -35,7 +40,9 @@ test('記事の最後に、連載の前後の回へのリンクを出す', async
   ).toHaveAttribute('href', '/claude-code/hooks-format/');
 });
 
-test('案内する記事がなければ、案内の欄を出さない', async ({ page }) => {
+test('連載も同じ製品の記事もなければ、案内は学びの路線の次の駅だけ', async ({ page }) => {
   await page.goto('/codex/setup/');
-  await expect(page.getByRole('navigation', { name: '次に読む' })).toHaveCount(0);
+  const nav = page.getByRole('navigation', { name: '次に読む' });
+  await expect(nav.locator('[data-next-stop]')).toHaveCount(1);
+  await expect(nav.locator('.series, .related')).toHaveCount(0);
 });

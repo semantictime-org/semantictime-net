@@ -45,6 +45,27 @@ export interface ArticlePage {
     readonly next: NavLink | undefined;
     readonly related: readonly NavLink[];
   };
+  /** 学びの路線（ホームの路線図と同じ読む順）。ニュースと製品のハブは路線に入れないので undefined */
+  readonly route:
+    | {
+        readonly index: number;
+        readonly total: number;
+        /** 今の駅の前後（冒頭の帯に出す） */
+        readonly stops: readonly RouteStop[];
+        readonly prev: RouteStop | undefined;
+        readonly next: (RouteStop & { readonly description: string }) | undefined;
+      }
+    | undefined;
   readonly headings: readonly MarkdownHeading[];
   readonly seo: SeoArticle;
+}
+
+export interface RouteStop {
+  /** 駅名（AI01・CC03 …） */
+  readonly code: string;
+  readonly href: string;
+  readonly title: string;
+  readonly levelLabel: string;
+  /** 今の駅からの距離（前は負、次は正） */
+  readonly offset: number;
 }

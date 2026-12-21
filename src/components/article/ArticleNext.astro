@@ -1,22 +1,59 @@
 ---
-// 記事の最後の案内：連載の前後の回と、同じ製品の記事。どちらもなければ何も出さない。
+// 記事の最後の案内：学びの路線の「次の駅」（大きなカード）、連載の前後の回、同じ製品の記事。どれもなければ何も出さない。
 import type { ArticlePage, NavLink } from '../../lib/article-page';
 
 interface Props {
   nav: ArticlePage['nav'];
   series: ArticlePage['series'];
+  route: ArticlePage['route'];
 }
 
-const { nav, series } = Astro.props;
+const { nav, series, route } = Astro.props;
+// 次の駅と同じ記事は、連載の回や同じ製品の記事に重ねて出さない（同じ行き先の入口を増やさない）
+const routeNext = route?.next?.href;
 const steps = [
-  ...(nav.prev ? [{ dir: 'prev', label: '← 前の回', link: nav.prev }] : []),
-  ...(nav.next ? [{ dir: 'next', label: '次の回 →', link: nav.next }] : []),
+  ...(nav.prev && nav.prev.href !== routeNext
+    ? [{ dir: 'prev', label: '← 前の回', link: nav.prev }]
+    : []),
+  ...(nav.next && nav.next.href !== routeNext
+    ? [{ dir: 'next', label: '次の回 →', link: nav.next }]
+    : []),
 ] satisfies { dir: string; label: string; link: NavLink }[];
-const isEmpty = steps.length === 0 && nav.related.length === 0;
+const related = nav.related.filter((r) => r.href !== routeNext);
+const isEmpty = steps.length === 0 && related.length === 0 && !route;
 ---
 
 {!isEmpty && (
   <nav class="read-next" aria-label="次に読む" data-pagefind-ignore>
+    {route?.next ? (
+      <a class="next-stop" href={route.next.href} data-next-stop>
+        <span class="rail" aria-hidden="true">
+          <span class="here" />
+          <span class="line" />
+          <span class="there" />
+        </span>
+        <span class="label">次の駅 · {route.next.levelLabel}</span>
+        <span class="code">{route.next.code}</span>
+        <span class="text">
+          <span class="title">{route.next.title}</span>
+          <span class="desc">{route.next.description}</span>
+        </span>
+        <span class="go">次の駅へ進む →</span>
+      </a>
+    ) : (
+      route && (
+        <a class="next-stop end" href="/#road-title" data-next-stop>
+          <span class="label">
+            ここが今の終点（{route.index + 1} / {route.total} 駅）
+          </span>
+          <span class="text">
+            <span class="title">この先の駅は準備中です</span>
+            <span class="desc">学びの路線図で、ほかのレベルと製品の記事を見られます。</span>
+          </span>
+          <span class="go">路線図を見る →</span>
+        </a>
+      )
+    )}
     {steps.length > 0 && (
       <div class="series">
         {series && (
@@ -36,11 +73,11 @@ const isEmpty = steps.length === 0 && nav.related.length === 0;
         </ul>
       </div>
     )}
-    {nav.related.length > 0 && (
+    {related.length > 0 && (
       <div class="related">
         <p class="caption">同じ製品の記事</p>
         <ul>
-          {nav.related.map((r) => (
+          {related.map((r) => (
             <li>
               <a href={r.href}>
                 {r.station && <span class="station">{r.station}</span>}
@@ -59,6 +96,96 @@ const isEmpty = steps.length === 0 && nav.related.length === 0;
     display: grid;
     gap: var(--space-8);
     margin-block-start: var(--space-10);
+  }
+
+  /* 次の駅：路線図と同じ黒い面に、光る線で今の駅とつなぐ */
+  .next-stop {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-2) var(--space-6);
+    align-items: center;
+    padding: var(--space-6) var(--space-8);
+    border-radius: var(--radius-card);
+    background: var(--color-band);
+    color: var(--color-on-band);
+    text-decoration: none;
+  }
+
+  .next-stop .rail,
+  .next-stop .label,
+  .next-stop .go {
+    grid-column: 1 / -1;
+  }
+
+  .rail {
+    display: flex;
+    align-items: center;
+    max-width: 16rem;
+  }
+
+  .rail .here,
+  .rail .there {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    border: 3px solid var(--color-key-on-band);
+    border-radius: var(--radius-pill);
+  }
+
+  .rail .here {
+    background: var(--color-key-on-band);
+  }
+
+  .rail .line {
+    flex: 1;
+    height: 4px;
+    background: var(--color-key-on-band);
+    box-shadow: 0 0 8px var(--color-key);
+  }
+
+  .next-stop .label {
+    color: var(--color-on-band-muted);
+    font-size: var(--text-small);
+    font-weight: 700;
+  }
+
+  .next-stop .code {
+    color: var(--color-key-on-band);
+    font: 400 3rem / 1 var(--font-display);
+    letter-spacing: var(--tracking-display);
+  }
+
+  .next-stop .text {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .next-stop .title {
+    font-size: var(--text-lead);
+  }
+
+  .next-stop .desc {
+    color: var(--color-on-band-muted);
+    font-size: var(--text-small);
+    line-height: 1.7;
+  }
+
+  .next-stop .go {
+    justify-self: end;
+    color: var(--color-key-on-band);
+    font-weight: 700;
+  }
+
+  .next-stop:hover .there {
+    background: var(--color-key-on-band);
+  }
+
+  .next-stop:hover .go {
+    text-decoration: underline;
+  }
+
+  .next-stop.end .text {
+    grid-column: 1 / -1;
   }
 
   .caption {
