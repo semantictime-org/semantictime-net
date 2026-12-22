@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page, type Request } from '@playwright/test';
 
 const TEMPLATES = [
@@ -132,9 +133,13 @@ test('T064・T051: sitemap に 404 と下書きが含まれない', async ({ req
 test('sitemap の記事には、最後に変えた日（検証日と公開日の新しいほう）を lastmod で付ける', async ({
   request,
 }) => {
+  // sitemap は本物の記事の日付を使う。検証日を変えても落ちないよう、記事から読む
+  const article = readFileSync('src/content/articles/claude-code/hooks-format.mdx', 'utf8');
+  const verifiedAt = /^verifiedAt: (.+)$/m.exec(article)?.[1] ?? '';
+  expect(verifiedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   const sitemap = await (await request.get('/sitemap-0.xml')).text();
   expect(sitemap).toContain(
-    '<loc>https://semantictime.net/claude-code/hooks-format/</loc><lastmod>2026-12-21T00:00:00.000Z</lastmod>',
+    `<loc>https://semantictime.net/claude-code/hooks-format/</loc><lastmod>${verifiedAt}T00:00:00.000Z</lastmod>`,
   );
 });
 
