@@ -35,6 +35,7 @@ export interface ArticlePage {
   readonly crumbs: readonly Crumb[];
   readonly record: VerificationRecord;
   readonly versions: readonly string[];
+  readonly aiAssisted: boolean;
   readonly banner:
     { readonly status: BannerStatus; readonly features: readonly string[] } | undefined;
   readonly history: readonly HistoryRow[];

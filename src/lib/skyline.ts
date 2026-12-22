@@ -93,3 +93,24 @@ export const skyline = (
   );
   return { towers, town, y: GROUND + 10 };
 };
+
+/** フッターの上に立つ、横に長い街の影。建物の輪郭と、灯りのついた窓だけを返す */
+export const HORIZON_WIDTH = 1600;
+export const HORIZON_HEIGHT = 120;
+export const horizon = (): { readonly walls: string; readonly lit: string } => {
+  const next = random(20261223);
+  // 地面。建物の隙間が足もとまで抜けて柵に見えないようにする
+  let walls = `M0 ${HORIZON_HEIGHT - 14}h${HORIZON_WIDTH}v14H0z`;
+  let lit = '';
+  for (let x = 0; x < HORIZON_WIDTH;) {
+    const w = 26 + Math.round(next() * 26);
+    // 左から右へ、街が少しずつ高くなる（初級 → 上級）
+    const h = Math.round(18 + (0.35 + (0.65 * x) / HORIZON_WIDTH) * next() * 92);
+    const top = HORIZON_HEIGHT - h;
+    walls += `M${x} ${HORIZON_HEIGHT}V${top}h${w}V${HORIZON_HEIGHT}z`;
+    for (let y = top + 8; y < HORIZON_HEIGHT - 8; y += 12)
+      for (let c = x + 6; c < x + w - 8; c += 10) if (next() < 0.26) lit += `M${c} ${y}h4v5h-4z`;
+    x += w + (next() < 0.25 ? 6 : 0);
+  }
+  return { walls, lit };
+};

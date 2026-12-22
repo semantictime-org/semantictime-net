@@ -164,6 +164,7 @@ const page: ArticlePage = {
     upstream,
   ),
   versions,
+  aiAssisted: data.aiAssisted !== 'none',
   banner: banner && {
     status: banner,
     features: features.filter((f) => f.data.status === banner).map((f) => f.data.name),

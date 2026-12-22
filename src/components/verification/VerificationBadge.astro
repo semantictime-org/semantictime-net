@@ -3,15 +3,18 @@
 // 中身は src/lib/article-meta.ts の verificationRecordOf が決める。
 import StatePill from '../status/StatePill.astro';
 import type { VerificationRecord } from '../../lib/article-meta';
+import { ROUTES } from '../../lib/article-view';
 
 interface Props {
   record: VerificationRecord;
   /** 製品の版・モデルなど（verifiedWithLines の結果） */
   versions: readonly string[];
+  /** 執筆に AI を使った記事か（frontmatter の aiAssisted が none 以外） */
+  aiAssisted: boolean;
   historyHref?: string | undefined;
 }
 
-const { record, versions, historyHref } = Astro.props;
+const { record, versions, aiAssisted, historyHref } = Astro.props;
 ---
 
 <aside class="ticket" aria-label="この記事の検証記録">
@@ -25,6 +28,11 @@ const { record, versions, historyHref } = Astro.props;
       {versions.map((line) => (
         <span>{line}</span>
       ))}
+    </p>
+  )}
+  {aiAssisted && (
+    <p class="ai">
+      <a href={ROUTES.method}>執筆と検証に AI を使用</a>
     </p>
   )}
   {record.upstream && (
@@ -79,6 +87,12 @@ const { record, versions, historyHref } = Astro.props;
     overflow-wrap: anywhere;
   }
 
+  .ai {
+    margin: 0;
+    font-size: var(--text-small);
+    line-height: 1.6;
+  }
+
   .details {
     margin: var(--space-4) 0 0;
     padding-block-start: var(--space-3);
@@ -114,6 +128,11 @@ const { record, versions, historyHref } = Astro.props;
 
   .details a {
     font-weight: 700;
+  }
+
+  /* 1 行足したぶん、次の区切りとの間を詰める（本文の頭を下げない） */
+  .ticket .ai + p {
+    margin-block-start: var(--space-1);
   }
 
   /* 狭い画面では、日付の大きさは変えずに、余白と改行を詰めて本文を早く見せる。
