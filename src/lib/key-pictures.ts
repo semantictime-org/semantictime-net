@@ -438,6 +438,48 @@ const projectWalls = (): string =>
   rect(108, 104, 104, 52, 'blue-fill') +
   text(160, 137, 20, '資料', 'on-color');
 
+/** 並んだ手順のうち、頼みに合う1つだけが選ばれる */
+const skillMatch = (): string =>
+  rect(10, 58, 122, 54, 'plate') +
+  text(71, 91, 17, '週報を作って') +
+  wire('M136 85C162 85 160 33 184 33m-9 -8l9 8l-9 8') +
+  ['週報', '議事録', '案内文']
+    .map(
+      (name, i) =>
+        rect(190, 12 + i * 52, 118, 42, i === 0 ? 'teal-fill' : 'grey') +
+        text(249, 40 + i * 52, 20, name, i === 0 ? 'on-color' : 'faint'),
+    )
+    .join('');
+
+/** 先に見るのは名前と説明。手順は、合うときだけ読む */
+const skillLabel = (): string =>
+  rect(12, 14, 180, 58, 'teal-fill') +
+  text(102, 50, 20, '名前と説明', 'on-color') +
+  rect(12, 78, 180, 78, 'blue-bg') +
+  text(102, 124, 20, '手順') +
+  text(204, 50, 18, 'いつも見る', 'start') +
+  text(204, 124, 18, '合えば読む', 'start');
+
+/** 頼む、見る、直すをくり返す */
+const skillLoop = (): string =>
+  (
+    [
+      ['message-square', '使う', 'teal-bg'],
+      ['search', '見る', 'blue-bg'],
+      ['refresh-cw', '直す', 'teal-bg'],
+    ] as const
+  )
+    .map(
+      ([icon, name, cls], i) =>
+        rect(12 + i * 106, 20, 84, 88, cls) +
+        at(icon, 39 + i * 106, 32, 30, 'icon ink') +
+        text(54 + i * 106, 94, 20, name),
+    )
+    .join('') +
+  wire('M99 64h16m-7 -7l7 7l-7 7') +
+  wire('M205 64h16m-7 -7l7 7l-7 7') +
+  wire('M266 114V144H54V116m-8 9l8 -9l8 9');
+
 /** 毎回の前提はプロジェクトに、決まった手順は Skill に */
 const askKeep = (): string =>
   (
@@ -479,6 +521,9 @@ const PICTURES: Readonly<Record<string, () => string>> = {
   'project-once': projectOnce,
   'project-split': projectSplit,
   'project-walls': projectWalls,
+  'skill-match': skillMatch,
+  'skill-label': skillLabel,
+  'skill-loop': skillLoop,
   'ask-three': askThree,
   'ask-fix': askFix,
   'ask-keep': askKeep,

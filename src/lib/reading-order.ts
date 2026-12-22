@@ -10,6 +10,7 @@ export const READING_ORDER: readonly string[] = [
   'claude-code/install-and-first-task',
   'claude-code/claude-md',
   'claude-app/projects',
+  'claude-app/skills',
   'claude-code/hooks-format',
 ];
 
@@ -23,6 +24,7 @@ export const GAINS: Readonly<Record<string, string>> = {
   'claude-code/install-and-first-task': '自分の PC で、最初の作業を頼める',
   'claude-code/claude-md': '同じ説明を、毎回しなくて済む',
   'claude-app/projects': '毎回の前提を、書かずに済ませられる',
+  'claude-app/skills': '決まった手順を、毎回教えずに済ませられる',
   'claude-code/hooks-format': '整形を、頼まずに済ませられる',
 };
 

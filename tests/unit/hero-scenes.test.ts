@@ -9,6 +9,9 @@ import {
   pagesAt,
   PORT,
   portsAt,
+  REQUESTS,
+  SHELF,
+  shelfAt,
   ROAM,
   roamAt,
   ROUTE,
@@ -43,6 +46,20 @@ describe('keepAt（一度の説明が届くチャット）', () => {
       for (const c of keepAt(t).chats) if (c.filled > 0) expect(c.placed).toBe(1);
     expect(keepAt(KEEP.still).count).toBe(CHATS.length);
     expect(keepAt(0).count).toBe(0);
+  });
+});
+
+describe('shelfAt（合う頼みのときだけ読まれる手順）', () => {
+  it('合う手順だけが持ち上がり、合わない頼みでは1つも読まれない', () => {
+    for (const t of times(SHELF.period)) {
+      const now = shelfAt(t);
+      const book: number = REQUESTS[now.index]?.book ?? -1;
+      now.books.forEach((up, i) => {
+        if (i !== book) expect(up).toBe(0);
+      });
+      if (book < 0) expect([now.count, now.filled]).toEqual([0, 0]);
+    }
+    expect(shelfAt(SHELF.still)).toMatchObject({ count: 1, filled: 1, shown: 1 });
   });
 });
 

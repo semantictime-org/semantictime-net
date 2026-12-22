@@ -1,0 +1,190 @@
+---
+title: Skill に、決まった手順を残す
+description: Skill は、決まった手順を一度書いておくと、合う頼みが来たときだけ Claude が読んで使うしくみです。向いている仕事、会話での作り方、使われる説明の書き方、使われたかの確かめ方を、公式の説明で確かめてまとめました。
+type: how-to
+products: [claude-app]
+icon: list-checks
+stationNo: 3
+verification: sources
+roles: [business]
+level: intermediate
+draft: false
+publishedAt: 2026-12-22
+verifiedAt: 2026-12-22
+sources:
+  - https://support.claude.com/en/articles/12512176-what-are-skills
+  - https://support.claude.com/en/articles/12512180-use-skills-in-claude
+  - https://support.claude.com/en/articles/12512198-how-to-create-custom-skills
+  - https://claude.com/docs/skills/how-to
+  - https://academy.claude.com/tutorials/how-to-create-a-skill-with-claude-through-conversation
+  - https://academy.claude.com/ja/courses/claude-101/working-with-skills
+  - https://claude.com/resources/articles/skills-explained
+owner: shizukukai
+aiAssisted: draft
+---
+
+import Callout from '../../../components/mdx/Callout.astro';
+import Compare from '../../../components/mdx/Compare.astro';
+import Decode from '../../../components/mdx/Decode.astro';
+import Flow from '../../../components/mdx/Flow.astro';
+import Keys from '../../../components/mdx/Keys.astro';
+import Points from '../../../components/mdx/Points.astro';
+import Quiz from '../../../components/mdx/Quiz.astro';
+import Side from '../../../components/mdx/Side.astro';
+
+## 要点
+
+<Keys pictures="skill-match, skill-label, skill-loop">
+
+1. **合う頼みのときだけ、読まれる** いくつ置いても、関係のない会話には混ざりません。
+2. **説明が、呼び出しの合図になる** Claude は名前と説明を見て、中の手順を読むか決めます。
+3. **使って、直して、育てる** 気になった所を会話で伝えると、手順のほうを直せます。
+
+</Keys>
+
+無料のプランでも使えます。この記事は公式の説明で確かめたもので、画面を操作した記録は載せていません。
+
+## 1. 同じ直しを3回頼んだら、Skill にする
+
+「見出しは3つに」「先に数字を」と、できたものを毎回同じように直しているなら、その直しが手順です。
+
+ただし、何でも Skill にすればよいわけではありません。残したいものによって、置き場所が変わります。
+
+| 残したいもの                 | 置き場所           | 例                     |
+| ---------------------------- | ------------------ | ---------------------- |
+| くり返す仕事の手順           | Skill              | 週報のまとめ方         |
+| ひとつの仕事の前提と資料     | プロジェクト       | 研修の日程、用語集     |
+| どの会話でも守ってほしいこと | 個人の設定         | 返事は日本語で         |
+| 外のサービスの新しい情報     | コネクタ（MCP）    | 予定表、チャットの新着 |
+| 今回だけの注文               | チャットにそのまま | この文を半分の長さに   |
+
+プロジェクトの使い方は[前の記事](/claude-app/projects/)に、外とつなぐしくみは [MCP の記事](/ai-basics/what-is-mcp/)にあります。
+
+## 2. 会話で作る
+
+ファイルを自分で書かなくても、Claude に話せば作れます。
+
+<Flow icons="message-square, search, file-text, circle-check" caption="手順を知らない同僚に教えるつもりで答える">
+
+1. **伝える** 新しいチャットで、残したい仕事を話す
+2. **答える** 使う場面と、よい出来の基準を聞かれる
+3. **渡す** 見本やひな形があれば付ける
+4. **保存** できたファイルの保存ボタンを押す
+
+</Flow>
+
+最初の一言は、次の形から始められます。`［ ］` の所を書き換えてください。
+
+```text
+［週報］の作り方を、Skill にしたいです。
+使う場面：［金曜に、1週間のメモを渡したとき］
+よい出来：［結論が先にあり、数字に前の週との差が付いている］
+見本を付けます。足りないことは、作る前に質問してください。
+```
+
+見本は、うまくいったものを1つ付けるだけでも役に立ちます。何を「よい」とするかが、言葉より正確に伝わるからです。
+
+## 3. 説明に、使う場面を書く
+
+Skill の中身は、`SKILL.md` というファイルです。上の2行が名前と説明で、その下に手順が続きます。
+
+```markdown
+---
+name: weekly-report
+description: 1週間のメモから週報を作る。「週報」「今週のまとめ」を頼まれたときに使う。
+---
+
+1. メモを「進んだこと」「困っていること」「来週」に分ける
+2. 結論を1行で先に書く
+3. 数字には、前の週との差を付ける
+4. メモにないことは書かず、「確認が必要」と書く
+```
+
+Claude が先に見るのは、名前と説明だけです。手順がよくても、説明があいまいだと読まれません。
+
+<Compare>
+<Side title="使われにくい説明" icons="x">
+
+- 「文書を手伝う」
+- 何をするかも、いつ使うかも分からない
+
+</Side>
+<Side title="使われやすい説明" icons="circle-check">
+
+- 「1週間のメモから週報を作る。『週報』『今週のまとめ』を頼まれたときに使う」
+- 実際に頼むときの言葉が入っている
+
+</Side>
+</Compare>
+
+自分で書くときの決まりは、次の3つです。
+
+<Decode>
+
+- **名前** 英語の小文字・数字・ハイフンだけで、64文字まで。フォルダの名前とそろえます
+- **説明** 1,024文字まで。することと、使う場面を書きます
+- **手順** 500行より短く。長い資料は別のファイルに分けます
+
+</Decode>
+
+ひとつの Skill には、ひとつの仕事だけを入れます。週報と議事録は分けておくほうが、選ばれやすく、直しやすくなります。
+
+## 4. 使われたかを確かめる
+
+保存したら、新しいチャットでいつもどおりに頼みます。Skill の名前は出さず、自然に使われるかを見ます。
+
+<Points icons="search, circle-check, refresh-cw">
+
+- Claude の考えた過程を開くと、Skill を読み込んだ記録があります。
+- 出来が違っていたら、直してほしい所を伝えて Skill を更新してもらいます。
+- 直した Skill は「Update」を押すと、新しい内容に替わります。
+
+</Points>
+
+読み込んだ記録がないときは、上から順に確かめます。
+
+1. Skill の一覧で、オンになっているか
+2. 説明に、自分が頼むときの言葉が入っているか
+3. 「weekly-report を使って」と名前で頼むと動くか
+
+3 で動くなら、手順ではなく説明を直します。
+
+## 5. 見つからないときに、開く場所
+
+Skill を使うには、コードの実行をオンにしておく必要があります。Team と Enterprise では、管理者が組織の設定で決めます。
+
+| したいこと             | 開く場所                                                            |
+| ---------------------- | ------------------------------------------------------------------- |
+| 使えるようにする       | 「Settings」→「Capabilities」の「Code execution and file creation」 |
+| 一覧を見る、切り替える | [自分の Skill の一覧](https://claude.ai/customize/skills/yours)     |
+| 自作のファイルを足す   | 一覧の「Add」から、ZIP・`.skill`・`.md` を選ぶ                      |
+
+2026年12月の時点では、画面が2通りあります。左の欄に「Customize」がある人と、「Plugins」がある人です。「Upload skill」が見当たらなければ、「Upload plugin」を選びます。
+
+Excel・Word・PowerPoint・PDF を作る Skill は、はじめから用意されています。自分で作る前に、一覧を見ておくと二度手間になりません。
+
+## 6. 人の Skill は、中を見てから入れる
+
+Skill には、文章だけでなく動くプログラムも入れられます。中身によっては、手元の情報を外へ送ることもできてしまいます。
+
+<Points icons="search, x, folder">
+
+- 入れるのは、作った人が分かるものだけにします。中のファイルと、外につなぐ指示がないかを見ます。
+- 自分の Skill に、パスワードや API キーを書きません。共有した相手に、ファイルごと渡ります。
+- 作った Skill は、共有するまで自分だけのものです。仲間に渡せるのは Team と Enterprise です。
+
+</Points>
+
+<Callout>中身を読んでも分からないときは、入れないのが安全です。</Callout>
+
+## 3問で確かめる
+
+<Quiz>
+
+1. **Skill を10個置くと、毎回10個ぶんの手順が読まれますか。** いいえ。先に見るのは名前と説明だけで、手順は合う頼みのときに読まれます。
+2. **手順は正しいのに使われません。まずどこを直しますか。** 説明です。実際に頼むときの言葉と、使う場面を書き足します。
+3. **研修の日程表は、Skill に入れるのが一番ですか。** その仕事だけで使う資料なら、プロジェクトが向いています。Skill には、日程表から案内文を作る手順を残します。
+
+</Quiz>
+
+次は、頼まなくても整形が走るようにする [Hooks の使い方](/claude-code/hooks-format/)です。
