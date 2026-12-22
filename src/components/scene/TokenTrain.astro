@@ -1,0 +1,285 @@
+---
+// 「トークンとは」の記事の冒頭の場面。中身は記事の本文にあるので、読み上げからは隠す。
+import { isoView } from '../../lib/iso';
+import { CARS, GATE, LETTER, LETTERS, STILL, trainAt } from '../../lib/token-train';
+
+const v = isoView([0.97, -0.2], [0.42, 0.34], [14, 226]);
+const still = trainAt(STILL);
+const H = 50;
+const D = 44;
+const cars = CARS.map((text, i) => {
+  const w = text.length * LETTER;
+  return { text, w, i, face: v.box(1, 0, 6, w - 2, D, H), glow: v.floor(-6, -6, w + 12, D + 26) };
+});
+// 奥の街。種を決めた乱数で、毎回同じ形にする
+let seed = 20261222;
+const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const town = [-150, -96].map((y, row) =>
+  Array.from({ length: 13 }, (_, i) => {
+    const h = 26 + next() * (row === 0 ? 74 : 40);
+    const [x, w] = [i * 58 - 20 + next() * 14, 30 + next() * 10];
+    let lit = '';
+    for (let z = h - 9; z > 8; z -= 11)
+      for (let c = 6; c < w - 6; c += 9)
+        if (next() < 0.2) {
+          const [a, b] = v.at(x + c, y + 26, z);
+          lit += `M${a.toFixed(1)} ${b.toFixed(1)}l4 -.8v5l-4 .8z`;
+        }
+    return { ...v.box(x, y, 0, w, 26, h), lit };
+  }).reverse(),
+);
+const sleepers = Array.from({ length: 46 }, (_, i) => v.floor(i * 18 - 60, 4, 6, D - 8)).join('');
+const rail = (y: number) => v.floor(-80, y, 860, 3);
+const post = (y: number) => v.box(GATE - 10, y, 0, 20, 12, 78);
+const beam = v.box(GATE - 12, -20, 78, 24, D + 40, 18);
+---
+
+<div class="scene" aria-hidden="true" data-token-train data-pagefind-ignore>
+  <svg viewBox="0 0 660 268">
+    {town.map((row, i) => (
+      <g class={`row-${i}`}>
+        {row.map((b) => (
+          <>
+            <path class="side" d={b.side} />
+            <path class="roof" d={b.top} />
+            <path class="front" d={b.front} />
+            <path class="lamp" d={b.lit} />
+          </>
+        ))}
+      </g>
+    ))}
+    <path class="sleepers" d={sleepers} />
+    <path class="rail" d={rail(8) + rail(D - 11)} />
+    <g class="gate">
+      <path class="side" d={post(-20).side} />
+      <path class="front" d={post(-20).front} />
+      <path class="light" d={v.floor(GATE - 5, -8, 10, D + 16, 1)} />
+    </g>
+    {cars.toReversed().map((c) => (
+      <g data-car={c.i} transform={v.shift(still.cars[c.i]?.x ?? 0, 0)}>
+        <path class="shadow" d={v.floor(0, 0, c.w, D + 10)} />
+        <g class="joined" opacity={1 - (still.cars[c.i]?.cut ?? 0)}>
+          <path class="side" d={c.face.side} />
+          <path class="top" d={c.face.top} />
+          <path class="front" d={c.face.front} />
+        </g>
+        <g class={`cut tone-${c.i % 2}`} opacity={still.cars[c.i]?.cut}>
+          <path class="glow" d={c.glow} />
+          <path class="side" d={c.face.side} />
+          <path class="top" d={c.face.top} />
+          <path class="front" d={c.face.front} />
+        </g>
+        <text transform={v.onFront(c.w / 2, D, 6 + H / 2)} dy="11">
+          {c.text}
+        </text>
+      </g>
+    ))}
+    <g class="gate">
+      <path class="side" d={post(D + 8).side} />
+      <path class="front" d={post(D + 8).front} />
+      <path class="side" d={beam.side} />
+      <path class="top" d={beam.top} />
+      <path class="front" d={beam.front} />
+    </g>
+  </svg>
+  <p class="say">
+    <span>
+      <b>{LETTERS}</b>文字の文が
+    </span>
+    <span>
+      <b class="count" data-count>
+        {still.count}
+      </b>
+      トークンに
+    </span>
+    <small>区切り方は例</small>
+  </p>
+</div>
+
+<script>
+  import { isoView } from '../../lib/iso';
+  import { PERIOD, trainAt } from '../../lib/token-train';
+  import { play } from './play';
+
+  const v = isoView([0.97, -0.2], [0.42, 0.34], [0, 0]);
+  for (const root of document.querySelectorAll('[data-token-train]')) {
+    const cars = [...root.querySelectorAll('[data-car]')].map((el) => ({
+      el,
+      i: Number(el.getAttribute('data-car')),
+      joined: el.querySelector('.joined'),
+      cut: el.querySelector('.cut'),
+    }));
+    const count = root.querySelector('[data-count]');
+    play(root, PERIOD, (t) => {
+      const now = trainAt(t);
+      for (const { el, i, joined, cut } of cars) {
+        const car = now.cars[i];
+        if (!car) continue;
+        el.setAttribute('transform', v.shift(car.x, 0));
+        joined?.setAttribute('opacity', String(1 - car.cut));
+        cut?.setAttribute('opacity', String(car.cut));
+      }
+      if (count) count.textContent = String(now.count);
+    });
+  }
+</script>
+
+<style>
+  .scene {
+    position: relative;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .front {
+    fill: var(--color-town-wall);
+  }
+
+  .side {
+    fill: var(--color-town-side);
+  }
+
+  .roof,
+  .top {
+    fill: var(--color-town-roof);
+  }
+
+  .lamp {
+    fill: var(--color-town-lamp);
+  }
+
+  .row-0 {
+    opacity: 0.4;
+  }
+
+  /* 手前の列は透かさず、暗い色で塗る（透かすと、奥の建物の線が重なって見える） */
+  .row-1 .front {
+    fill: var(--color-town-side);
+  }
+
+  .row-1 .side {
+    fill: color-mix(in srgb, var(--color-town-side) 60%, var(--color-band));
+  }
+
+  .row-1 .roof {
+    fill: var(--color-town-wall);
+  }
+
+  .sleepers {
+    fill: var(--color-town-roof);
+    opacity: 0.6;
+  }
+
+  .rail {
+    fill: var(--color-town-glass-near);
+  }
+
+  .shadow {
+    fill: var(--color-band);
+    opacity: 0.6;
+  }
+
+  .joined .front {
+    fill: var(--color-on-band-muted);
+  }
+
+  .joined .side {
+    fill: var(--color-on-band-faint);
+  }
+
+  .joined .top {
+    fill: var(--color-on-band);
+  }
+
+  .cut .front {
+    fill: var(--tone);
+  }
+
+  .cut .side {
+    fill: color-mix(in srgb, var(--tone) 62%, var(--color-band));
+  }
+
+  .cut .top {
+    fill: color-mix(in srgb, var(--tone) 60%, var(--color-on-band));
+  }
+
+  .glow {
+    fill: var(--tone);
+    opacity: 0.16;
+  }
+
+  .tone-0 {
+    --tone: var(--color-teal-on-band);
+  }
+
+  .tone-1 {
+    --tone: var(--color-key-on-band);
+  }
+
+  text {
+    fill: var(--color-band);
+    font: 900 30px / 1 var(--font-headline);
+    text-anchor: middle;
+  }
+
+  .gate .front {
+    fill: var(--color-town-glass-near);
+  }
+
+  .gate .side {
+    fill: var(--color-town-roof);
+  }
+
+  .gate .top {
+    fill: var(--color-town-lamp);
+  }
+
+  .light {
+    fill: var(--color-town-lamp);
+    opacity: 0.9;
+  }
+
+  .say {
+    position: absolute;
+    inset: auto 0 var(--space-1) auto;
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    margin: 0;
+    color: var(--color-on-band-muted);
+    font-size: var(--text-small);
+    white-space: nowrap;
+  }
+
+  .say b {
+    margin-inline-end: var(--space-1);
+    color: var(--color-on-band);
+    font: 400 30px / 1 var(--font-display);
+  }
+
+  .say .count {
+    display: inline-block;
+    min-inline-size: 0.6em;
+    color: var(--color-teal-on-band);
+    text-align: end;
+  }
+
+  /* 狭い画面では、絵の下に置く */
+  @media (max-width: 700px) {
+    .say {
+      position: static;
+      justify-content: end;
+      margin-block-start: calc(-1 * var(--space-2));
+    }
+  }
+
+  .say small {
+    color: var(--color-on-band-faint);
+    font-size: inherit;
+  }
+</style>

@@ -18,6 +18,8 @@ interface Props {
   compact?: boolean;
   /** 右に置く夜の街並み。1 棟が記事 1 本（一覧のページだけ） */
   towers?: readonly Tower[] | undefined;
+  /** 広い画面で、説明を題の右に置いて帯を低くする（すぐ下に場面が続く一覧） */
+  split?: boolean;
 }
 
 const {
@@ -29,15 +31,19 @@ const {
   indexed = false,
   compact = false,
   towers = [],
+  split = false,
 } = Astro.props;
 const hasSide = Astro.slots.has('side');
+// 記事の冒頭の場面（slot="scene"）。題の右に場面、その下に横長の検証票を置く
+const hasStage = Astro.slots.has('scene');
 ---
 
 <header
-  class:list={['hero', { compact, 'has-scene': towers.length > 0 }]}
+  class:list={['hero', { compact, split, 'has-scene': towers.length > 0 }]}
+  data-scenes={hasStage ? '' : undefined}
   data-watermark={compact || towers.length > 0 ? undefined : watermark}
 >
-  <div class:list={['inner', { 'with-side': hasSide }]}>
+  <div class:list={['inner', { 'with-side': hasSide, 'with-stage': hasStage }]}>
     <div class="main">
       <Breadcrumbs items={crumbs} />
       <p class:list={['en', { compact }]} aria-hidden="true">
@@ -54,6 +60,14 @@ const hasSide = Astro.slots.has('side');
     </div>
     {hasSide && (
       <div class="side">
+        {hasStage && (
+          <div class="stage">
+            <slot name="scene" />
+            <button type="button" class="pause" data-scene-pause hidden>
+              動きを止める
+            </button>
+          </div>
+        )}
         <slot name="side" />
       </div>
     )}
@@ -106,6 +120,38 @@ const hasSide = Astro.slots.has('side');
     min-width: 0;
   }
 
+  .with-stage {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
+    gap: var(--space-8);
+    align-items: end;
+  }
+
+  .stage {
+    position: relative;
+  }
+
+  /* 場面は、題の側へ溶けるように消す */
+  .stage :global(svg) {
+    mask-image: linear-gradient(90deg, transparent, black 5%, black 92%, transparent);
+  }
+
+  .pause {
+    position: absolute;
+    inset: 0 auto auto 0;
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--color-on-band-faint);
+    border-radius: var(--radius-pill);
+    background: var(--color-band);
+    color: var(--color-on-band-muted);
+    font: 400 var(--text-small) / 1.6 var(--font-body);
+    cursor: pointer;
+  }
+
+  .pause:focus-visible {
+    outline: 2px solid var(--color-key-on-band);
+    outline-offset: 2px;
+  }
+
   /* 街並みは題の右、帯の下の端に立てる。題と重なる幅では出さない */
   .scene {
     position: absolute;
@@ -123,6 +169,28 @@ const hasSide = Astro.slots.has('side');
   @media (max-width: 860px) {
     .scene {
       display: none;
+    }
+  }
+
+  @media (min-width: 861px) {
+    .split .main {
+      display: grid;
+      grid-template-columns: auto minmax(0, 30em);
+      justify-content: space-between;
+      column-gap: var(--space-section);
+    }
+
+    .split .main > :global(nav) {
+      grid-column: 1 / -1;
+    }
+
+    .split h1 {
+      grid-area: 3 / 1;
+    }
+
+    .split .lead {
+      grid-area: 2 / 2 / span 2;
+      align-self: end;
     }
   }
 

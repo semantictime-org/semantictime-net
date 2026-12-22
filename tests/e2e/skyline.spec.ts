@@ -14,7 +14,7 @@ test('一覧の冒頭の街並み：1 棟が記事 1 本で、読むと灯りが
 });
 
 test('街並みは題と重ならず、狭い画面では出さない', async ({ page }) => {
-  for (const path of ['/products/', '/news/', '/level/beginner/']) {
+  for (const path of ['/level/', '/news/', '/level/beginner/']) {
     await page.setViewportSize({ width: 880, height: 800 });
     await page.goto(path);
     const text = await page.locator('.hero .main').boundingBox();

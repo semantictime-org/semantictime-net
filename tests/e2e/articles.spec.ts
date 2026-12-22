@@ -479,3 +479,14 @@ test('要点の図：狭い画面では要点の文を図の下に出し、広�
   await page.setViewportSize({ width: 1280, height: 800 });
   expect((await points.boundingBox())?.height ?? 0).toBeLessThanOrEqual(1);
 });
+
+test('次の駅のカードは、長いカタカナの題でも幅 320px からはみ出さない', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/claude-code/settings-reference/');
+  await page
+    .locator('[data-next-stop] .title')
+    .evaluate(
+      (el) => (el.textContent = 'コンテキストウィンドウとは：コンテキストウィンドウの広さ'),
+    );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});

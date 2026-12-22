@@ -4,6 +4,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArticleNext from '../article/ArticleNext.astro';
 import RouteStrip from '../article/RouteStrip.astro';
+import TokenTrain from '../scene/TokenTrain.astro';
 import StatusBanner from '../status/StatusBanner.astro';
 import VerificationBadge from '../verification/VerificationBadge.astro';
 import PageHero from './PageHero.astro';
@@ -17,7 +18,13 @@ interface Props {
   variant: 'article' | 'reference' | 'comparison' | 'digest';
 }
 
+// 記事の冒頭に置く、その題材だけの場面。場面のない記事は、検証票だけを右に置く
+const SCENES: Record<string, typeof TokenTrain> = {
+  '/ai-basics/what-is-token/': TokenTrain,
+};
+
 const { page, variant } = Astro.props;
+const Scene = SCENES[Astro.url.pathname];
 const hasAside = Astro.slots.has('aside');
 const SOURCES_OPEN = 8;
 ---
@@ -47,7 +54,7 @@ const SOURCES_OPEN = 8;
           </a>
         )}
       </p>
-      <p class:list={['facts', { 'with-route': page.route }]} slot="facts">
+      <p class:list={['facts', { 'with-route': page.route, 'with-scene': Scene }]} slot="facts">
         <span>
           レベル <strong>{page.levelLabel}</strong>
         </span>
@@ -56,12 +63,14 @@ const SOURCES_OPEN = 8;
         </span>
       </p>
       {page.route && <RouteStrip slot="facts" route={page.route} />}
+      {Scene && <Scene slot="scene" />}
       <VerificationBadge
         slot="side"
         record={page.record}
         versions={page.versions}
         aiAssisted={page.aiAssisted}
         historyHref="#history"
+        wide={Scene !== undefined}
       />
     </PageHero>
 
@@ -168,6 +177,11 @@ const SOURCES_OPEN = 8;
     .facts.with-route {
       display: none;
     }
+  }
+
+  /* 冒頭に場面のある記事も同じ（場面と票を並べて高くなるぶん、本文の頭を下げない） */
+  .facts.with-route.with-scene {
+    display: none;
   }
 
   .mono {

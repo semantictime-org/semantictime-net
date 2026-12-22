@@ -167,6 +167,9 @@ const isEmpty = steps.length === 0 && related.length === 0 && !route;
 
   .next-stop .text {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    /* 長いカタカナの題も、幅 320px で折り返す */
+    overflow-wrap: anywhere;
     gap: var(--space-1);
   }
 
