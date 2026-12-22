@@ -1,5 +1,5 @@
 ---
-// ニュースの冒頭「今週はこの3つ」。読む人の多い変更を 3 枚のカードにし、すること（こうする）を灰色の箱で添える。
+// ニュースの冒頭「今週はこの3つ」。読む人の多い変更を新聞の一面のように置く（1 本目を大きく）。すること（こうする）を添える。
 // 選ぶのは記事の changes の pick: true（3 件まで。スキーマで検査する）。
 import ActionText from './ActionText.astro';
 import { iconSvg } from '../../lib/icons';
@@ -27,13 +27,17 @@ const picks = Astro.props.changes.filter((c) => c.pick);
   <section class="top" aria-labelledby="top-title" data-change-top>
     <h2 id="top-title">今週はこの3つ</h2>
     <ol>
-      {picks.map((c) => {
+      {picks.map((c, i) => {
         const kind = changeKind(c.category, c.breaking);
         return (
-          <li class:list={['card', { alert: kind.icon === 'triangle-alert' }]}>
+          <li class:list={{ alert: kind.icon === 'triangle-alert' }}>
+            <span class="no" aria-hidden="true">
+              {i + 1}
+            </span>
             <p class="kind">
               <span class="icon" set:html={iconSvg(kind.icon)} />
               {kind.label}
+              <span class="product">{c.productName}</span>
             </p>
             <a class="title" href={c.url} rel="noopener noreferrer">
               {c.title}
@@ -42,7 +46,6 @@ const picks = Astro.props.changes.filter((c) => c.pick);
               <span class="label">こうする</span>
               {c.action ? <ActionText text={c.action} /> : '対応は不要です'}
             </p>
-            <p class="product">{c.productName}</p>
           </li>
         );
       })}
@@ -61,28 +64,57 @@ const picks = Astro.props.changes.filter((c) => c.pick);
     font-size: var(--text-section-ja);
   }
 
+  /* 1 本目を左に大きく、2・3 本目を右に重ねる */
   ol {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-4);
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 0 var(--space-10);
     margin: 0;
     padding: 0;
+    border-block-start: 4px solid var(--color-ink);
     list-style: none;
   }
 
-  .card {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    padding: var(--space-4);
-    border: 1px solid var(--color-card-info-rule);
-    border-radius: var(--radius-card);
-    background: var(--color-surface-tint);
+  li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-2) var(--space-4);
+    align-content: start;
+    margin: 0;
+    padding-block: var(--space-4) var(--space-6);
   }
 
-  .card.alert {
-    border-color: var(--color-card-action-rule);
-    background: var(--color-card-action);
+  li > :not(.no) {
+    grid-column: 2;
+  }
+
+  li:first-child {
+    grid-row: span 2;
+  }
+
+  li:nth-child(3) {
+    border-block-start: 1px solid var(--color-rule);
+  }
+
+  .no {
+    grid-row: span 3;
+    color: var(--color-key);
+    font: 400 44px / 1 var(--font-display);
+  }
+
+  .alert .no {
+    color: var(--color-status-stale);
+  }
+
+  li:first-child .no {
+    font-size: 88px;
+  }
+
+  li:first-child .title {
+    font-family: var(--font-headline);
+    font-size: clamp(22px, 2.9cqi, 32px);
+    font-weight: var(--weight-headline);
+    line-height: 1.4;
   }
 
   .kind {
@@ -124,9 +156,6 @@ const picks = Astro.props.changes.filter((c) => c.pick);
 
   .action {
     margin: 0;
-    padding: var(--space-2) var(--space-3);
-    border-radius: var(--radius-control);
-    background: var(--color-surface);
     font-size: var(--text-nav);
     overflow-wrap: anywhere;
   }
@@ -150,14 +179,22 @@ const picks = Astro.props.changes.filter((c) => c.pick);
   }
 
   .product {
-    margin: auto 0 0;
+    margin-inline-start: var(--space-2);
     color: var(--color-ink-muted);
-    font-size: var(--text-small);
+    font-weight: 400;
   }
 
   @container top (max-width: 700px) {
     ol {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    li:nth-child(2) {
+      border-block-start: 1px solid var(--color-rule);
+    }
+
+    li:first-child .no {
+      font-size: 60px;
     }
   }
 </style>

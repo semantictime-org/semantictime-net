@@ -1,0 +1,67 @@
+---
+// 「知っておく」（すること のない変更）の見出しの行。題は公式の発表へのリンク。
+import { toJstDate } from '../../lib/dates';
+
+interface Props {
+  items: readonly { date: Date; title: string; url: string; categoryLabel: string }[];
+}
+---
+
+<ul>
+  {Astro.props.items.map((c) => (
+    <li class="info">
+      <a class="title" href={c.url} rel="noopener noreferrer">
+        {c.title}
+      </a>
+      <span class="meta">
+        <time datetime={toJstDate(c.date)}>{toJstDate(c.date).slice(5).replace('-', '/')}</time>
+        <span>{c.categoryLabel}</span>
+      </span>
+    </li>
+  ))}
+</ul>
+
+<style>
+  ul {
+    container: info / inline-size;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .info {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-1) var(--space-4);
+    align-items: baseline;
+    margin: 0;
+    padding-block: var(--space-3);
+    border-block-start: 1px solid var(--color-rule);
+  }
+
+  .title {
+    color: var(--color-ink);
+    text-decoration: none;
+    word-break: auto-phrase;
+  }
+
+  .title:hover {
+    color: var(--color-key);
+    text-decoration: underline;
+  }
+
+  .meta {
+    display: flex;
+    gap: var(--space-2);
+    color: var(--color-ink-muted);
+    font-size: var(--text-small);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  @container info (max-width: 560px) {
+    .info {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

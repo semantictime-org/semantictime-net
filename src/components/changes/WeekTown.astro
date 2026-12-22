@@ -1,0 +1,154 @@
+---
+// 1 週間の変更を、製品ごとの建物で見せる。窓 1 つが変更 1 件で、灯りのついた窓が「要対応」。
+// 数は言葉でも添える（色だけで伝えない）。pick を付けると建物が押せる札になり、ChangePicker の絞り込みに使う。
+interface Props {
+  products: readonly { id: string; name: string; count: number; actions: number }[];
+  /** 押して製品を選べるようにする */
+  pick?: boolean;
+}
+
+const { products, pick = false } = Astro.props;
+const Tag = pick ? 'button' : 'span';
+---
+
+<span
+  class:list={['town', { pick }]}
+  role={pick ? 'group' : undefined}
+  aria-label={pick ? '製品' : undefined}
+  aria-hidden={pick ? undefined : 'true'}
+>
+  {products.map((p) => (
+    <Tag
+      class="lot"
+      data-product={p.id}
+      {...(pick ? { type: 'button', 'aria-pressed': 'false' } : {})}
+    >
+      <span class="tower" aria-hidden="true">
+        {Array.from({ length: p.count }, (_, i) => (
+          <i class:list={{ lit: i < p.actions }} />
+        ))}
+      </span>
+      {pick && (
+        <>
+          <span class="name">{p.name}</span>
+          <span class="count">
+            {p.count} 件{p.actions > 0 && <b>要対応 {p.actions}</b>}
+          </span>
+        </>
+      )}
+    </Tag>
+  ))}
+</span>
+
+<style>
+  .town {
+    --w: var(--window, 4px);
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    border-block-end: 2px solid var(--color-town-roof);
+  }
+
+  .lot {
+    display: block;
+  }
+
+  /* 窓は下の階から 3 つずつ並べる。灯り（要対応）が下に来る */
+  .tower {
+    display: grid;
+    grid-template-columns: repeat(3, var(--w));
+    gap: calc(var(--w) * 0.55);
+    align-content: end;
+    padding: calc(var(--w) * 0.8) calc(var(--w) * 0.7) calc(var(--w) * 0.7);
+    background: var(--color-town-near);
+    transform: scaleY(-1);
+    border-block-end: calc(var(--w) * 0.45) solid var(--color-key-on-band);
+  }
+
+  i {
+    inline-size: var(--w);
+    block-size: calc(var(--w) * 1.15);
+    background: var(--color-town-glass-near);
+  }
+
+  i.lit {
+    background: var(--color-town-lamp);
+  }
+
+  .pick {
+    --w: 9px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(58px, 1fr));
+    gap: var(--space-4) var(--space-1);
+    border: 0;
+  }
+
+  /* 欄が広いときは窓を大きくする（幅は ChangePicker の欄） */
+  @container picker (min-width: 701px) {
+    .pick {
+      --w: 13px;
+      grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+    }
+  }
+
+  .pick .lot {
+    display: grid;
+    grid-template-rows: 1fr auto minmax(2.6em, auto) minmax(2.8em, auto);
+    justify-items: center;
+    min-inline-size: 0;
+    padding: var(--space-2) 0;
+    border: 1px solid transparent;
+    border-radius: var(--radius-card);
+    background: none;
+    color: var(--color-on-band);
+    font: 700 var(--text-small) / 1.3 var(--font-body);
+    text-align: center;
+    cursor: pointer;
+    transition: opacity var(--duration-fast);
+  }
+
+  .pick .tower {
+    align-self: end;
+    grid-row: 1;
+  }
+
+  .name {
+    grid-row: 3;
+    align-self: start;
+    inline-size: 100%;
+    padding-block-start: var(--space-2);
+    border-block-start: 3px solid var(--color-town-roof);
+    word-break: auto-phrase;
+  }
+
+  .count {
+    display: grid;
+    align-content: start;
+    grid-row: 4;
+    color: var(--color-on-band-muted);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .count b {
+    color: var(--color-town-lamp);
+  }
+
+  .pick .lot:hover {
+    background: var(--color-band-card);
+  }
+
+  .pick .lot:focus-visible {
+    outline: 2px solid var(--color-key-on-band);
+    outline-offset: 2px;
+  }
+
+  .pick .lot[aria-pressed='true'] {
+    border-color: var(--color-key-on-band);
+    background: var(--color-band-card);
+  }
+
+  .pick .lot[aria-pressed='true'] .name {
+    border-block-start-color: var(--color-key-on-band);
+  }
+</style>
