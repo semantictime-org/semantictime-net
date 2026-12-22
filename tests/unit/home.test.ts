@@ -201,6 +201,12 @@ describe('levelRoad（ホームのレベルの道筋）', () => {
     expect(road[0]?.items.map((i) => i.id)).toEqual(['first', 'second', 'old']);
   });
 
+  test('学ぶ順は、同じ製品の記事を続けて並べる（製品を行き来しない）', () => {
+    const products = READING_ORDER.map((id) => id.split('/')[0]);
+    const runs = products.filter((p, i) => p !== products[i - 1]);
+    expect(runs).toEqual([...new Set(products)]);
+  });
+
   test('学ぶ順に書いた記事は、すべて実在する', () => {
     const missing = READING_ORDER.filter((id) => !existsSync(`src/content/articles/${id}.mdx`));
     expect(missing).toEqual([]);

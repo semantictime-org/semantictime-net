@@ -12,6 +12,8 @@ const COMMON_GROUP = '共通';
 export interface ProductEntry {
   readonly id: string;
   readonly name: string;
+  /** 使う場面の一言 */
+  readonly use: string | undefined;
   /** 記事の本数（ニュースとハブそのものは数えない） */
   readonly count: number;
   /** 製品のハブ。記事がなければハブがないので undefined */
@@ -49,6 +51,7 @@ export const productDirectory = (catalog: Catalog): readonly VendorGroup[] => {
         .map((p) => ({
           id: p.id,
           name: p.data.name,
+          use: p.data.use,
           count: countByProduct.get(p.id)?.length ?? 0,
           href: catalog.hubProductIds.has(p.id) ? `/${p.id}/` : undefined,
         })),
