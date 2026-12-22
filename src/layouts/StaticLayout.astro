@@ -1,5 +1,5 @@
 ---
-// 固定ページ（編集方針・著者・誤りの報告・プライバシーポリシー・免責と商標）のテンプレート。
+// 固定ページ（このサイトについて・検証と編集の方針・誤りの報告・プライバシーポリシー・免責と商標）のテンプレート。
 import PageHero from '../components/page/PageHero.astro';
 import { ABOUT_PAGES, ROUTES } from '../lib/article-view';
 import BaseLayout from './BaseLayout.astro';
@@ -28,8 +28,8 @@ const current = Astro.url.pathname;
         最終改定 <span class="mono">{updated}</span>
       </p>
     </div>
-    <nav class="about" aria-label="このサイトについてのページ一覧">
-      <p class="about-title">このサイトについて</p>
+    <nav class="about" aria-label="運営についてのページ一覧">
+      <p class="about-title">運営について</p>
       <ul>
         {ABOUT_PAGES.map((p) => (
           <li>

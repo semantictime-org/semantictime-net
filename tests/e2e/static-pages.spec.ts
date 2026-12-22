@@ -3,8 +3,7 @@ import { expect, test } from '@playwright/test';
 
 const PAGES = [
   '/about/method/',
-  '/about/editorial-policy/',
-  '/about/authors/',
+  '/about/',
   '/about/report/',
   '/about/privacy/',
   '/about/disclaimer/',
@@ -66,19 +65,21 @@ test('404 の検索フォームは /search/?q= に送る', async ({ page }) => {
   await expect(page).toHaveURL(/\/search\/\?q=Hooks$/);
 });
 
-test('フッターは「探す」と「このサイトについて」の列に分け、狭い画面では 2 列', async ({ page }) => {
+test('フッターは「探す」と「運営について」の列に分け、狭い画面では 2 列', async ({ page }) => {
   await page.goto('/');
   const footer = page.getByRole('contentinfo');
   const find = footer.getByRole('navigation', { name: '探す' });
   await expect(find.getByRole('link', { name: 'ニュース' })).toHaveAttribute('href', '/news/');
   await expect(
-    footer.getByRole('navigation', { name: 'このサイトについて' }).getByRole('link', { name: '編集方針' }),
+    footer
+      .getByRole('navigation', { name: '運営について' })
+      .getByRole('link', { name: '検証と編集の方針' }),
   ).toBeVisible();
 
   await page.setViewportSize({ width: 390, height: 844 });
   const [a, b] = await Promise.all([
     find.boundingBox(),
-    footer.getByRole('navigation', { name: 'このサイトについて' }).boundingBox(),
+    footer.getByRole('navigation', { name: '運営について' }).boundingBox(),
   ]);
   expect(Math.round(a?.y ?? 0)).toBe(Math.round(b?.y ?? -1));
 });

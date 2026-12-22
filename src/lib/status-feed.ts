@@ -1,5 +1,5 @@
 // /status.json（記事ごとの検証の状態を機械で読む形）を作る。純粋関数。
-// 項目の意味は「検証のしかた」（/about/method/）と同じ。形を変えるときは version を上げる。
+// 項目の意味は「検証と編集の方針」（/about/method/）と同じ。形を変えるときは version を上げる。
 import type { RecordState, UpstreamInput, VerificationRecord } from './article-meta.ts';
 import { toJstDate } from './dates.ts';
 import type { ContentType, Verification } from './taxonomy.ts';

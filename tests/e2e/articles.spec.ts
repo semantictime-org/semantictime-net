@@ -41,7 +41,7 @@ test('T077: beta の機能を扱う記事に状態のバナーが出る', async 
   await expect(page.getByLabel('機能の状態')).toContainText('ベータ版の機能：Code Mode');
 });
 
-test('T079: 記事の末尾に執筆支援・検証者の欄を出さない（AI の使い方は編集方針のページにまとめて書く）', async ({
+test('T079: 記事の末尾に執筆支援・検証者の欄を出さない（AI の使い方は「検証と編集の方針」のページにまとめて書く）', async ({
   page,
 }) => {
   await page.goto('/claude-code/hooks-format/');
