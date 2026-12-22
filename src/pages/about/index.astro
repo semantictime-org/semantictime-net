@@ -1,6 +1,5 @@
 ---
-// 著者（ペンネーム shizukukai）。旧サイトのプロフィール（semantictime.net/profile/）を参考に、言い換えて書いた。
-// 実名・勤務先は書かない（CLAUDE.md）。
+// このサイトについて（目的・作り方・運営者）。ペンネーム shizukukai。実名・勤務先は書かない（CLAUDE.md）。
 import { getEntry } from 'astro:content';
 import StaticLayout from '../../layouts/StaticLayout.astro';
 import { ROUTES } from '../../lib/article-view';
@@ -10,13 +9,23 @@ if (!author) throw new Error('著者 shizukukai が src/content/authors にな�
 ---
 
 <StaticLayout
-  en="AUTHOR"
-  title="著者"
-  lead="このサイトの記事は、ひとりが手元で確かめて書いています。"
-  updated="2026-11-15"
+  en="ABOUT"
+  title="このサイトについて"
+  lead="AI の使い方を、はじめての人から使いこなしたい人まで、順に学べるようにまとめた個人の非公式ガイドです。"
+  updated="2026-12-22"
 >
-  <h2>{author.data.name}（しずくかい）</h2>
-  <p>{author.data.bio}</p>
+  <h2>何のサイトか</h2>
+  <ul>
+    <li>初級・中級・上級の順に並べた、AI の使い方の記事</li>
+    <li>各社の公式の変更から、使う人に関わるものを拾った、週に1回のニュース</li>
+    <li>いま使い方の記事があるのは、Claude と、各社に共通する用語です。ほかの製品は順に足します</li>
+  </ul>
+
+  <h2>だれが作っているか</h2>
+  <p>
+    {author.data.name}（しずくかい）が運営し、下書きと検証には AI を使っています。どこまでを AI
+    に任せているかは、<a href={ROUTES.method}>検証と編集の方針</a>に書いています。
+  </p>
   <table>
     <tbody>
       <tr>
@@ -31,7 +40,7 @@ if (!author) throw new Error('著者 shizukukai が src/content/authors にな�
         </td>
       </tr>
       <tr>
-        <th scope="row">得意なこと</th>
+        <th scope="row">得意分野</th>
         <td>
           <ul>
             <li>ChatGPT・Gemini・NotebookLM・Claude Code の実務での活用</li>
@@ -46,7 +55,6 @@ if (!author) throw new Error('著者 shizukukai が src/content/authors にな�
       </tr>
     </tbody>
   </table>
-  <p>自分で手を動かした範囲のことだけを書きます。</p>
 
   <h2>検証に使う環境</h2>
   <table>
@@ -65,7 +73,10 @@ if (!author) throw new Error('著者 shizukukai が src/content/authors にな�
       </tr>
     </tbody>
   </table>
+
+  <h2>各社との関係</h2>
   <p>
-    確かめ方は<a href={ROUTES.editorialPolicy}>編集方針</a>にまとめています。
+    Anthropic・OpenAI・Google ほか、どの会社の公式サイトでもありません。くわしくは
+    <a href={ROUTES.disclaimer}>免責と商標</a>にまとめています。
   </p>
 </StaticLayout>

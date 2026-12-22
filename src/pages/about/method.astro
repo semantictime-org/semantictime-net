@@ -1,10 +1,12 @@
 ---
-// 検証のしかた（キャンバスの About「毎朝の流れ」）。公式の変更の取得・判定・再検証の流れと、札の意味。
+// 検証と編集の方針。人と AI の分担、確かめる手順、公式の変更の取得・判定・再検証の流れ、札の意味、見直しの期限。
 // 今朝の取得結果は、ビルドのときに取得した変更履歴から作る（本番は毎朝 06:00 の再ビルド）。
 import { getCollection } from 'astro:content';
+import { SITE } from '../../../site.config';
 import StaticLayout from '../../layouts/StaticLayout.astro';
-import { ROUTES } from '../../lib/article-view';
+import { ROUTES, TYPE_LABEL } from '../../lib/article-view';
 import { DUE_SOON_DAYS } from '../../lib/freshness';
+import type { Category } from '../../lib/taxonomy';
 import { checkedLabel, loadUpstream } from '../../queries/upstream';
 
 const [upstream, vendors, features] = await Promise.all([
@@ -31,15 +33,83 @@ const rows = vendors
     })),
   );
 const aliasCount = features.reduce((sum, f) => sum + f.data.aliases.length, 0);
+
+const CATEGORY_LABEL: Record<Category, string> = {
+  chat: 'チャット',
+  coding: 'コーディング',
+  agent: 'エージェント',
+  api: 'API',
+  image: '画像',
+  video: '動画',
+  audio: '音声',
+};
+
+// 見直しの期限（日数）ごとに分野をまとめる。値は site.config.ts から読む
+const byDays = Map.groupBy(
+  Object.entries(SITE.reviewIntervalDaysByCategory) as [Category, number][],
+  ([, days]) => days,
+);
+const intervals = [
+  ...[...byDays].map(([days, list]) => ({
+    days,
+    target: `分野が${list.map(([c]) => CATEGORY_LABEL[c]).join('・')}の製品の記事`,
+  })),
+  ...Object.entries(SITE.reviewIntervalDaysByType).map(([type, days]) => ({
+    days,
+    target: `${TYPE_LABEL[type as keyof typeof TYPE_LABEL]}の記事（分野によらない）`,
+  })),
+].toSorted((a, b) => a.days - b.days);
 ---
 
 <StaticLayout
   en="METHOD"
-  title="検証のしかた"
-  lead="毎朝、各社の公式の変更履歴を取得し、記事への影響を確かめています。その流れと、記事に付く札の意味を公開します。"
-  updated="2026-12-02"
+  title="検証と編集の方針"
+  lead="記事を、だれが、どうやって確かめているか。人と AI の分担、毎朝の流れ、記事に付く札の意味を公開します。"
+  updated="2026-12-22"
   watermark="06:00"
 >
+  <h2>人と AI の分担</h2>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">すること</th>
+        <th scope="col">担当</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>何を載せるか、どんな基準で確かめて公開するかを決める</td>
+        <td>人（shizukukai）</td>
+      </tr>
+      <tr>
+        <td>下書き</td>
+        <td>AI（Claude）</td>
+      </tr>
+      <tr>
+        <td>手順を実際に動かす、出典の本文と照らし合わせる</td>
+        <td>AI（Claude）が、運営者のパソコンで行う</td>
+      </tr>
+      <tr>
+        <td>AI だけでは確かめられないもの（アプリの画面の操作、書き方の判断が分かれるもの）</td>
+        <td>人が見てから公開する</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    すべての記事を、公開の前に人が読んでいるわけではありません。その代わり、確かめた日・製品の版・出典を記事に載せ、読んだ人が自分で確かめられるようにしています。
+  </p>
+
+  <h2>記事を確かめる手順</h2>
+  <ol>
+    <li>環境を記録する（OS・製品の版・プラン）</li>
+    <li>新しい環境で、記事の順に最初から一度通す</li>
+    <li>結果が分かる出力や画面で確かめる</li>
+    <li>公式のドキュメントと照らし合わせ、確かめた日と版を記事の検証票に書く</li>
+  </ol>
+  <p>
+    ニュースと用語の解説は、手元で動かす手順がないので、一次情報の出典を確かめてから載せます。検証票には「出典を確認」と出ます。
+  </p>
+
   <h2>毎朝の流れ</h2>
   <figure class="flow">
     <ol>
@@ -66,44 +136,6 @@ const aliasCount = features.reduce((sum, f) => sum + f.data.aliases.length, 0);
     </ol>
     <figcaption>影響がなければ、その日に確認した時刻だけが記事の検証票に残ります。</figcaption>
   </figure>
-
-  <h2>今朝の取得結果</h2>
-  {upstream.checkedAt ? (
-    <>
-      <p>
-        <span class="mono">{checkedLabel(upstream.checkedAt)}</span>
-        に取得した結果です。取得できなかった変更履歴は、次の朝に取り直します。
-      </p>
-      <div class="scroll" tabindex="0" role="region" aria-label="今朝の取得結果">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">会社・変更履歴</th>
-              <th scope="col">結果</th>
-              <th scope="col">最新の項目</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr>
-                <td class="source">
-                  {r.vendor}
-                  <br />
-                  <a href={r.url}>{r.label}</a>
-                </td>
-                <td class="nowrap">{r.ok ? '取得できた' : '取得できず'}</td>
-                <td class="mono nowrap">{r.latest ?? '—'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </>
-  ) : (
-    <p>
-      このページを作ったときは、変更履歴を取得していません。公開中のサイトでは、毎朝の取得結果が出ます。
-    </p>
-  )}
 
   <h2>札の意味</h2>
   <p>記事の検証票と一覧には、状態を表す札が付きます。色だけでなく、言葉で状態を書きます。</p>
@@ -143,9 +175,27 @@ const aliasCount = features.reduce((sum, f) => sum + f.data.aliases.length, 0);
       </tr>
     </tbody>
   </table>
+
+  <h2>見直しの期限</h2>
   <p>
-    期限の日数は、<a href={ROUTES.editorialPolicy}>編集方針</a>に書いています。
+    手元で確かめた記事は、期限が来たら確かめ直します。期限を過ぎた記事には「期限切れ」の札が付きます。ニュースには期限を設けず、確かめた日つきの記録として残します。出典を確かめた解説は、下の期限ごとに出典を見直します。
   </p>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">期限</th>
+        <th scope="col">対象</th>
+      </tr>
+    </thead>
+    <tbody>
+      {intervals.map((i) => (
+        <tr>
+          <td>{i.days} 日</td>
+          <td>{i.target}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
 
   <h2>変更と記事の結びつけ方</h2>
   <p>
@@ -165,19 +215,56 @@ const aliasCount = features.reduce((sum, f) => sum + f.data.aliases.length, 0);
     <a href={ROUTES.report}>誤りの報告</a>から知らせてください。
   </p>
 
-  <h2>関連するページ</h2>
+  <h2>書き方の決まり</h2>
   <ul>
-    <li>
-      <a href={ROUTES.editorialPolicy}>編集方針</a>：記事を確かめる手順、見直しの期限、AI の使い方
-    </li>
-    <li>
-      <a href={ROUTES.authors}>著者</a>：確かめている人
-    </li>
-    <li>
-      <a href="/status.json">status.json</a>
-      ：記事ごとの状態と今朝の取得結果を、プログラムで読める形（JSON）で配っています
-    </li>
+    <li>公式の文章を転載・翻訳せず、自分の言葉で書く</li>
+    <li>引用は出典を示し、必要な範囲にとどめる</li>
+    <li>料金・上限・モデル名など変わりやすい値は、公式のページへのリンクで示す</li>
+    <li>各社の製品を同じ扱いで載せ、特定の会社を優遇しない</li>
   </ul>
+
+  <h2>今朝の取得結果</h2>
+  {upstream.checkedAt ? (
+    <>
+      <p>
+        <span class="mono">{checkedLabel(upstream.checkedAt)}</span>
+        に取得した結果です。取得できなかった変更履歴は、次の朝に取り直します。
+      </p>
+      <div class="scroll" tabindex="0" role="region" aria-label="今朝の取得結果">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">会社・変更履歴</th>
+              <th scope="col">結果</th>
+              <th scope="col">最新の項目</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr>
+                <td class="source">
+                  {r.vendor}
+                  <br />
+                  <a href={r.url}>{r.label}</a>
+                </td>
+                <td class="nowrap">{r.ok ? '取得できた' : '取得できず'}</td>
+                <td class="mono nowrap">{r.latest ?? '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  ) : (
+    <p>
+      このページを作ったときは、変更履歴を取得していません。公開中のサイトでは、毎朝の取得結果が出ます。
+    </p>
+  )}
+
+  <p>
+    記事ごとの状態と取得結果は、プログラムで読める形（<a href="/status.json">status.json</a>
+    ）でも配っています。
+  </p>
 </StaticLayout>
 
 <style>

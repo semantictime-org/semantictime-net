@@ -59,9 +59,8 @@ export const ROUTES = {
   archive: '/archive/',
   products: '/products/',
   series: '/series/',
+  about: '/about/',
   method: '/about/method/',
-  editorialPolicy: '/about/editorial-policy/',
-  authors: '/about/authors/',
   report: '/about/report/',
   privacy: '/about/privacy/',
   disclaimer: '/about/disclaimer/',
@@ -79,9 +78,8 @@ export const levelOfLabel = (label: string): Level | undefined =>
 
 /** このサイトについてのページ（フッターと各ページの末尾に並べる） */
 export const ABOUT_PAGES = [
-  { href: ROUTES.method, label: '検証のしかた' },
-  { href: ROUTES.editorialPolicy, label: '編集方針' },
-  { href: ROUTES.authors, label: '著者' },
+  { href: ROUTES.about, label: 'このサイトについて' },
+  { href: ROUTES.method, label: '検証と編集の方針' },
   { href: ROUTES.report, label: '誤りの報告' },
   { href: ROUTES.privacy, label: 'プライバシーポリシー' },
   { href: ROUTES.disclaimer, label: '免責と商標' },

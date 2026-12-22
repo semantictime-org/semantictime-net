@@ -40,7 +40,7 @@ export const GET: APIRoute = async () => {
             note: '公開記事ごとの検証日・版・状態と、今朝の公式の変更履歴の取得結果（JSON）',
           },
           {
-            title: '検証のしかた',
+            title: '検証と編集の方針',
             url: `${SITE.url}/about/method/`,
             note: '状態の意味と、公式の変更を記事に結びつける方法',
           },

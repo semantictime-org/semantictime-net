@@ -9,7 +9,7 @@ const TEMPLATES = [
   '/news/week-46/',
   '/news/',
   '/claude-code/',
-  '/about/editorial-policy/',
+  '/about/',
   '/no-such-page/',
 ] as const;
 
