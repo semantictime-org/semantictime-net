@@ -386,6 +386,8 @@ test('記事の冒頭に学びの路線、最後に次の駅：レベルの一�
   expect(hrefs.length).toBeGreaterThanOrEqual(2);
   // 読む順の一覧は、左に路線の線と駅の丸
   await expect(page.locator('[data-level-list] a.row .rail')).toHaveCount(hrefs.length);
+  // どの行にも、記事の絵（なければアイコン）がある
+  await expect(page.locator('[data-level-list] a.row .picture svg')).toHaveCount(hrefs.length);
 
   await page.goto(hrefs[0] ?? '/');
   const strip = page.getByRole('navigation', { name: '学びの路線' });

@@ -3,6 +3,8 @@
 import ArticleRow from '../../components/article/ArticleRow.astro';
 import PageHero from '../../components/page/PageHero.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { iconSvg } from '../../lib/icons';
+import { ENTRIES } from '../../lib/reading-order';
 import { LEVEL_GOAL, LEVEL_LABEL, ROUTES } from '../../lib/article-view';
 import { loadCatalog } from '../../queries/catalog';
 import { loadPlanned } from '../../queries/planned';
@@ -20,6 +22,13 @@ const road = guideRoad(catalog.summaryById.values()).map((step) => ({
   articles: step.items,
   planned: planned.filter((p) => p.level === step.level),
 }));
+const stations = road.flatMap((s) => s.articles);
+const entries = ENTRIES.flatMap((entry) => {
+  const station = stations.find(({ a }) => a.id === entry.id);
+  return station
+    ? [{ ...entry, no: station.no, href: station.a.href, level: station.a.entry.data.level }]
+    : [];
+});
 const crumbs = [{ label: 'ホーム', href: ROUTES.home }, { label: TITLE }];
 ---
 
@@ -32,6 +41,26 @@ const crumbs = [{ label: 'ホーム', href: ROUTES.home }, { label: TITLE }];
     towers={towersOf(catalog.summaryById.values())}
   />
   <div class="body">
+    {entries.length > 0 && (
+      <nav aria-labelledby="entry">
+        <h2 id="entry" class="entry-title">
+          どこから乗りますか
+        </h2>
+        <ul class="entries">
+          {entries.map((e) => (
+            <li>
+              <a href={e.href} data-level={e.level}>
+                <span class="icon" set:html={iconSvg(e.icon)} />
+                <span class="want">{e.want}</span>
+                <span class="from">
+                  <b>{e.no}</b> の駅から
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
     {road.map((step, i) => (
       <section data-level={step.level} data-level-section aria-labelledby={`level-${step.level}`}>
         <div class="head">
@@ -46,7 +75,7 @@ const crumbs = [{ label: 'ホーム', href: ROUTES.home }, { label: TITLE }];
             <ol>
               {step.articles.map(({ a, no }) => (
                 <li>
-                  <ArticleRow article={a} no={no} route />
+                  <ArticleRow article={a} no={no} route rich />
                 </li>
               ))}
             </ol>
@@ -78,9 +107,61 @@ const crumbs = [{ label: 'ホーム', href: ROUTES.home }, { label: TITLE }];
     padding-block: var(--space-10) var(--space-section);
   }
 
+  .entry-title {
+    margin-block-end: var(--space-4);
+  }
+
+  .entries {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: var(--space-4);
+  }
+
+  .entries a {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-2) var(--space-3);
+    align-items: center;
+    block-size: 100%;
+    box-sizing: border-box;
+    padding: var(--space-4) var(--space-6);
+    border-block-end: 4px solid var(--lv);
+    border-radius: var(--radius-card);
+    background: var(--color-surface-soft);
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+
+  .entries a:hover {
+    background: var(--color-code-rule);
+  }
+
+  .icon {
+    display: grid;
+    color: var(--lv);
+  }
+
+  .want {
+    font-family: var(--font-headline);
+    font-weight: var(--weight-headline);
+    word-break: auto-phrase;
+  }
+
+  .from {
+    grid-column: 2;
+    color: var(--color-ink-muted);
+    font-size: var(--text-small);
+  }
+
+  .from b {
+    margin-inline-end: 0.1em;
+    color: var(--lv);
+    font: 400 28px / 1 var(--font-display);
+  }
+
   section {
     display: grid;
-    grid-template-columns: 220px minmax(0, 1fr);
+    grid-template-columns: 180px minmax(0, 1fr);
     gap: var(--space-4) var(--space-10);
     padding-block-start: var(--space-4);
     border-block-start: 4px solid var(--lv);
@@ -150,6 +231,19 @@ const crumbs = [{ label: 'ホーム', href: ROUTES.home }, { label: TITLE }];
   }
 
   @media (max-width: 700px) {
+    .entries {
+      gap: var(--space-2);
+    }
+
+    .entries a {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      padding: var(--space-3) var(--space-4);
+    }
+
+    .from {
+      grid-column: 3;
+    }
+
     .body {
       width: calc(100% - 2 * var(--gutter-narrow));
     }

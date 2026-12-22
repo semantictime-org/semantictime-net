@@ -1,0 +1,90 @@
+---
+// 見つからないページの場面。線路の終わりで列車が止まり、先を照らすが、駅はない。
+import { heroView as v, LOST, lostAt } from '../../lib/hero-scenes';
+import HeroStage from './HeroStage.astro';
+
+const still = lostAt(LOST.still);
+const track = v.box(-90, 0, -4, LOST.end + 130, 50, 8);
+const stop = v.box(LOST.end + 18, 2, 4, 12, 46, 30);
+const [sx, sy] = [LOST.end + 70, -30];
+const pole = v.box(sx + 46, sy, 0, 8, 8, 24);
+const sign = v.box(sx, sy, 24, 100, 8, 52);
+const ghost = [0, 1, 2, 3].map((i) => v.floor(LOST.end + 56 + i * 52, 12, 30, 26)).join('');
+const cars = [-206, -100].map((x) => v.box(x, 6, 8, 100, 38, 46));
+const beam = [v.at(0, 25, 30), v.at(170, -14, 2), v.at(170, 60, 2)]
+  .map((p) => p.join(' '))
+  .join('L');
+const windows = 'M10 9h16v15h-16zM34 9h16v15h-16zM58 9h16v15h-16z';
+---
+
+<HeroStage name="rail-end">
+  <g class="tone-dim">
+    <path class="side" d={track.side} />
+    <path class="top" d={track.top} />
+    <path class="front" d={track.front} />
+  </g>
+  <path class="ghost" d={ghost} />
+  <g class="tone-dim">
+    <path class="side" d={pole.side} />
+    <path class="top" d={pole.top} />
+    <path class="front" d={pole.front} />
+  </g>
+  <g class="tone-lamp">
+    <path class="side" d={sign.side} />
+    <path class="top" d={sign.top} />
+    <path class="front" d={sign.front} />
+    <text transform={v.onFront(sx + 50, sy + 8, 76)} y="40" font-size="40">
+      404
+    </text>
+  </g>
+  <g class="tone-orange">
+    <path class="side" d={stop.side} />
+    <path class="top" d={stop.top} />
+    <path class="front" d={stop.front} />
+  </g>
+  <g transform={v.shift(still.x, 0)} data-train>
+    <path class="beam" d={`M${beam}z`} opacity={still.light} data-light />
+    <g class="tone-teal">
+      {cars.toReversed().map((b, i) => (
+        <>
+          <path class="side" d={b.side} />
+          <path class="top" d={b.top} />
+          <path class="front" d={b.front} />
+          <path class="window" transform={v.onFront(i === 0 ? -100 : -206, 44, 54)} d={windows} />
+        </>
+      ))}
+    </g>
+  </g>
+  <Fragment slot="say">
+    <span>
+      この先の駅 <b>0</b>
+    </span>
+  </Fragment>
+</HeroStage>
+
+<script>
+  import { heroView as v, LOST, lostAt } from '../../lib/hero-scenes';
+  import { play } from './play';
+
+  for (const root of document.querySelectorAll('[data-hero-scene="rail-end"]')) {
+    const [train, light] = ['train', 'light'].map((n) => root.querySelector(`[data-${n}]`));
+    play(root, LOST.period, (t) => {
+      const now = lostAt(t);
+      train?.setAttribute('transform', v.shift(now.x, 0));
+      light?.setAttribute('opacity', (now.light * 0.5).toFixed(3));
+    });
+  }
+</script>
+
+<style>
+  .ghost {
+    fill: none;
+    stroke: var(--color-on-band-faint);
+    stroke-dasharray: 5 5;
+  }
+
+  .beam,
+  .window {
+    fill: var(--color-town-lamp);
+  }
+</style>

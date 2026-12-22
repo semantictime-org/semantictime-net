@@ -9,7 +9,9 @@ const isPrompt = typeof className === 'string' && className.split(' ').includes(
 <div class:list={['code-block', { prompt: isPrompt }]}>
   {isPrompt && <span class="label">プロンプト</span>}
   <pre class={className} {...rest} tabindex="0"><slot /></pre>
-  <button type="button" class="copy" hidden data-copy>コピー</button>
+  <button type="button" class="copy" hidden data-copy>
+    コピー
+  </button>
 </div>
 
 <script>
@@ -18,7 +20,7 @@ const isPrompt = typeof className === 'string' && className.split(' ').includes(
     if (!pre || !navigator.clipboard) continue;
     button.hidden = false;
     button.addEventListener('click', async () => {
-      await navigator.clipboard.writeText(pre.textContent ?? "");
+      await navigator.clipboard.writeText(pre.textContent ?? '');
       button.textContent = 'コピーしました';
       setTimeout(() => (button.textContent = 'コピー'), 2000);
     });

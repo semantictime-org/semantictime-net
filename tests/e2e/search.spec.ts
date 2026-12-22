@@ -38,3 +38,16 @@ test('検索ページに axe の違反がない', async ({ page }) => {
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
 });
+
+test('言葉を打つ前は例と行き先を見せ、打つと結果に替える', async ({ page }) => {
+  await page.goto('/search/');
+  const start = page.locator('.search .start');
+  await expect(start).toBeVisible();
+  await expect(page.locator('pagefind-filter-pane')).toBeHidden();
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+
+  await start.getByRole('link', { name: 'Hooks' }).click();
+  await expect(results(page).first()).toBeVisible();
+  await expect(start).toBeHidden();
+});

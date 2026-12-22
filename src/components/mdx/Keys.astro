@@ -6,22 +6,26 @@ import { keyPicture } from '../../lib/key-pictures';
 interface Props {
   /** 項目ごとの絵（カンマ区切り。src/lib/key-pictures.ts の名前） */
   pictures: string;
+  /** 絵だけを出す（記事の一覧の行） */
+  bare?: boolean;
 }
 
-const names = Astro.props.pictures.split(',').map((s) => s.trim());
+const { pictures, bare = false } = Astro.props;
+const names = pictures.split(',').map((s) => s.trim());
 let index = 0;
 // 説明は 1 つの箱に入れる（文の中のコードが、狭い画面の段組みで別の欄に落ちないように）
-const body = (await Astro.slots.render('default')).replace(
+const body = ((await Astro.slots.render('default')) ?? '').replace(
   /(<\/strong>)([\s\S]*?)(<\/li>)/g,
   '$1<span>$2</span>$3',
 );
-const html = body.replace(/<li\b[^>]*>/g, (open) => {
+const list = body.replace(/<li\b[^>]*>/g, (open) => {
   const name = names[index];
   index += 1;
   return name ? `${open}${keyPicture(name)}` : open;
 });
-if (index !== names.length)
+if (!bare && index !== names.length)
   throw new Error(`Keys の絵（${names.length}）と項目（${index}）の数が違う`);
+const html = bare ? names.map(keyPicture).join('') : list;
 ---
 
 <div class="keys" set:html={html} />
@@ -141,6 +145,10 @@ if (index !== names.length)
 
   .keys :global(.plate) {
     fill: var(--color-surface);
+  }
+
+  .keys :global(.purple-fill) {
+    fill: var(--color-purple);
   }
 
   .keys :global(.icon) {

@@ -10,3 +10,23 @@ export const READING_ORDER: readonly string[] = [
   'claude-code/install-and-first-task',
   'claude-code/claude-md',
 ];
+
+/** 記事を読むとできるようになること（学ぶ順の一覧に、題の下に出す）。1 行で言い切る */
+export const GAINS: Readonly<Record<string, string>> = {
+  'claude-app/claude-101-prompts': '仕事の頼みごとを、3つの要素で書ける',
+  'ai-basics/what-is-token': '料金と上限が、何で決まるか分かる',
+  'ai-basics/what-is-context-window': '長い会話で、前の話を忘れる理由が分かる',
+  'ai-basics/what-is-agent': 'AI に任せる作業と、任せない作業を選べる',
+  'ai-basics/what-is-mcp': 'AI に道具をつなぐ意味と、注意点が分かる',
+  'claude-code/install-and-first-task': '自分の PC で、最初の作業を頼める',
+  'claude-code/claude-md': '同じ説明を、毎回しなくて済む',
+  'claude-code/hooks-format': '整形を、頼まずに済ませられる',
+};
+
+/** 学ぶ順のページの入口：いまの目的から、乗る駅を選ぶ */
+export const ENTRIES = [
+  { want: 'AI を使うのは、はじめて', icon: 'sparkles', id: 'claude-app/claude-101-prompts' },
+  { want: '言葉の意味から知りたい', icon: 'search', id: 'ai-basics/what-is-token' },
+  { want: 'Claude Code を入れたい', icon: 'terminal', id: 'claude-code/install-and-first-task' },
+  { want: 'くり返しを自動にしたい', icon: 'repeat', id: 'claude-code/hooks-format' },
+] as const;
