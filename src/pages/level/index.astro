@@ -1,0 +1,157 @@
+---
+// 学ぶ順（/level/）。ヘッダーの「学ぶ順」の行き先。初級から上級までを 1 本の道として見せ、これから書く記事は「予定」で出す。
+import ArticleRow from '../../components/article/ArticleRow.astro';
+import PageHero from '../../components/page/PageHero.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { LEVEL_GOAL, LEVEL_LABEL, ROUTES } from '../../lib/article-view';
+import { loadCatalog } from '../../queries/catalog';
+import { loadPlanned } from '../../queries/planned';
+import { guideRoad } from '../../queries/road';
+import { towersOf } from '../../queries/towers';
+
+const TITLE = '学ぶ順';
+const LEAD =
+  'はじめての方は、初級の1本目から順にどうぞ。知りたいことが決まっていれば、途中の駅から読んでもかまいません。';
+
+const catalog = await loadCatalog();
+const planned = await loadPlanned(catalog);
+const road = guideRoad(catalog.summaryById.values()).map((step) => ({
+  level: step.level,
+  articles: step.items.map((i) => i.a),
+  planned: planned.filter((p) => p.level === step.level),
+}));
+const crumbs = [{ label: 'ホーム', href: ROUTES.home }, { label: TITLE }];
+---
+
+<BaseLayout title={TITLE} description={LEAD}>
+  <PageHero
+    crumbs={crumbs}
+    en="ROUTE"
+    title={TITLE}
+    lead={LEAD}
+    towers={towersOf(catalog.summaryById.values())}
+  />
+  <div class="body">
+    {road.map((step, i) => (
+      <section data-level={step.level} data-level-section aria-labelledby={`level-${step.level}`}>
+        <div class="head">
+          <h2 id={`level-${step.level}`}>
+            <span class="no">{i + 1}</span>
+            {LEVEL_LABEL[step.level]}
+          </h2>
+          <p>{LEVEL_GOAL[step.level]}</p>
+        </div>
+        <div>
+          {step.articles.length > 0 && (
+            <ol>
+              {step.articles.map((a) => (
+                <li>
+                  <ArticleRow article={a} route />
+                </li>
+              ))}
+            </ol>
+          )}
+          {step.planned.length > 0 && (
+            <ul class="planned">
+              {step.planned.map((p) => (
+                <li>
+                  <span class="tag">予定</span>
+                  {p.title}
+                </li>
+              ))}
+            </ul>
+          )}
+          {step.articles.length + step.planned.length === 0 && <p class="soon">準備中</p>}
+        </div>
+      </section>
+    ))}
+  </div>
+</BaseLayout>
+
+<style>
+  .body {
+    display: grid;
+    gap: var(--space-section);
+    width: calc(100% - 2 * var(--gutter-wide));
+    max-width: var(--page-max);
+    margin-inline: auto;
+    padding-block: var(--space-10) var(--space-section);
+  }
+
+  section {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: var(--space-4) var(--space-10);
+    padding-block-start: var(--space-4);
+    border-block-start: 4px solid var(--lv);
+  }
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin: 0;
+    font-size: var(--text-section-ja);
+  }
+
+  .no {
+    color: var(--lv);
+    font: 400 1.6em / 1 var(--font-display);
+  }
+
+  .head p {
+    margin: var(--space-2) 0 0;
+    color: var(--color-ink-muted);
+    font-size: var(--text-small);
+  }
+
+  ol,
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* これから書く記事：駅と同じ位置に点線の丸。リンクにしない */
+  .planned li {
+    position: relative;
+    padding: var(--space-3) 0 var(--space-3) calc(1.5rem + var(--space-4));
+    color: var(--color-ink-muted);
+  }
+
+  .planned li::before {
+    position: absolute;
+    inset-block-start: calc(var(--space-3) + 0.3em);
+    inset-inline-start: calc(0.75rem - 9px);
+    box-sizing: border-box;
+    inline-size: 18px;
+    block-size: 18px;
+    border: 2px dashed var(--lv);
+    border-radius: var(--radius-pill);
+    content: '';
+  }
+
+  .tag {
+    margin-inline-end: var(--space-2);
+    color: var(--lv);
+    font-size: var(--text-small);
+    font-weight: 700;
+  }
+
+  .soon {
+    margin: 0;
+    color: var(--color-ink-muted);
+  }
+
+  @media (max-width: 860px) {
+    section {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 700px) {
+    .body {
+      width: calc(100% - 2 * var(--gutter-narrow));
+    }
+  }
+</style>

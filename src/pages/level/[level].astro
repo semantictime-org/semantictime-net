@@ -1,33 +1,23 @@
 ---
 // レベルごとの記事の一覧（/level/<level>/）。ホームの「レベルの順に学ぶ」の行き先。
-// 公開日の古い順（同じ日は駅名の順。土台になる記事から）に並べる。記事のないレベルのページは作らない。
+// 学ぶ順（src/lib/reading-order.ts）に並べる。記事のないレベルのページは作らない。
 import type { GetStaticPaths } from 'astro';
 import ArticleRow from '../../components/article/ArticleRow.astro';
 import PageHero from '../../components/page/PageHero.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { LEVEL_GOAL, LEVEL_LABEL, ROUTES } from '../../lib/article-view';
-import { levelRoad } from '../../lib/home';
 import type { Level } from '../../lib/taxonomy';
 import { loadCatalog, type ArticleSummary } from '../../queries/catalog';
+import { guideRoad } from '../../queries/road';
 
 export const getStaticPaths = (async () => {
   const catalog = await loadCatalog();
-  const road = levelRoad(
-    [...catalog.summaryById.values()]
-      .filter((a) => a.entry.data.type !== 'news' && a.entry.data.type !== 'landing')
-      .map((a) => ({
-        id: a.id,
-        level: a.entry.data.level,
-        station: a.station,
-        publishedAt: a.entry.data.publishedAt,
-        summary: a,
-      })),
-  );
+  const road = guideRoad(catalog.summaryById.values());
   return road
     .filter((s) => s.items.length > 0)
     .map((s) => ({
       params: { level: s.level },
-      props: { level: s.level, articles: s.items.map((i) => i.summary) },
+      props: { level: s.level, articles: s.items.map((i) => i.a) },
     }));
 }) satisfies GetStaticPaths;
 
@@ -39,7 +29,11 @@ interface Props {
 const { level, articles } = Astro.props;
 const title = `${LEVEL_LABEL[level]}：${LEVEL_GOAL[level]}`;
 const lead = `${LEVEL_LABEL[level]}の記事を、読む順に並べています（${articles.length} 本）。`;
-const crumbs = [{ label: 'ホーム', href: ROUTES.home }, { label: LEVEL_LABEL[level] }];
+const crumbs = [
+  { label: 'ホーム', href: ROUTES.home },
+  { label: '学ぶ順', href: ROUTES.levels },
+  { label: LEVEL_LABEL[level] },
+];
 ---
 
 <BaseLayout title={title} description={lead}>

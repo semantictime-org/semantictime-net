@@ -2,23 +2,30 @@
 // サイトのヘッダー（DESIGN.md v11、キャンバスの FreshHeader）。黒い帯に記号・名前・ナビを置く。
 import { ROUTES } from '../../lib/article-view';
 
+// 学ぶ順を先頭に置く（サイトの目的は学べること）。連載とバックナンバーはフッターから。
 // 狭い画面でも項目は隠さず、帯の中で横に送る（検索だけは 1 段目に残す）
 const NAV = [
+  { label: '学ぶ順', href: ROUTES.levels },
   { label: '製品', href: ROUTES.products },
-  { label: '連載', href: ROUTES.series },
+  { label: '用語', href: ROUTES.glossary },
   { label: 'ニュース', href: ROUTES.news },
-  { label: 'バックナンバー', href: ROUTES.archive },
 ] as const;
 ---
 
 <header class="site-header">
   <div class="inner">
     <a class="brand" href="/" aria-label="semantictime ホーム">
-      <span class="symbol" aria-hidden="true"></span>
+      {/* 記号：S の字の路線と、灯りのついた駅（public/favicon.svg と同じ形） */}
+      <svg class="symbol" viewBox="5 5 22 22" aria-hidden="true">
+        <path d="M23 9H13.2a3.9 3.9 0 0 0 0 7.2h5.6a3.6 3.6 0 0 1 0 6.8H9" />
+        <circle class="lit" cx="23" cy="9" r="3.6" />
+        <circle cx="9" cy="23" r="3.6" />
+      </svg>
       <span>
         semantic<span class="time">time</span>
       </span>
     </a>
+    <span class="tagline">AI の使い方の路線図</span>
     <nav class="nav" aria-label="メイン">
       <ul class="links">
         {NAV.map((item) => (
@@ -30,7 +37,7 @@ const NAV = [
         ))}
       </ul>
       <a class="link search" href={ROUTES.search}>
-        記事検索
+        検索
       </a>
     </nav>
   </div>
@@ -65,23 +72,28 @@ const NAV = [
   }
 
   .symbol {
-    display: inline-block;
     flex-shrink: 0;
-    width: 0.96em;
-    height: 1.12em;
-    background: var(--color-key-on-band);
-    clip-path: polygon(
-      0 0,
-      100% 0,
-      100% 23%,
-      35% 23%,
-      35% 42%,
-      85% 42%,
-      85% 65%,
-      35% 65%,
-      35% 100%,
-      0 100%
-    );
+    width: 1.3em;
+    height: 1.3em;
+    fill: var(--color-on-band);
+  }
+
+  .symbol path {
+    fill: none;
+    stroke: var(--color-key-on-band);
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+
+  .symbol .lit {
+    fill: var(--color-orange-on-band);
+  }
+
+  .tagline {
+    margin-inline-end: auto;
+    color: var(--color-on-band-muted);
+    font-size: var(--text-small);
+    white-space: nowrap;
   }
 
   .time {
@@ -124,6 +136,12 @@ const NAV = [
   .link:focus-visible {
     outline-color: var(--color-key-on-band);
     outline-offset: var(--space-1);
+  }
+
+  @container (max-width: 860px) {
+    .tagline {
+      display: none;
+    }
   }
 
   @container (max-width: 700px) {
