@@ -82,3 +82,40 @@ test('街を描けない環境では、冒頭を低く戻して路線図を見�
   await expect(page.locator('[data-route-map] .wide')).toBeVisible();
   expect((await page.locator('main .body').boundingBox())?.y).toBeLessThan(440);
 });
+
+test.describe('狭い画面の街', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+    test(`電車を待たずに、ボタンと指で先の駅まで動かせる（動き：${reducedMotion}）`, async ({
+      page,
+    }) => {
+      await allowSlowGpu(page);
+      await page.emulateMedia({ reducedMotion });
+      await page.goto('/');
+      await expect(page.locator('html')).toHaveAttribute('data-town', 'on', { timeout: 20_000 });
+      const first = page.locator('.town .stop').first();
+      const last = page.locator('.town .stop').last();
+      await expect(first).toBeVisible();
+      await expect(last).toBeHidden();
+
+      const next = page.getByRole('button', { name: '先の駅を見る' });
+      while (await next.isEnabled()) await next.click();
+      await expect(last).toBeVisible();
+      await expect(first).toBeHidden();
+
+      // 駅の上から動かし始めても、記事は開かない
+      const town = await page.locator('.town').boundingBox();
+      const y = (town?.y ?? 0) + 200;
+      for (let i = 0; i < 6 && (await first.isHidden()); i++) {
+        await page.mouse.move(60, y);
+        await page.mouse.down();
+        await page.mouse.move(340, y, { steps: 8 });
+        await page.mouse.up();
+        await page.waitForTimeout(300);
+      }
+      await expect(first).toBeVisible();
+      await expect(page).toHaveURL('/');
+      await expect(page.locator('.town')).toHaveCSS('touch-action', 'pan-y');
+    });
+  }
+});
