@@ -125,11 +125,11 @@ describe('図と構造の部品', () => {
 describe('要点の図（Summary）', () => {
   test('描いた SVG をページに埋め込み、要点の一覧は読み上げ用に残す', async () => {
     const html = await container.renderToString(Summary, {
-      props: { name: 'what-is-agent' },
+      props: { name: 'claude-md' },
       slots: { default: '<ul><li>要点の文</li></ul>' },
     });
     expect(html).toMatch(/<svg[^>]*aria-hidden="true"/);
-    expect(html).toContain('エージェントとは？');
+    expect(html).toContain('CLAUDE.md とは？');
     expect(html).toMatch(/<figcaption[^>]*>.*要点の文.*<\/figcaption>/s);
   });
 

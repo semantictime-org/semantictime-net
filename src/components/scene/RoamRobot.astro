@@ -1,0 +1,175 @@
+---
+// 「エージェントとは」の記事の冒頭の場面。決まった道はなく、角ごとに自分で選び、行き止まりなら別の道で着く。
+import { BLOCKED, heroView as v, ROAM, roamAt, ROUTE, STREETS, TALK } from '../../lib/hero-scenes';
+import HeroStage from './HeroStage.astro';
+
+const still = roamAt(ROAM.still);
+const HALF = 12; // 道の幅の半分
+const { x: X, y: Y } = STREETS;
+const [x0, x1, y0, y1] = [X[0], X.at(-1) ?? 0, Y[0], Y.at(-1) ?? 0];
+// 道に囲まれた区画。手前を隠さないよう低くする
+const blocks = Y.slice(0, -1).flatMap((y, r) =>
+  X.slice(0, -1).map((x, c) => {
+    const [w, d] = [(X[c + 1] ?? 0) - x - 2 * HALF, (Y[r + 1] ?? 0) - y - 2 * HALF];
+    return v.box(x + HALF, y + HALF, 0, w, d, 7);
+  }),
+);
+const roofs = [
+  [70, 30, 26],
+  [126, 26, 18],
+  [214, 34, 22],
+  [270, 24, 30],
+  [352, 30, 20],
+  [408, 26, 28],
+  [490, 28, 24],
+  [540, 26, 16],
+].map(([x = 0, w = 0, h = 0]) => v.box(x, y0 + HALF + 8, 7, w, 24, h));
+const trail = ROUTE.map((p, i) => `${i === 0 ? 'M' : 'L'}${v.at(p[0], p[1], 2).join(' ')}`).join(
+  '',
+);
+const barrier = v.box(BLOCKED[0], BLOCKED[1] - 15, 4, 8, 30, 18);
+const [gx, gy] = ROUTE.at(-1) ?? [0, 0];
+const pad = v.box(gx - 20, gy - 20, 0, 40, 40, 6);
+const pole = v.at(gx + 20, gy - 18, 6);
+const robot = [v.box(-17, -13, 8, 34, 26, 24), v.box(-13, -11, 35, 26, 22, 18)];
+const [hx, hy] = v.at(0, 0, 66);
+---
+
+<HeroStage name="roam-robot" town={false}>
+  <path class="road" d={v.floor(x0 - 20, y0 - HALF, x1 - x0 + 44, y1 - y0 + 2 * HALF)} />
+  {blocks.toReversed().map((b) => (
+    <g class="tone-dim">
+      <path class="side" d={b.side} />
+      <path class="top" d={b.top} />
+      <path class="front" d={b.front} />
+    </g>
+  ))}
+  {roofs.toReversed().map((b) => (
+    <g class="house">
+      <path class="side" d={b.side} />
+      <path class="top" d={b.top} />
+      <path class="front" d={b.front} />
+    </g>
+  ))}
+  <path
+    class="trail"
+    d={trail}
+    pathLength="1"
+    stroke-dasharray="1 2"
+    stroke-dashoffset={1 - still.walked}
+    data-trail
+  />
+  <g class="tone-teal">
+    <path class="side" d={pad.side} />
+    <path class="top" d={pad.top} />
+    <path class="front" d={pad.front} />
+    <path class="flat" d={`M${pole[0]} ${pole[1]}v-62h4v62z`} />
+    <path class="flat" d={`M${pole[0]} ${pole[1] - 62}h46l-10 13l10 13h-46z`} />
+    <path
+      class="goal"
+      d={v.floor(gx - 44, gy - 44, 88, 88)}
+      opacity={still.arrived * 0.35}
+      data-goal
+    />
+  </g>
+  <g class="tone-orange">
+    <path class="side" d={barrier.side} />
+    <path class="top" d={barrier.top} />
+    <path class="front" d={barrier.front} />
+  </g>
+  <g transform={v.shift(still.x, still.y)} opacity={still.opacity} data-robot>
+    <path class="shade" d={v.floor(-20, -15, 40, 32)} />
+    <g class="tone-paper">
+      {robot.map((b) => (
+        <>
+          <path class="side" d={b.side} />
+          <path class="top" d={b.top} />
+          <path class="front" d={b.front} />
+        </>
+      ))}
+    </g>
+    <g transform={v.onFront(-13, 11, 53)}>
+      <circle class="eye" cx="8" cy="9" r="3" />
+      <circle class="eye" cx="18" cy="9" r="3" />
+    </g>
+    {TALK.map((text, i) => {
+      const w = text.length * 25 + 24;
+      return (
+        <g opacity={still.talk === i ? 1 : 0} data-talk>
+          <path class="bubble" d={`M${hx - 7} ${hy - 1}h14l-7 9z`} />
+          <rect class="bubble" x={hx - w / 2} y={hy - 40} width={w} height="40" rx="10" />
+          <text x={hx} y={hy - 11} font-size="25">
+            {text}
+          </text>
+        </g>
+      );
+    })}
+  </g>
+  <Fragment slot="say">
+    <span>
+      自分で選んだ角{' '}
+      <b class="key" data-count>
+        {still.choices}
+      </b>
+    </span>
+    <span>
+      人が決めた道 <b>0</b>
+    </span>
+  </Fragment>
+</HeroStage>
+
+<script>
+  import { heroView as v, ROAM, roamAt } from '../../lib/hero-scenes';
+  import { play } from './play';
+
+  for (const root of document.querySelectorAll('[data-hero-scene="roam-robot"]')) {
+    const [robot, trail, goal, count] = ['robot', 'trail', 'goal', 'count'].map((n) =>
+      root.querySelector(`[data-${n}]`),
+    );
+    const talks = [...root.querySelectorAll('[data-talk]')];
+    play(root, ROAM.period, (t) => {
+      const now = roamAt(t);
+      robot?.setAttribute('transform', v.shift(now.x, now.y));
+      robot?.setAttribute('opacity', now.opacity.toFixed(3));
+      trail?.setAttribute('stroke-dashoffset', (1 - now.walked).toFixed(4));
+      trail?.setAttribute('opacity', now.opacity.toFixed(3));
+      goal?.setAttribute('opacity', (now.arrived * now.opacity * 0.35).toFixed(3));
+      talks.forEach((el, i) => el.setAttribute('opacity', i === now.talk ? '1' : '0'));
+      if (count) count.textContent = String(now.choices);
+    });
+  }
+</script>
+
+<style>
+  .road {
+    fill: var(--color-town-side);
+  }
+
+  .house {
+    --tone: var(--color-town-glass);
+  }
+
+  .trail {
+    fill: none;
+    stroke: var(--color-teal-on-band);
+    stroke-width: 6;
+    stroke-linejoin: round;
+  }
+
+  .goal {
+    fill: var(--color-teal-on-band);
+  }
+
+  .shade {
+    fill: var(--color-band);
+    opacity: 0.5;
+  }
+
+  .eye {
+    fill: var(--color-key);
+  }
+
+  .bubble {
+    fill: var(--color-on-band);
+  }
+</style>

@@ -1,0 +1,183 @@
+---
+// 記事の冒頭の場面の土台：奥の街、立体の面の塗り、右下の数（slot="say"）。中身は記事の本文にあるので読み上げない。
+// 立体の色は、g に tone-*（teal・blue・lamp・orange・paper・dim）を付けて選ぶ。
+import { heroView as v } from '../../lib/hero-scenes';
+
+interface Props {
+  /** スクリプトが場面を探すための名前 */
+  name: string;
+  /** 奥の街を置くか */
+  town?: boolean;
+}
+
+const { name, town = true } = Astro.props;
+
+// 奥の街。種を決めた乱数で、毎回同じ形にする
+let seed = 20261222;
+const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const rows = [-150, -96].map((y, row) =>
+  Array.from({ length: 13 }, (_, i) => {
+    const h = 26 + next() * (row === 0 ? 74 : 40);
+    const [x, w] = [i * 58 - 20 + next() * 14, 30 + next() * 10];
+    let lit = '';
+    for (let z = h - 9; z > 8; z -= 11)
+      for (let c = 6; c < w - 6; c += 9)
+        if (next() < 0.2) {
+          const [a, b] = v.at(x + c, y + 26, z);
+          lit += `M${a.toFixed(1)} ${b.toFixed(1)}l4 -.8v5l-4 .8z`;
+        }
+    return { ...v.box(x, y, 0, w, 26, h), lit };
+  }).reverse(),
+);
+---
+
+<div class="stage" aria-hidden="true" data-hero-scene={name} data-pagefind-ignore>
+  <svg viewBox="0 0 660 268">
+    {town &&
+      rows.map((row, i) => (
+        <g class={`row-${i}`}>
+          {row.map((b) => (
+            <>
+              <path class="side" d={b.side} />
+              <path class="top" d={b.top} />
+              <path class="front" d={b.front} />
+              <path class="lamp" d={b.lit} />
+            </>
+          ))}
+        </g>
+      ))}
+    <slot />
+  </svg>
+  <p class="say">
+    <slot name="say" />
+  </p>
+</div>
+
+<style>
+  .stage {
+    position: relative;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .stage :global(.front) {
+    fill: var(--tone, var(--color-town-wall));
+  }
+
+  .stage :global(.side) {
+    fill: color-mix(in srgb, var(--tone, var(--color-town-side)) 62%, var(--color-band));
+  }
+
+  .stage :global(.top) {
+    fill: color-mix(in srgb, var(--tone, var(--color-town-roof)) 60%, var(--color-on-band));
+  }
+
+  .stage :global(.flat) {
+    fill: var(--tone);
+  }
+
+  .stage :global(.tone-teal) {
+    --tone: var(--color-teal-on-band);
+  }
+
+  .stage :global(.tone-blue) {
+    --tone: var(--color-key-on-band);
+  }
+
+  .stage :global(.tone-lamp) {
+    --tone: var(--color-town-lamp);
+  }
+
+  .stage :global(.tone-orange) {
+    --tone: var(--color-orange-on-band);
+  }
+
+  .stage :global(.tone-paper) {
+    --tone: var(--color-on-band-muted);
+  }
+
+  .stage :global(.tone-dim) {
+    --tone: var(--color-town-near);
+  }
+
+  .stage :global(.tone-dim .top) {
+    fill: var(--color-town-glass);
+  }
+
+  .stage :global(text) {
+    fill: var(--color-band);
+    font-family: var(--font-headline);
+    font-weight: 900;
+    text-anchor: middle;
+  }
+
+  .lamp {
+    fill: var(--color-town-lamp);
+  }
+
+  .row-0 .side,
+  .row-1 .front {
+    fill: var(--color-town-side);
+  }
+
+  .row-0 {
+    opacity: 0.4;
+  }
+
+  .row-0 .top {
+    fill: var(--color-town-roof);
+  }
+
+  /* 手前の列は透かさず、暗い色で塗る（透かすと、奥の建物の線が重なって見える） */
+  .row-1 .side {
+    fill: color-mix(in srgb, var(--color-town-side) 60%, var(--color-band));
+  }
+
+  .row-1 .top {
+    fill: var(--color-town-wall);
+  }
+
+  .say {
+    position: absolute;
+    inset: auto 0 var(--space-1) auto;
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    margin: 0;
+    color: var(--color-on-band-muted);
+    font-size: var(--text-small);
+    white-space: nowrap;
+  }
+
+  .say :global(b) {
+    display: inline-block;
+    min-inline-size: 0.6em;
+    margin-inline-end: var(--space-1);
+    color: var(--color-on-band);
+    font: 400 30px / 1 var(--font-display);
+    text-align: end;
+  }
+
+  .say :global(b.key) {
+    color: var(--color-teal-on-band);
+  }
+
+  .say :global(small) {
+    color: var(--color-on-band-faint);
+    font-size: inherit;
+  }
+
+  /* 狭い画面では、絵の下に置く */
+  @media (max-width: 700px) {
+    .say {
+      position: static;
+      justify-content: end;
+      margin-block-start: calc(-1 * var(--space-2));
+    }
+  }
+</style>

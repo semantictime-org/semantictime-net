@@ -116,6 +116,24 @@ if (index !== names.length)
     fill: var(--color-orange-on-band);
   }
 
+  .keys :global(.blue-fill) {
+    fill: var(--color-key);
+  }
+
+  .keys :global(.grey) {
+    fill: var(--color-code-rule);
+  }
+
+  .keys :global(.faint) {
+    fill: var(--color-ink-muted);
+  }
+
+  .keys :global(.frame) {
+    fill: none;
+    stroke: var(--color-key);
+    stroke-width: 3;
+  }
+
   .keys :global(.plate) {
     fill: var(--color-surface);
   }
@@ -124,10 +142,22 @@ if (index !== names.length)
     color: var(--color-teal);
   }
 
+  .keys :global(.icon.warn) {
+    color: var(--color-orange);
+  }
+
+  .keys :global(.icon.ink) {
+    color: var(--color-ink);
+  }
+
   .keys :global(.wire) {
     fill: none;
     stroke: var(--color-teal);
     stroke-width: 3;
+  }
+
+  .keys :global(.orange-line) {
+    stroke: var(--color-orange);
   }
 
   @container (max-width: 700px) {

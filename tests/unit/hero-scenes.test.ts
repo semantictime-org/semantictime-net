@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest';
+import {
+  PAGES,
+  pagesAt,
+  PORT,
+  portsAt,
+  ROAM,
+  roamAt,
+  ROUTE,
+  TOOLS,
+  WINDOW,
+} from '../../src/lib/hero-scenes';
+
+const times = (period: number) => Array.from({ length: 200 }, (_, k) => (k / 200) * period);
+
+describe('pagesAt（窓に入る紙）', () => {
+  it('窓の中に見える紙は、いつでも決まった枚数まで', () => {
+    for (const t of times(WINDOW.period)) {
+      const { pages, seen } = pagesAt(t);
+      expect(pages.filter((p) => p.seen * p.opacity > 0.9).length).toBeLessThanOrEqual(seen);
+      expect(seen).toBeLessThanOrEqual(WINDOW.holds);
+    }
+  });
+
+  it('止めた絵では、新しい4枚だけが見え、最初の表は外れている', () => {
+    const { pages, passed } = pagesAt(WINDOW.still);
+    expect(passed).toBe(PAGES.length);
+    expect(pages.map((p) => p.seen)).toEqual([0, 0, 0, 0, 1, 1, 1, 1]);
+  });
+});
+
+describe('roamAt（自分で道を選ぶロボット）', () => {
+  it('通れない所に着いたら、戻って別の道から着く', () => {
+    const talks = times(ROAM.period).map((t) => roamAt(t).talk);
+    expect(talks.indexOf(1)).toBeLessThan(talks.indexOf(2));
+    expect(talks.indexOf(2)).toBeLessThan(talks.indexOf(3));
+    const end = roamAt(ROAM.still);
+    expect([end.x, end.y]).toEqual(ROUTE.at(-1));
+    expect(end.walked).toBeCloseTo(1);
+    expect(end.choices).toBe(6);
+  });
+
+  it('道の上だけを、跳ばずに進む', () => {
+    const steps = Array.from({ length: 1000 }, (_, k) => roamAt((k / 1000) * ROAM.period));
+    steps.slice(1).forEach((s, i) => {
+      const before = steps[i] ?? s;
+      expect(Math.hypot(s.x - before.x, s.y - before.y)).toBeLessThan(6);
+    });
+  });
+});
+
+describe('portsAt（同じ口につながる道具）', () => {
+  it('窓の灯りは、道具がつながったあとにともる', () => {
+    for (const t of times(PORT.period - 1.2))
+      for (const tool of portsAt(t).tools) if (tool.lit > 0) expect(tool.docked).toBe(1);
+  });
+
+  it('止めた絵では、全部つながって灯りがともっている', () => {
+    const { tools, count } = portsAt(PORT.still);
+    expect(count).toBe(TOOLS.length);
+    expect(tools.every((d) => d.lit === 1)).toBe(true);
+  });
+});

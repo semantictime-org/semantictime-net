@@ -52,79 +52,6 @@ def frame(p):
     p.out.append(f'<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="16" fill="none" stroke="{RULE}" stroke-width="2"/>')
 
 
-def what_is_agent(p):
-    # 題
-    p.marker(40, 52, 370, 26)
-    p.text(44, 70, 'エージェントとは？', 'title')
-    p.text(440, 68, 'AI が、手順を自分で決めて進めるしくみ', 'lead', color=MUTED)
-
-    # 左：基本の動き（くり返し）
-    p.box(36, 110, 540, 360, RULE, '#f4f6fb')
-    p.text(60, 150, '基本の動き', 'head')
-    cx, cy = 306, 300
-    nodes = [(cx, cy - 105, '考える', 'bulb'), (cx + 165, cy + 75, 'ツールを使う', 'term'), (cx - 165, cy + 75, '結果を見る', 'lens')]
-    for i, (x, y, label, icon) in enumerate(nodes):
-        p.circle(x, y - 14, 34, KEY, TINT)
-        if icon == 'bulb':
-            p.circle(x, y - 20, 12, KEY, '#ffffff', 2.4)
-            p.stroke([(x - 6, y - 4), (x + 6, y - 4)], KEY, 2.4)
-            p.stroke([(x - 4, y + 2), (x + 4, y + 2)], KEY, 2.4)
-        elif icon == 'term':
-            p.box(x - 18, y - 30, 36, 30, KEY, '#ffffff', 2.4, 4)
-            p.stroke([(x - 10, y - 21), (x - 3, y - 15), (x - 10, y - 9)], KEY, 2.4)
-            p.stroke([(x + 1, y - 8), (x + 10, y - 8)], KEY, 2.4)
-        else:
-            p.circle(x - 4, y - 18, 11, KEY, '#ffffff', 2.4)
-            p.stroke([(x + 4, y - 10), (x + 14, y)], KEY, 3)
-        p.text(x, y + 48, label, 'node', 'middle')
-    p.arrow(cx + 42, cy - 112, cx + 150, cy + 20, KEY, 3, -30)
-    p.arrow(cx + 125, cy + 58, cx - 125, cy + 58, KEY, 3, 22)
-    p.arrow(cx - 150, cy + 20, cx - 42, cy - 112, KEY, 3, -30)
-    p.text(cx, cy - 8, '終わるまで', 'small', 'middle', MUTED)
-    p.text(cx, cy + 18, 'くり返す', 'small', 'middle', MUTED)
-
-    # 右：だれが手順を決める？
-    p.box(604, 110, 560, 360, RULE, '#f4f6fb')
-    p.text(628, 150, 'ワークフローとの違い', 'head')
-    p.text(628, 186, 'だれが手順を決めるか', 'small', color=MUTED)
-    cols = [(624, 246, 'ワークフロー', '人', ['手順は人が決める', '決まった仕事に', 'ぶれにくい・安め'], INK),
-            (914, 240, 'エージェント', 'AI', ['手順は AI が決める', '先が読めない仕事に', 'ぶれやすい・高め'], KEY)]
-    for x, cw, name, who, lines, col in cols:
-        p.box(x, 206, cw, 244, col, '#ffffff', 2.5)
-        # 人／ロボの落書き
-        hx = x + 40
-        if who == '人':
-            p.circle(hx, 248, 13, col, '#ffffff', 2.4)
-            p.stroke([(hx - 20, 288), (hx - 14, 268), (hx + 14, 268), (hx + 20, 288)], col, 2.4)
-        else:
-            p.box(hx - 18, 234, 36, 30, col, TINT, 2.4, 6)
-            p.circle(hx - 7, 249, 3, col, col, 2)
-            p.circle(hx + 7, 249, 3, col, col, 2)
-            p.stroke([(hx, 234), (hx, 224)], col, 2.4)
-            p.stroke([(hx - 14, 270), (hx + 14, 270), (hx + 14, 288), (hx - 14, 288), (hx - 14, 270)], col, 2.4)
-        p.text(x + 72, 262, name, 'node', color=col)
-        for k, s in enumerate(lines):
-            p.text(x + 14, 336 + k * 40, '・' + s, 'small')
-    p.text(892, 342, 'vs', 'vs', 'middle', MUTED)
-
-    # 下：選び方
-    p.text(40, 522, '選び方', 'head')
-    p.text(40, 556, '軽い順に', 'small', color=MUTED)
-    steps = ['そのまま頼む', 'ワークフロー', 'エージェント']
-    for i, s in enumerate(steps):
-        x = 160 + i * 230
-        p.box(x, 494, 190, 72, KEY if i == 2 else INK, TINT if i == 2 else '#ffffff', 2.5)
-        p.text(x + 95, 539, s, 'node', 'middle', KEY if i == 2 else INK)
-        if i < 2:
-            p.arrow(x + 196, 530, x + 226, 530, KEY, 3)
-    # 注意の付箋
-    p.box(834, 486, 330, 150, WARN, WARN_BG, 2.5)
-    p.text(856, 526, '⚠ 注意', 'node', color=WARN)
-    p.text(856, 566, 'まちがいが積み重なりうる', 'small')
-    p.text(856, 602, '最初は壊れても困らない所で', 'small')
-    p.text(160, 612, '足りないときだけ、次へ進む', 'small', color=MUTED)
-
-
 # ここから下の図が共通で使う形
 
 SOFT = '#f4f6fb'
@@ -166,80 +93,6 @@ def card(p, x, y, w, h, head, lines=(), key=False, muted_lines=False, head_color
 def note(p, x, y, w, h, head, lines):
     p.box(x, y, w, h, WARN, WARN_BG, 2.5)
     lines_in(p, x + 22, y, h, head, lines, WARN, INK)
-
-
-def what_is_context_window(p):
-    heading(p, 'コンテキストウィンドウとは？', 'AI が1回の返事で見渡せる量の上限')
-
-    # 左：机の上に載るもの（積み重ね）
-    panel(p, 36, 110, 560, 360, '机の上に載るもの', '返事を作るたびに、全部が載る')
-    layers = ['指示（システムプロンプトなど）', 'これまでの会話', '渡したもの（ファイル・画像など）', '今回の質問と返事']
-    for i, s in enumerate(layers):
-        y = 204 + i * 50
-        p.box(60, y, 512, 42, KEY, TINT, 2, 8)
-        p.text(80, y + 29, s, 'small')
-    p.out.append(f'<rect x="60" y="406" width="512" height="42" rx="8" fill="#ffffff" stroke="{MUTED}" stroke-width="1.5" stroke-dasharray="6 6"/>')
-    p.text(80, 435, '空き：会話が続くほど狭くなる', 'small', color=MUTED)
-
-    # 右：いっぱいに近づくと
-    panel(p, 614, 110, 550, 360, 'いっぱいに近づくと')
-    rows = [('古い話が押し出されることがある', 'チャットの画面で'),
-            ('細かいところを読み落とす', '量が増えるほど起きやすい'),
-            ('エラーや、返事が途中で止まる', 'API で上限に届いたとき')]
-    for i, (a, b) in enumerate(rows):
-        card(p, 638, 168 + i * 96, 502, 88, a, [b], muted_lines=True)
-
-    # 下：上手に付き合うには
-    p.text(40, 528, '上手に', 'head')
-    p.text(40, 566, '付き合う', 'head')
-    tips = [('話題が変わったら', '新しい会話を始める'), ('長い資料は', '必要な部分だけ渡す'), ('途中の結果を', 'ファイルに書き出す')]
-    for i, (a, b) in enumerate(tips):
-        x = 200 + i * 324
-        p.box(x, 492, 300, 96, INK, '#ffffff', 2.5)
-        p.text(x + 150, 532, a, 'small', 'middle', MUTED)
-        p.text(x + 150, 568, b, 'node', 'middle')
-    p.text(200, 630, '机を広げるより、何を載せるかを選ぶほうが効く', 'small', color=MUTED)
-
-
-def what_is_mcp(p):
-    heading(p, 'MCP とは？', 'AI のアプリに外部のデータやツールをつなぐ共通規格')
-
-    # 左：なぜ共通規格か（1つのサーバーを、対応したアプリで使い回す）
-    panel(p, 36, 110, 540, 360, 'なぜ共通規格？', '1つ作れば、対応したアプリで使い回せる')
-    for i, app in enumerate(['Claude', 'ChatGPT', 'VS Code']):
-        y = 214 + i * 80
-        p.box(60, y, 150, 56, INK, '#ffffff', 2.5)
-        p.text(135, y + 36, app, 'node', 'middle')
-        p.stroke([(214, y + 28), (282, 340)], KEY, 3)
-    p.box(282, 320, 80, 40, KEY, KEY, 2.5, 20)
-    p.text(322, 348, 'MCP', 'small', 'middle', '#ffffff')
-    p.arrow(366, 340, 396, 340, KEY, 3)
-    p.box(400, 270, 152, 140, INK, '#ffffff', 2.5)
-    p.text(476, 330, 'サーバー', 'node', 'middle')
-    p.text(476, 368, '1つ作るだけ', 'small', 'middle', MUTED)
-
-    # 右：登場する3つの役割
-    panel(p, 604, 110, 560, 360, '登場する3つの役割')
-    p.box(628, 170, 300, 276, INK, '#ffffff', 2.5)
-    p.text(652, 212, 'ホスト', 'node')
-    p.text(744, 212, 'AI のアプリ', 'small', color=MUTED)
-    p.box(652, 244, 252, 64, KEY, TINT, 2.5)
-    p.text(778, 284, 'クライアント', 'node', 'middle', KEY)
-    p.text(652, 360, 'サーバー1つにつき', 'small', color=MUTED)
-    p.text(652, 394, 'クライアントが1つ', 'small', color=MUTED)
-    p.arrow(908, 276, 962, 276, KEY, 3)
-    p.box(966, 170, 174, 276, INK, '#ffffff', 2.5)
-    p.text(1053, 212, 'サーバー', 'node', 'middle')
-    for i, s in enumerate(['ツール', 'リソース', 'プロンプト']):
-        y = 240 + i * 66
-        p.box(986, y, 134, 50, KEY, TINT, 2, 10)
-        p.text(1053, y + 33, s, 'small', 'middle', KEY)
-
-    # 下：つなぎ方と注意
-    p.text(40, 530, 'つなぎ方', 'head')
-    card(p, 190, 490, 300, 140, 'ローカル', ['自分の PC の中', '標準入出力（stdio）'])
-    card(p, 510, 490, 300, 140, 'リモート', ['提供元のサーバー', 'Streamable HTTP'])
-    note(p, 834, 486, 330, 150, '⚠ 入れる前に', ['作った人と、与える権限を', '確かめる'])
 
 
 def claude_md(p):
@@ -375,9 +228,6 @@ def claude_101_prompts(p):
 
 
 FIGURES = {
-    'what-is-agent': what_is_agent,
-    'what-is-context-window': what_is_context_window,
-    'what-is-mcp': what_is_mcp,
     'claude-md': claude_md,
     'hooks-format': hooks_format,
     'install-and-first-task': install_and_first_task,

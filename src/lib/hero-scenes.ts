@@ -1,0 +1,111 @@
+// 用語の記事の冒頭の場面（窓・道・口）の、時刻 t（秒）ごとの形。描くのは components/scene/。純粋関数。
+import { isoView, smooth, type Pair } from './iso.ts';
+
+/** 記事の冒頭の場面に共通の見え方 */
+export const heroView = isoView([0.97, -0.2], [0.42, 0.34], [14, 226]);
+
+// ---- コンテキストウィンドウ：窓の広さは同じまま、新しい紙が入るたびに、古い紙が窓の外へ出る ----
+export const PAGES = ['表', '会話', '資料', '会話', '画像', '会話', '資料', '質問'] as const;
+export const WINDOW = { left: 150, step: 84, holds: 4, period: 11.5, still: 9 } as const;
+
+export interface Page {
+  readonly x: number;
+  readonly opacity: number;
+  /** 窓の中にある度合い（1：見えている、0：窓の外） */
+  readonly seen: number;
+}
+
+export const pagesAt = (t: number) => {
+  const came = PAGES.map((_, i) => smooth(0.3 + i, 0.95 + i, t));
+  const total = came.reduce((a, b) => a + b, 0);
+  const end = 1 - smooth(WINDOW.period - 0.9, WINDOW.period - 0.2, t);
+  const pages = PAGES.map((_, i): Page => {
+    const slot = WINDOW.holds - total + i;
+    return {
+      x: WINDOW.left + slot * WINDOW.step,
+      opacity: (came[i] ?? 0) * smooth(-2.4, -1.6, slot) * end,
+      seen: smooth(-0.75, -0.25, slot),
+    };
+  });
+  const passed = came.filter((c) => c > 0.5).length;
+  return { pages, passed, seen: Math.min(passed, WINDOW.holds) };
+};
+
+// ---- エージェント：決まった道はない。角ごとに自分で選び、通れなければ戻って、着くまで進む ----
+export const STREETS = { x: [40, 180, 320, 460, 590], y: [-130, -28, 74] } as const;
+export const BLOCKED: Pair = [388, -28];
+export const ROUTE: readonly Pair[] = [
+  [40, 74],
+  [180, 74],
+  [180, -28],
+  [320, -28],
+  [348, -28],
+  [320, -28],
+  [320, 74],
+  [460, 74],
+  [460, -28],
+  [590, -28],
+];
+const DEAD_END = 4;
+/** 道を選んだ点（始めと終わり、行き止まりは数えない） */
+const CHOICES = ROUTE.map((_, i) => i).filter(
+  (i) => i > 0 && i !== DEAD_END - 1 && i !== DEAD_END && i < ROUTE.length - 1,
+);
+const lengths = ROUTE.map((p, i) => {
+  const from = ROUTE[i - 1] ?? p;
+  return Math.abs(p[0] - from[0]) + Math.abs(p[1] - from[1]);
+});
+const total = lengths.reduce((a, b) => a + b, 0);
+// 点 i に着く時刻と、そこを出る時刻
+const times = ROUTE.reduce<{ arrive: number; leave: number }[]>((all, _, i) => {
+  const arrive = (all.at(-1)?.leave ?? 0) + (lengths[i] ?? 0) / 165;
+  return [...all, { arrive, leave: arrive + (i === 0 ? 0.9 : i === DEAD_END ? 1 : 0.3) }];
+}, []);
+const ARRIVED = times.at(-1)?.arrive ?? 0;
+export const ROAM = { period: ARRIVED + 3.2, still: ARRIVED + 1.2 } as const;
+
+export const TALK = ['まず進もう', '通れない', '回り道だ', '着いた'] as const;
+
+export const roamAt = (t: number) => {
+  const next = times.findIndex((p) => t < p.arrive);
+  const i = next === -1 ? ROUTE.length - 1 : Math.max(1, next);
+  const [from, to] = [ROUTE[i - 1] ?? [0, 0], ROUTE[i] ?? [0, 0]];
+  const k = smooth(times[i - 1]?.leave ?? 0, times[i]?.arrive ?? 0, t);
+  const walked = lengths.slice(0, i).reduce((a, b) => a + b, 0) + (lengths[i] ?? 0) * k;
+  const at = (n: number) => times[n]?.arrive ?? 0;
+  const says =
+    t < 1.5 ? 0 : t < at(DEAD_END) - 0.1 ? -1 : t < at(DEAD_END) + 1 ? 1 : t < at(6) ? 2 : -1;
+  return {
+    x: from[0] + (to[0] - from[0]) * k,
+    y: from[1] + (to[1] - from[1]) * k,
+    /** 通った道の割合 */
+    walked: walked / total,
+    choices: CHOICES.filter((n) => t >= at(n)).length,
+    talk: t >= ARRIVED ? 3 : says,
+    arrived: smooth(ARRIVED - 0.1, ARRIVED + 0.4, t),
+    opacity: 1 - smooth(ROAM.period - 0.8, ROAM.period - 0.2, t),
+  };
+};
+
+// ---- MCP：形の違う道具が、同じ形の口に次々につながり、AI の窓に灯りがともる ----
+export const TOOLS = ['予定', '資料', '表', '検索'] as const;
+export const PORT = { first: 212, step: 102, away: 80, period: 10, still: 7.5 } as const;
+
+export const portsAt = (t: number) => {
+  const back = smooth(PORT.period - 1.2, PORT.period - 0.3, t);
+  const tools = TOOLS.map((_, i) => {
+    const start = 0.4 + i * 1.3;
+    const docked = smooth(start, start + 0.8, t) * (1 - back);
+    const pulse = smooth(start + 0.8, start + 1.5, t);
+    return {
+      /** つながった度合い */
+      docked,
+      /** 口から AI へ走る光の位置（0：口、1：AI。走っていないときは光らない） */
+      pulse,
+      running: pulse > 0 && pulse < 1,
+      /** AI の側の窓の灯り */
+      lit: smooth(start + 1.3, start + 1.6, t) * (1 - back),
+    };
+  });
+  return { tools, count: tools.filter((d) => d.docked > 0.95).length };
+};
