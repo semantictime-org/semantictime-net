@@ -80,6 +80,32 @@ test('使っているものを選ぶ：建物で絞り込み、選んだ製品�
   await expect(cards).toHaveCount(3);
 });
 
+test('使っているものを選ぶ：何度選び直しても、選んだ製品の変更だけが見える', async ({ page }) => {
+  await page.goto('/news/week-46/');
+  const picker = page.locator('[data-change-picker]');
+  const status = picker.locator('[data-picker-status]');
+  const ids = ['claude-api', 'claude-code', 'codex'];
+  const on = new Set<string>();
+  // 足す・外す・全部外すをまぜる（隠れた製品を後から選ぶと、見えないままになる不具合があった）
+  for (const i of [0, 1, 2, 0, 1, 2, 2, 0, 2, 1, 0, 1]) {
+    const id = ids[i] as string;
+    await picker.locator(`button[data-product="${id}"]`).click();
+    if (!on.delete(id)) on.add(id);
+    const shown = on.size > 0 ? [...on] : ids;
+    for (const g of ids)
+      await expect(picker.locator(`[data-group="${g}"]`)).toBeVisible({
+        visible: shown.includes(g),
+      });
+    await expect(status).toHaveText(
+      `${on.size > 0 ? '選んだ' : 'すべての'}製品の変更 ${shown.length} 件を表示しています。`,
+    );
+  }
+  // 「ほかの製品も見る」を押したあとは、全部の数だと分かるように書く
+  await picker.locator('button[data-product="codex"]').click();
+  await picker.locator('[data-picker-more]').click();
+  await expect(status).toHaveText('すべての製品の変更 3 件を表示しています。');
+});
+
 for (const width of [320, 390]) {
   test(`ニュースは ${width}px の画面で横にはみ出さない`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
