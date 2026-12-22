@@ -28,6 +28,7 @@ aiAssisted: draft
 import Callout from '../../../components/mdx/Callout.astro';
 import Compare from '../../../components/mdx/Compare.astro';
 import Flow from '../../../components/mdx/Flow.astro';
+import Screen from '../../../components/mdx/Screen.astro';
 import Side from '../../../components/mdx/Side.astro';
 import Summary from '../../../components/mdx/Summary.astro';
 
@@ -98,7 +99,11 @@ import Summary from '../../../components/mdx/Summary.astro';
 質問がなければ、そのまま書いてください。
 ```
 
-この節は Claude 101 にはない工夫です。手元で試すと、書く前に質問がまとめて返ってきました。
+この節は Claude 101 にはない工夫です。案内文の頼みに付けて送ると、Claude は書く前に6つの質問を返しました。
+
+<Screen name="claude-101-askback" caption="2026-12-22、Claude アプリ（ウェブ版）のシークレットチャットで撮影。頼んだ文と返事だけを切り抜いています" alt="新人向けの社内勉強会の案内文を、足りない情報を先に聞いてから書くよう頼んだ画面。Claude は書き始める前に、テーマと内容、日時、場所、新人の位置づけ、参加方法、送り方と差出人の6つを質問し、1〜3は必須、4〜6は答えがなければ想定で書くと伝えている。" />
+
+必須の質問と、答えなくても進められる質問が分けてあります。答えは短くて構いません。
 
 ## 3. 平凡な出力を直す
 

@@ -2,6 +2,7 @@
 // import の行を消し、Callout を blockquote にする。図と構造の部品（Flow など）は包んでいる一覧だけを残し、
 // 図の説明（caption）は「図：」の1行に、Side の題は太字の1行にする。
 // Terminal は「実際の出力」の1行と、頼んだ文の引用と、返事にする。File は太字の名前の1行と中身にする。
+// Screen（画面の画像）は「実際の画面」の1行に、画面の中身を書いた alt を続ける。
 // それ以外の JSX は content-lint（scripts/lint-content.ts）がビルドの前に止める。
 
 const IMPORT_LINE = /^import\s.+$\n?/gm;
@@ -12,6 +13,8 @@ const PROMPT_ATTR = /\bprompt="([^"]*)"/;
 const NAME_ATTR = /\bname="([^"]*)"/;
 const LABEL_ATTR = /\blabel="([^"]*)"/;
 const TERMINAL = /^[ \t]*<Terminal\b([^>]*)>([\s\S]*?)^[ \t]*<\/Terminal>/gm;
+const SCREEN = /^[ \t]*<Screen\b([^>]*?)\/>/gm;
+const ALT_ATTR = /\balt="([^"]*)"/;
 const FILE = /^[ \t]*<File\b([^>]*)>([\s\S]*?)^[ \t]*<\/File>/gm;
 const SIDE = /^[ \t]*<Side\b([^>]*)>([\s\S]*?)^[ \t]*<\/Side>/gm;
 const WRAPPER =
@@ -67,6 +70,12 @@ const fileToMarkdown = (_: string, attrs: string, inner: string): string => {
   return block(label ? `**${label}**（${name}）` : `**${name}**`, inner);
 };
 
+const screenToMarkdown = (_: string, attrs: string): string => {
+  const caption = CAPTION_ATTR.exec(attrs)?.[1];
+  const alt = ALT_ATTR.exec(attrs)?.[1] ?? '';
+  return `\n\n実際の画面${caption ? `（${caption}）` : ''}：${alt}\n\n`;
+};
+
 export interface MarkdownExportInput {
   readonly title: string;
   readonly description: string;
@@ -84,6 +93,7 @@ export const toMarkdownExport = (input: MarkdownExportInput): string => {
     .replace(CALLOUT, calloutToQuote)
     .replace(TERMINAL, terminalToMarkdown)
     .replace(FILE, fileToMarkdown)
+    .replace(SCREEN, screenToMarkdown)
     .replace(SIDE, sideToMarkdown)
     .replace(WRAPPER, wrapperToMarkdown)
     .replace(EXTRA_BLANK_LINES, '\n\n')
