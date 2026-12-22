@@ -1,6 +1,9 @@
 ---
-// サイトのフッター（DESIGN.md v11、キャンバスの FreshFooter）。サイトの名前と、「探す」「このサイトについて」の列を並べる
-import { ABOUT_PAGES, ROUTES } from '../../lib/article-view';
+// サイトのフッター。白い本文の下から夜の街の影が立ち上がり、初級 → 中級 → 上級の路線が横切る（ホームの夜の街の続き）。
+// その下に、サイトの約束の一言と、「探す」「運営について」の列を並べる。
+import { ABOUT_PAGES, LEVEL_GOAL, LEVEL_LABEL, ROUTES } from '../../lib/article-view';
+import { horizon, HORIZON_HEIGHT, HORIZON_WIDTH } from '../../lib/skyline';
+import { LEVELS } from '../../lib/taxonomy';
 
 const FIND = [
   { label: '学ぶ順', href: ROUTES.levels },
@@ -12,50 +15,70 @@ const FIND = [
 ] as const;
 
 const YEAR = new Date().getFullYear();
+const city = horizon();
 ---
 
 <footer class="site-footer">
-  <div class="inner">
-    <div class="top">
-      <div>
-        <a class="logo" href="/">
-          semantictime.net
-        </a>
-        <p class="copy">AI の使い方を、はじめてから使いこなしまで。</p>
-        <p class="credit">
-          運営：shizukukai（執筆と検証に AI を使用）
-          <br />
-          各社から独立した、個人の非公式ガイド。
-        </p>
+  <svg
+    class="city"
+    viewBox={`0 0 ${HORIZON_WIDTH} ${HORIZON_HEIGHT}`}
+    preserveAspectRatio="xMidYMax slice"
+    aria-hidden="true"
+    data-pagefind-ignore
+  >
+    <path class="walls" d={city.walls} />
+    <path class="lit" d={city.lit} />
+  </svg>
+  <div class="night">
+    <div class="inner">
+      <nav class="line" aria-label="レベルから学ぶ">
+        <ol>
+          {LEVELS.map((level) => (
+            <li data-level={level}>
+              <a href={`${ROUTES.levels}#level-${level}`}>
+                <strong>{LEVEL_LABEL[level]}</strong>
+                <span>{LEVEL_GOAL[level]}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <div class="top">
+        <div>
+          <p class="promise">時間に、意味を。</p>
+          <a class="logo" href="/">
+            semantictime.net
+          </a>
+        </div>
+        <nav class="col" aria-labelledby="footer-find">
+          <p id="footer-find" class="col-title">
+            探す
+          </p>
+          <ul>
+            {FIND.map((p) => (
+              <li>
+                <a href={p.href}>{p.label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <nav class="col" aria-labelledby="footer-about">
+          <p id="footer-about" class="col-title">
+            運営について
+          </p>
+          <ul>
+            {ABOUT_PAGES.map((p) => (
+              <li>
+                <a href={p.href}>{p.label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
-      <nav class="col" aria-labelledby="footer-find">
-        <p id="footer-find" class="col-title">
-          探す
-        </p>
-        <ul>
-          {FIND.map((p) => (
-            <li>
-              <a href={p.href}>{p.label}</a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <nav class="col" aria-labelledby="footer-about">
-        <p id="footer-about" class="col-title">
-          運営について
-        </p>
-        <ul>
-          {ABOUT_PAGES.map((p) => (
-            <li>
-              <a href={p.href}>{p.label}</a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    </div>
-    <div class="bottom">
-      <span>© {YEAR} shizukukai</span>
-      <span>手順には、手元で確かめた日と版を。</span>
+      <p class="bottom">
+        <span>各社から独立した、個人の非公式ガイド</span>
+        <span>© {YEAR} shizukukai. All rights reserved.</span>
+      </p>
     </div>
   </div>
 </footer>
@@ -63,43 +86,130 @@ const YEAR = new Date().getFullYear();
 <style>
   .site-footer {
     container-type: inline-size;
-    background: var(--color-surface-tint);
-    color: var(--color-ink);
+    background: var(--color-surface);
     font-size: var(--text-nav);
+  }
+
+  /* 街の影は、下の黒い面とひと続きに見せる */
+  .city {
+    display: block;
+    width: 100%;
+    height: 120px;
+    margin-block-end: -1px;
+  }
+
+  .walls {
+    fill: var(--color-band);
+  }
+
+  .lit {
+    fill: var(--color-town-lamp);
+  }
+
+  .night {
+    background: var(--color-band);
+    color: var(--color-on-band);
   }
 
   .inner {
     width: calc(100% - 2 * var(--gutter-wide));
     max-width: var(--page-max);
     margin-inline: auto;
-    padding-block: var(--space-10) var(--space-8);
+    padding-block: var(--space-8) var(--space-6);
+  }
+
+  /* 路線：3 つの駅を、それぞれのレベルの色の線でつなぐ */
+  .line ol {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .line li {
+    position: relative;
+  }
+
+  .line li::before {
+    position: absolute;
+    inset-block-start: 7px;
+    inset-inline: 0;
+    block-size: 4px;
+    background: var(--lv-on-band);
+    content: '';
+  }
+
+  .line li:last-child::before {
+    background: linear-gradient(90deg, var(--lv-on-band), transparent);
+  }
+
+  .line a {
+    position: relative;
+    display: grid;
+    gap: var(--space-1);
+    justify-items: start;
+    width: fit-content;
+    padding-block-start: var(--space-8);
+    color: var(--color-on-band);
+    text-decoration: none;
+  }
+
+  .line a::before {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    box-sizing: border-box;
+    inline-size: 18px;
+    block-size: 18px;
+    border: 4px solid var(--lv-on-band);
+    border-radius: var(--radius-pill);
+    background: var(--color-band);
+    content: '';
+    transition: background var(--duration-fast) var(--ease-out-expo);
+  }
+
+  .line a:hover::before,
+  .line a:focus-visible::before {
+    background: var(--color-town-lamp);
+  }
+
+  .line strong {
+    color: var(--lv-on-band);
+  }
+
+  .line span {
+    padding-inline-end: var(--space-3);
+    color: var(--color-on-band-muted);
+    font-size: var(--text-small);
+    word-break: auto-phrase;
+    text-wrap: balance;
   }
 
   .top {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
-    gap: var(--space-8);
     align-items: start;
+    margin-block-start: var(--space-section);
+  }
+
+  .promise {
+    margin: 0 0 var(--space-4);
+    font: 900 clamp(32px, 4.4cqi, 52px) / 1.25 var(--font-headline);
+    letter-spacing: -0.02em;
   }
 
   .logo {
-    color: var(--color-key);
-    font: 500 var(--text-brand) var(--font-data);
+    color: var(--color-key-on-band);
+    font: 500 var(--text-lead) var(--font-data);
     letter-spacing: var(--tracking-brand);
     text-decoration: none;
   }
 
-  .copy {
-    margin: var(--space-3) 0 0;
-  }
-
-  .credit {
-    margin: var(--space-4) 0 0;
-    color: var(--color-ink-muted);
-  }
-
   .col-title {
     margin: 0 0 var(--space-3);
+    color: var(--color-on-band-faint);
+    font-size: var(--text-small);
     font-weight: 700;
   }
 
@@ -112,42 +222,50 @@ const YEAR = new Date().getFullYear();
   }
 
   .col a {
-    color: var(--color-ink);
+    color: var(--color-on-band);
     text-decoration: none;
   }
 
   .col a:hover {
-    color: var(--color-key);
+    color: var(--color-key-on-band);
+  }
+
+  .site-footer a:focus-visible {
+    outline-color: var(--color-key-on-band);
   }
 
   .bottom {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
-    gap: var(--gutter-narrow);
-    margin-block-start: var(--space-8);
-    padding-block-start: var(--gutter-narrow);
-    border-block-start: 1px solid var(--color-rule);
-    color: var(--color-ink-muted);
-    font: var(--text-small) var(--font-body);
+    gap: var(--space-1) var(--space-4);
+    margin: var(--space-10) 0 0;
+    color: var(--color-on-band-faint);
+    font-size: var(--text-small);
     font-variant-numeric: tabular-nums;
   }
 
   @container (max-width: 700px) {
+    .city {
+      height: 84px;
+    }
+
     .inner {
       width: calc(100% - 2 * var(--gutter-narrow));
     }
 
+    .line ol {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
     .top {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--space-6);
+      gap: var(--space-8) var(--space-6);
+      margin-block-start: var(--space-10);
     }
 
     .top > :first-child {
       grid-column: 1 / -1;
-    }
-
-    .bottom {
-      flex-wrap: wrap;
     }
   }
 </style>

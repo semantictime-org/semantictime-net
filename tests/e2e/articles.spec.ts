@@ -36,12 +36,25 @@ test('T072: 375px で、検証票の日付がスクロールしなくても見�
   await expect(page.getByLabel('この記事の検証記録').getByText('2026.11.01')).toBeInViewport();
 });
 
+test('検証票に AI の使用を出し、方針へつなぐ。使っていない記事には出さない', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto('/claude-code/hooks-format/');
+  const ai = page
+    .getByLabel('この記事の検証記録')
+    .getByRole('link', { name: '執筆と検証に AI を使用' });
+  await expect(ai).toBeVisible();
+  await expect(ai).toHaveAttribute('href', '/about/method/');
+  await page.goto('/claude-code/settings-reference/');
+  await expect(page.getByLabel('この記事の検証記録')).toBeVisible();
+  await expect(ai).toHaveCount(0);
+});
+
 test('T077: beta の機能を扱う記事に状態のバナーが出る', async ({ page }) => {
   await page.goto('/claude-code/settings-reference/');
   await expect(page.getByLabel('機能の状態')).toContainText('ベータ版の機能：Code Mode');
 });
 
-test('T079: 記事の末尾に執筆支援・検証者の欄を出さない（AI の使い方は「検証と編集の方針」のページにまとめて書く）', async ({
+test('T079: 記事の末尾に執筆支援・検証者の欄を出さない（検証票の 1 行と「検証と編集の方針」のページに書く）', async ({
   page,
 }) => {
   await page.goto('/claude-code/hooks-format/');

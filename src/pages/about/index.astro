@@ -11,38 +11,51 @@ if (!author) throw new Error('著者 shizukukai が src/content/authors にな�
 <StaticLayout
   en="ABOUT"
   title="このサイトについて"
-  lead="AI の使い方を、はじめての人から使いこなしたい人まで、順に学べるようにまとめた個人の非公式ガイドです。"
+  lead="AI に追われる時間を、AI を使いこなす時間へ。はじめの一歩から順に進める、個人の非公式ガイドです。"
   updated="2026-12-22"
 >
-  <h2>何のサイトか</h2>
-  <ul>
-    <li>初級・中級・上級の順に並べた、AI の使い方の記事</li>
-    <li>各社の公式の変更から、使う人に関わるものを拾った、週に1回のニュース</li>
-    <li>いま使い方の記事があるのは、Claude と、各社に共通する用語です。ほかの製品は順に足します</li>
-  </ul>
-
-  <h2>名前の由来</h2>
+  <h2>時間に、意味を。</h2>
   <p>
-    semantictime（セマンティックタイム）は、「意義のある時間」という意味を込めた名前です。運営者が学生のころに考え、そのまま使っています。
+    semantic（意味の）と、time（時間）。semantictime
+    は「意義のある時間」という思いを込めた名前です。
+  </p>
+  <p>
+    AI
+    の新しい話は、毎日届きます。追いかけるだけで、一日が終わることもあります。だからこのサイトは、読み終えたときに、できることが一つ増えている記事を目指します。
   </p>
 
-  <h2>だれが作っているか</h2>
+  <h2>ここにあるもの</h2>
+  <ul>
+    <li>
+      <strong>順に進める記事</strong>
+      ：初級・中級・上級を一本の路線にしました。どの駅からでも乗れます
+    </li>
+    <li>
+      <strong>週に一度のニュース</strong>：各社の公式の変更から、使う人に関わるものだけを選びます
+    </li>
+    <li>
+      <strong>確かめた日付</strong>：どの記事にも、いつ、何で確かめたかを書いています
+    </li>
+  </ul>
   <p>
-    {author.data.name}（しずくかい）が運営し、下書きと検証には AI を使っています。どこまでを AI
-    に任せているかは、<a href={ROUTES.method}>検証と編集の方針</a>に書いています。
+    使い方の記事は、いまは Claude
+    と、各社に共通する用語が中心です。ほかの製品へも、線路を延ばしていきます。
+  </p>
+
+  <h2>書いている人</h2>
+  <p>
+    {author.data.name}（しずくかい）。開発と事業づくりの両方を、IT の現場で長く続けてきました。2023
+    年からは生成 AI に軸足を移し、AI を使った開発の推進と、新規事業の立ち上げを担当しています。
+  </p>
+  <p>
+    下書きと検証は、AI と一緒に行っています。どこまでを任せ、どこを人が決めているかは、
+    <a href={ROUTES.method}>検証と編集の方針</a>で公開しています。
   </p>
   <table>
     <tbody>
       <tr>
         <th scope="row">仕事</th>
         <td>新規事業の開発、フルスタックの AI エンジニア</td>
-      </tr>
-      <tr>
-        <th scope="row">経歴</th>
-        <td>
-          IT の現場で、開発と事業開発の両方に長く携わってきた。2023 年から生成 AI に軸足を移し、AI
-          開発の推進と新規事業の立ち上げを担当している
-        </td>
       </tr>
       <tr>
         <th scope="row">得意分野</th>
@@ -55,33 +68,16 @@ if (!author) throw new Error('著者 shizukukai が src/content/authors にな�
         </td>
       </tr>
       <tr>
-        <th scope="row">利害関係</th>
-        <td>なし（各社からの報酬・製品の提供を受けていない）</td>
+        <th scope="row">使っている環境</th>
+        <td>MacBook Pro、MSI Vector、Claude Max（版などの細かい条件は、記事ごとの検証票に）</td>
       </tr>
     </tbody>
   </table>
 
-  <h2>検証に使う環境</h2>
-  <table>
-    <tbody>
-      <tr>
-        <th scope="row">パソコン</th>
-        <td>MacBook Pro、MSI Vector</td>
-      </tr>
-      <tr>
-        <th scope="row">Claude のプラン</th>
-        <td>Claude Max</td>
-      </tr>
-      <tr>
-        <th scope="row">OS・製品の版・ほかの製品のプラン</th>
-        <td>記事ごとの検証票に書く</td>
-      </tr>
-    </tbody>
-  </table>
-
-  <h2>各社との関係</h2>
+  <h2>どの会社にも、寄りかからない</h2>
   <p>
-    Anthropic・OpenAI・Google ほか、どの会社の公式サイトでもありません。くわしくは
-    <a href={ROUTES.disclaimer}>免責と商標</a>にまとめています。
+    Anthropic・OpenAI・Google
+    をはじめ、どの会社の公式サイトでもありません。各社から報酬や製品の提供も受けていません。くわしくは
+    <a href={ROUTES.disclaimer}>免責と商標</a>へ。
   </p>
 </StaticLayout>

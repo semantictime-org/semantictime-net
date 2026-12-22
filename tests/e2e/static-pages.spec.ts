@@ -76,6 +76,12 @@ test('フッターは「探す」と「運営について」の列に分け、�
       .getByRole('link', { name: '検証と編集の方針' }),
   ).toBeVisible();
 
+  await expect(footer).toContainText('個人の非公式ガイド');
+  const line = footer.getByRole('navigation', { name: 'レベルから学ぶ' });
+  await line.getByRole('link', { name: /中級/ }).click();
+  await expect(page).toHaveURL(/\/level\/#level-intermediate$/);
+  await expect(page.locator('#level-intermediate')).toBeInViewport();
+
   await page.setViewportSize({ width: 390, height: 844 });
   const [a, b] = await Promise.all([
     find.boundingBox(),
