@@ -1,0 +1,114 @@
+---
+// 「CLAUDE.md」の記事の冒頭の場面。新しい作業を始めるたびに、同じ立て札を読んでから動き出す。
+import { heroView as v, READ, readAt } from '../../lib/hero-scenes';
+import HeroRobot from './HeroRobot.astro';
+import HeroStage from './HeroStage.astro';
+
+const still = readAt(READ.still);
+const [BX, BY, BW, TOP] = [250, -34, 204, 118];
+const board = v.box(BX, BY, 34, BW, 8, TOP - 34);
+const posts = [BX + 24, BX + BW - 34].map((x) => v.box(x, BY, 0, 10, 8, 34));
+const road = v.box(-90, 14, -4, 800, 60, 8);
+const [hx, hy] = v.at(0, 0, 66);
+---
+
+<HeroStage name="read-board">
+  <g class="tone-dim">
+    <path class="side" d={road.side} />
+    <path class="top" d={road.top} />
+    <path class="front" d={road.front} />
+    {posts.map((b) => (
+      <>
+        <path class="side" d={b.side} />
+        <path class="front" d={b.front} />
+      </>
+    ))}
+  </g>
+  <g class="tone-paper">
+    <path class="side" d={board.side} />
+    <path class="top" d={board.top} />
+    <path class="front" d={board.front} />
+    <g transform={v.onFront(BX, BY + 8, TOP)}>
+      <path class="title" d={`M0 0h${BW}v32h-${BW}z`} />
+      <text class="name" x={BW / 2} y="24" font-size="23">
+        CLAUDE.md
+      </text>
+      <text class="line" x="14" y="53" font-size="20">
+        テスト：npm test
+      </text>
+      <text class="line" x="14" y="77" font-size="20">
+        返事：日本語で
+      </text>
+    </g>
+  </g>
+  {still.robots.map((robot) => (
+    <g transform={v.shift(robot.x, 44)} opacity={robot.opacity} data-robot>
+      <HeroRobot />
+      <g opacity={robot.known} data-known>
+        <HeroRobot tone="tone-teal" />
+      </g>
+      <g opacity={robot.says} data-says>
+        <path class="bubble" d={`M${hx - 7} ${hy - 1}h14l-7 9z`} />
+        <rect class="bubble" x={hx - 62} y={hy - 38} width="124" height="38" rx="10" />
+        <text x={hx} y={hy - 12} font-size="23">
+          npm test
+        </text>
+      </g>
+    </g>
+  ))}
+  <Fragment slot="say">
+    <span>
+      始めた作業{' '}
+      <b class="key" data-count>
+        {still.started}
+      </b>
+    </span>
+    <span>
+      同じ説明 <b>0</b>
+    </span>
+  </Fragment>
+</HeroStage>
+
+<script>
+  import { heroView as v, READ, readAt } from '../../lib/hero-scenes';
+  import { play } from './play';
+
+  for (const root of document.querySelectorAll('[data-hero-scene="read-board"]')) {
+    const robots = [...root.querySelectorAll('[data-robot]')].map((el) => ({
+      el,
+      known: el.querySelector('[data-known]'),
+      says: el.querySelector('[data-says]'),
+    }));
+    const count = root.querySelector('[data-count]');
+    play(root, READ.period, (t) => {
+      const now = readAt(t);
+      robots.forEach(({ el, known, says }, i) => {
+        const robot = now.robots[i];
+        if (!robot) return;
+        el.setAttribute('transform', v.shift(robot.x, 44));
+        el.setAttribute('opacity', robot.opacity.toFixed(3));
+        known?.setAttribute('opacity', robot.known.toFixed(3));
+        says?.setAttribute('opacity', robot.says.toFixed(3));
+      });
+      if (count) count.textContent = String(now.started);
+    });
+  }
+</script>
+
+<style>
+  .title {
+    fill: var(--color-key);
+  }
+
+  text.name.name {
+    fill: var(--color-on-band);
+  }
+
+  text.line.line {
+    text-anchor: start;
+  }
+
+  .bubble {
+    fill: var(--color-on-band);
+  }
+</style>

@@ -105,6 +105,14 @@ if (index !== names.length)
     fill: var(--color-on-band);
   }
 
+  .keys :global(.ink-fill) {
+    fill: var(--color-ink);
+  }
+
+  .keys :global(.on-dark) {
+    fill: var(--color-on-band);
+  }
+
   .keys :global(.teal-bg) {
     fill: color-mix(in srgb, var(--color-teal-on-band) 38%, var(--color-surface));
   }
@@ -159,6 +167,11 @@ if (index !== names.length)
     fill: none;
     stroke: var(--color-teal);
     stroke-width: 3;
+  }
+
+  .keys :global(.faint-line) {
+    stroke: var(--color-ink-muted);
+    stroke-width: 2;
   }
 
   .keys :global(.orange-line) {

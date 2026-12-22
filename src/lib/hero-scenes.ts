@@ -140,3 +140,47 @@ export const askAt = (t: number) => {
   const told = parts.filter((k) => k.clear > 0.5).length;
   return { parts, told, guessed: PARTS.length - told };
 };
+
+// ---- インストール：入っただけでは道が切れていて届かない。PATH をつなぐと、claude に灯りがともる ----
+export const PATHWAY = { from: 196, gap: [286, 372], to: 456, period: 10, still: 7.6 } as const;
+
+export const pathAt = (t: number) => {
+  const back = smooth(PATHWAY.period - 0.9, PATHWAY.period - 0.2, t);
+  const [edge] = PATHWAY.gap;
+  const first = smooth(0.6, 1.9, t);
+  const second = smooth(4.4, 5.8, t);
+  const joined = smooth(3, 3.7, t) * (1 - back);
+  return {
+    /** 道を走る光。1 回めは切れ目の手前で消え、つないだあとの 2 回めは届く */
+    x:
+      t < 4
+        ? PATHWAY.from + (edge - 14 - PATHWAY.from) * first
+        : PATHWAY.from + (PATHWAY.to - PATHWAY.from) * second,
+    glow:
+      t < 4
+        ? smooth(0.4, 0.7, t) * (1 - smooth(2.1, 2.5, t))
+        : smooth(4.1, 4.4, t) * (1 - smooth(5.7, 5.9, t)),
+    /** 切れ目が埋まった度合い */
+    joined,
+    lit: smooth(5.7, 6.2, t) * (1 - back),
+  };
+};
+
+// ---- CLAUDE.md：新しい作業を始めるたびに、同じ立て札を読んでから動き出す ----
+export const READ = { board: 336, each: 3.1, runs: 3, period: 11.6, still: 8.5 } as const;
+
+export const readAt = (t: number) => {
+  const robots = Array.from({ length: READ.runs }, (_, i) => {
+    const s = t - i * READ.each;
+    const x = -30 + (READ.board + 30) * smooth(0, 1.5, s) + 300 * smooth(2.4, 4.6, s);
+    return {
+      x,
+      opacity: smooth(0, 0.3, s) * (1 - smooth(4.2, 4.6, s)),
+      /** 立て札を読み終えた度合い */
+      known: smooth(1.7, 2.3, s),
+      /** 吹き出し。立て札の字に重ならないよう、通り過ぎてから出す */
+      says: smooth(478, 506, x),
+    };
+  });
+  return { robots, started: robots.filter((r) => r.known > 0.5).length };
+};

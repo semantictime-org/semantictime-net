@@ -337,6 +337,91 @@ const askKeep = (): string =>
     )
     .join('');
 
+/** PowerShell に 1 行貼れば入る */
+const installOne = (): string =>
+  rect(14, 18, 292, 66, 'ink-fill') +
+  text(28, 42, 17, 'PowerShell', 'start on-dark') +
+  text(28, 70, 19, '&gt; irm … | iex', 'start on-dark') +
+  wire('M160 92v20m-7 -7l7 7l7 -7') +
+  rect(76, 118, 168, 42, 'teal-fill') +
+  text(160, 146, 21, 'claude', 'on-color');
+
+/** 置き場所を PATH に足すと、名前だけで見つかる */
+const installPath = (): string =>
+  at('terminal', 26, 34, 44) +
+  text(48, 104, 18, '&gt; claude') +
+  wire('M88 56h34M206 56h28') +
+  rect(124, 34, 80, 44, 'orange-fill') +
+  text(164, 63, 20, 'PATH') +
+  at('folder', 246, 34, 44) +
+  text(268, 104, 18, '.local') +
+  text(268, 126, 18, '&#92;bin') +
+  text(130, 150, 18, '道を足せば、見つかる');
+
+/** 手動は 1 つずつ聞く、自動は確かめながら進む */
+const installAsk = (): string =>
+  (
+    [
+      ['user', '手動', '1つずつ聞く', 'teal-bg'],
+      ['zap', '自動', '聞かずに進む', 'orange-fill'],
+    ] as const
+  )
+    .map(
+      ([icon, name, note, cls], i) =>
+        rect(12, 16 + i * 74, 296, 64, cls) +
+        at(icon, 26, 33 + i * 74, 30, 'icon ink') +
+        text(70, 56 + i * 74, 23, name, 'start') +
+        text(296, 55 + i * 74, 19, note, 'end'),
+    )
+    .join('');
+
+/** 作業を始めるたびに、同じファイルが読まれる */
+const mdRead = (): string =>
+  rect(14, 40, 104, 90, 'blue-bg') +
+  at('file-text', 50, 52, 32, 'icon ink') +
+  text(66, 114, 17, 'CLAUDE.md') +
+  [0, 1, 2]
+    .map(
+      (i) =>
+        wire(`M122 85C152 85 150 ${33 + i * 52} 180 ${33 + i * 52}`) +
+        rect(182, 12 + i * 52, 124, 42, 'teal-bg') +
+        text(244, 40 + i * 52, 19, `作業 ${i + 1}`),
+    )
+    .join('');
+
+/** 置き場所で、効く範囲が決まる */
+const mdScope = (): string =>
+  rect(10, 8, 300, 154, 'blue-bg') +
+  text(24, 36, 19, '自分の全プロジェクト', 'start') +
+  rect(26, 50, 268, 98, 'teal-bg') +
+  text(40, 78, 19, 'チームで共有', 'start') +
+  rect(42, 92, 236, 42, 'orange-fill') +
+  text(56, 120, 19, '自分だけ', 'start');
+
+/** 短ければ目に入る。長いと、大事な行が埋もれる */
+const mdShort = (): string => {
+  const lines = (x: number, from: number, n: number) =>
+    wire(
+      Array.from({ length: n }, (_, i) => `M${x} ${from + i * 9}h${i % 3 === 1 ? 62 : 80}`).join(
+        '',
+      ),
+      'wire faint-line',
+    );
+  return (
+    rect(24, 22, 112, 84, 'plate') +
+    rect(38, 36, 84, 15, 'orange-fill') +
+    lines(40, 64, 3) +
+    text(80, 134, 20, '短い') +
+    text(80, 158, 17, '大事な行が届く') +
+    rect(184, 10, 112, 100, 'plate') +
+    lines(200, 22, 5) +
+    rect(198, 63, 84, 8, 'orange-fill') +
+    lines(200, 78, 3) +
+    text(240, 134, 20, '長い') +
+    text(240, 158, 17, '埋もれる')
+  );
+};
+
 const PICTURES: Readonly<Record<string, () => string>> = {
   'token-cut': tokenCut,
   'token-models': tokenModels,
@@ -356,6 +441,12 @@ const PICTURES: Readonly<Record<string, () => string>> = {
   'ask-three': askThree,
   'ask-fix': askFix,
   'ask-keep': askKeep,
+  'install-one': installOne,
+  'install-path': installPath,
+  'install-ask': installAsk,
+  'md-read': mdRead,
+  'md-scope': mdScope,
+  'md-short': mdShort,
 };
 
 /** 名前の絵を、読み上げから隠した SVG の文字列にする。知らない名前はビルドを止める */

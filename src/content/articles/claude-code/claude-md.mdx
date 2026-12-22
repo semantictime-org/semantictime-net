@@ -12,10 +12,13 @@ level: beginner
 features: [memory]
 draft: false
 publishedAt: 2026-12-07
-verifiedAt: 2026-12-07
+verifiedAt: 2026-12-22
 verifiedWith:
-  claudeCode: 2.1.337
+  claudeCode: 2.1.355
   version: Windows 11 Pro 26300
+history:
+  - date: 2026-12-22
+    note: Claude Code 2.1.355 で /init を動かし直した。読まれたかの確かめ方と、AGENTS.md との関係を足し、説明の順を組み直した。
 sources:
   - https://code.claude.com/docs/en/memory
 owner: shizukukai
@@ -26,25 +29,26 @@ import Callout from '../../../components/mdx/Callout.astro';
 import Compare from '../../../components/mdx/Compare.astro';
 import Facts from '../../../components/mdx/Facts.astro';
 import Flow from '../../../components/mdx/Flow.astro';
+import Keys from '../../../components/mdx/Keys.astro';
 import Nest from '../../../components/mdx/Nest.astro';
 import Points from '../../../components/mdx/Points.astro';
+import Quiz from '../../../components/mdx/Quiz.astro';
 import Side from '../../../components/mdx/Side.astro';
-import Summary from '../../../components/mdx/Summary.astro';
 import Terminal from '../../../components/mdx/Terminal.astro';
 import File from '../../../components/mdx/File.astro';
 import Files from '../../../components/mdx/Files.astro';
 
 ## 要点
 
-<Summary name="claude-md">
+<Keys pictures="md-read, md-scope, md-short">
 
-- CLAUDE.md は、Claude Code が作業を始めるたびに読む指示のファイルです。
-- 置き場所で効く範囲が変わります（全プロジェクト、チームで共有、自分だけ）。
-- 下書きは `/init` で作り、200行より短く整えます。
+1. **始めるたびに、読まれる** 一度書いておけば、作業のたびに同じ説明をしなくて済みます。
+2. **置き場所で、効く範囲が変わる** 自分の全プロジェクト、チームで共有、自分だけの3つです。
+3. **短いほど、守られやすい** 200行より短くします。長いと、大事な決まりが埋もれます。
 
-</Summary>
+</Keys>
 
-## たとえば
+## 1行書くだけで、毎回の説明がなくなる
 
 <Compare>
 <Side title="CLAUDE.md がないとき" tone="bad">
@@ -66,7 +70,7 @@ import Files from '../../../components/mdx/Files.astro';
 
 </Facts>
 
-## 1. 置き場所を決める
+## 1. 効かせたい範囲で、置き場所を選ぶ
 
 <Nest icons="layers, folder, user" caption="外の枠ほど広く効く。プロジェクトの中は、チームと共有するものと自分だけのものに分ける">
 
@@ -86,7 +90,12 @@ macOS・Linux では、いちばん外の枠の場所は `~/.claude/CLAUDE.md` �
 
 </Flow>
 
-## 2. 下書きを作る
+<Callout>
+  ほかの AI ツール用の `AGENTS.md` があるプロジェクトでは、CLAUDE.md も CLAUDE.local.md
+  もなければ、代わりに AGENTS.md が読まれます。
+</Callout>
+
+## 2. 下書きは、`/init` に書かせる
 
 ```text
 > /init
@@ -142,18 +151,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 </File>
 </Files>
 
-下書きには、コードを読めば分かること（フォルダーの構成、関数の中身）も入ります。次の手順で、Claude Code が自分では気付けない決まりだけに絞ります。
+CLAUDE.md がすでにあるときは、上書きせずに直し方を提案します。
 
-<Points icons="search, file-pen">
+## 3. 読めば分かることを、削る
 
-- Claude Code がプロジェクトを調べ、下書きを作ります。
-- CLAUDE.md がすでにあれば、上書きせずに直し方を提案します。
-
-</Points>
-
-## 3. 短く整える
-
-Claude Code が自分では気付けない決まりだけを残します。
+下書きには、コードを読めば分かること（フォルダーの構成、関数の中身）も入ります。Claude Code が自分では気付けない決まりだけを残します。
 
 ```markdown
 # このプロジェクトの決まり
@@ -169,16 +171,41 @@ Claude Code が自分では気付けない決まりだけを残します。
 - 色はトークンから使い、直接書かない
 ```
 
-<Points icons="list-checks, file-text, x">
+<Points icons="list-checks, file-text">
 
-- 1つのファイルは200行より短く保ちます。長いと、大事な指示が埋もれるためです。
-- 長い説明は別のファイルに分け、`@docs/style.md` のように書いて読み込ませます。
-- コードを読めば分かること（言語、フォルダーの構成など）は書きません。
+- 「きれいに書く」ではなく「any を使わない」のように、守れたかを確かめられる形で書きます。
+- 長い説明は別のファイルに分け、`@docs/style.md` のように書いて読み込ませます。読む量は減らないので、本当に要るものだけにします。
 
 </Points>
 
 <Callout type="warning">
   CLAUDE.md は守らせる仕組みではなく、読ませる指示です。必ず止めたい操作は Hooks で止めます。
 </Callout>
+
+## 4. 読まれたかは、`/context all` で見る
+
+Claude Code を起動し直して、次を入力します。
+
+```text
+> /context all
+```
+
+「Memory files」の一覧に、いま書いた CLAUDE.md があれば読まれています。
+
+| 一覧にないとき             | 直し方                                                   |
+| -------------------------- | -------------------------------------------------------- |
+| 別のフォルダーで起動した   | CLAUDE.md のあるフォルダーに移って、起動し直します       |
+| 下のフォルダーに置いてある | そのフォルダーのファイルを触ったときに読まれます         |
+| 名前がちがう               | `CLAUDE.md` になっているか、大文字と小文字まで確かめます |
+
+## 3問で確かめる
+
+<Quiz>
+
+1. **全体の決まりとプロジェクトの決まりがあると、片方は消えますか。** いいえ。上書きはされず、足し合わせて読まれます。起動したフォルダーに近いものほど後に読まれます。
+2. **CLAUDE.md に「消さないで」と書けば、削除は必ず防げますか。** いいえ。読ませる指示なので、必ずとは言えません。止めたい操作は Hooks で止めます。
+3. **自分だけの決まりも、チームと同じ CLAUDE.md に書きますか。** いいえ。そのプロジェクトだけなら `CLAUDE.local.md` に書き、`.gitignore` に入れます。全部に効かせるなら `.claude` フォルダーの CLAUDE.md に書きます。
+
+</Quiz>
 
 次は、ファイルを書き換えるたびに整形を走らせる [Hooks の使い方](/claude-code/hooks-format/)です。

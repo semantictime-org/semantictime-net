@@ -1,0 +1,120 @@
+---
+// 「インストールして、最初の作業を頼む」の記事の冒頭の場面。入れただけでは道が切れていて、PATH をつなぐと claude に届く。
+import { heroView as v, PATHWAY, pathAt } from '../../lib/hero-scenes';
+import HeroStage from './HeroStage.astro';
+
+const still = pathAt(PATHWAY.still);
+const [left, right] = PATHWAY.gap;
+const [Y, D, H] = [16, 30, 14];
+const shell = v.box(40, 0, 0, 156, 62, 112);
+const claude = v.box(PATHWAY.to, 0, 0, 122, 62, 108);
+const roads = [v.box(right, Y, 0, PATHWAY.to - right, D, H), v.box(196, Y, 0, left - 196, D, H)];
+const bridge = v.box(left, Y, 0, right - left, D, H);
+const light = v.floor(-12, Y + 8, 24, D - 16, H + 0.5);
+const windows = [0, 1, 2, 3, 4, 5].map(
+  (i) => `M${18 + (i % 3) * 32} ${52 + Math.floor(i / 3) * 26}h22v16h-22z`,
+);
+---
+
+<HeroStage name="path-bridge">
+  <g class="tone-dim">
+    <path class="side" d={claude.side} />
+    <path class="top" d={claude.top} />
+    <path class="front" d={claude.front} />
+  </g>
+  <g class="tone-blue" opacity={still.lit} data-lit>
+    <path class="side" d={claude.side} />
+    <path class="top" d={claude.top} />
+    <path class="front" d={claude.front} />
+    <path class="lamp" transform={v.onFront(PATHWAY.to, 62, 108)} d={windows.join('')} />
+  </g>
+  <text class="sign" transform={v.onFront(PATHWAY.to + 61, 62, 108)} y="36" font-size="30">
+    claude
+  </text>
+  {roads.map((b) => (
+    <g class="tone-dim">
+      <path class="side" d={b.side} />
+      <path class="top" d={b.top} />
+      <path class="front" d={b.front} />
+    </g>
+  ))}
+  <g
+    class="tone-teal"
+    transform={v.shift(0, 0, 86 * (1 - still.joined))}
+    opacity={still.joined}
+    data-bridge
+  >
+    <path class="side" d={bridge.side} />
+    <path class="top" d={bridge.top} />
+    <path class="front" d={bridge.front} />
+    <text transform={v.onTop((left + right) / 2, Y + D / 2, H)} font-size="26" dy="9">
+      PATH
+    </text>
+  </g>
+  <g transform={v.shift(still.x, 0)} opacity={still.glow} data-light>
+    <path class="light" d={light} />
+  </g>
+  <g class="tone-paper">
+    <path class="side" d={shell.side} />
+    <path class="top" d={shell.top} />
+    <path class="front" d={shell.front} />
+    <path class="screen" transform={v.onFront(40, 62, 112)} d="M8 8h140v96h-140z" />
+    <text class="shell" transform={v.onFront(118, 62, 112)} y="36" font-size="17">
+      PowerShell
+    </text>
+    <text class="typed" transform={v.onFront(118, 62, 112)} y="74" font-size="23">
+      &gt; claude
+    </text>
+  </g>
+  <Fragment slot="say">
+    <span>
+      入れるコマンド <b>1</b>
+    </span>
+    <span>
+      claude までの道{' '}
+      <b class="key" data-road>
+        {still.joined > 0.95 ? 1 : 0}
+      </b>
+    </span>
+  </Fragment>
+</HeroStage>
+
+<script>
+  import { heroView as v, PATHWAY, pathAt } from '../../lib/hero-scenes';
+  import { play } from './play';
+
+  for (const root of document.querySelectorAll('[data-hero-scene="path-bridge"]')) {
+    const [lit, bridge, light, road] = ['lit', 'bridge', 'light', 'road'].map((n) =>
+      root.querySelector(`[data-${n}]`),
+    );
+    play(root, PATHWAY.period, (t) => {
+      const now = pathAt(t);
+      lit?.setAttribute('opacity', now.lit.toFixed(3));
+      bridge?.setAttribute('transform', v.shift(0, 0, 86 * (1 - now.joined)));
+      bridge?.setAttribute('opacity', now.joined.toFixed(3));
+      light?.setAttribute('transform', v.shift(now.x, 0));
+      light?.setAttribute('opacity', now.glow.toFixed(3));
+      if (road) road.textContent = now.joined > 0.95 ? '1' : '0';
+    });
+  }
+</script>
+
+<style>
+  .lamp,
+  .light {
+    fill: var(--color-town-lamp);
+  }
+
+  .screen {
+    fill: var(--color-band);
+  }
+
+  text.sign.sign,
+  text.shell.shell {
+    fill: var(--color-on-band);
+  }
+
+  text.typed.typed {
+    fill: var(--color-teal-on-band);
+  }
+</style>
