@@ -11,13 +11,18 @@ roles: [developer]
 level: beginner
 draft: false
 publishedAt: 2026-12-07
-verifiedAt: 2026-12-07
+verifiedAt: 2026-12-22
 verifiedWith:
-  claudeCode: 2.1.337
+  claudeCode: 2.1.355
   version: Windows 11 Pro 26300
+history:
+  - date: 2026-12-22
+    note: 「書き換える前に必ず許可を求められる」という説明は、起動のしかたで変わるため直した。何も入っていない Windows で入れ直し、PATH をつなぐ手順も足した。ログインの画面は、今回は確かめ直していない。
 sources:
   - https://code.claude.com/docs/en/setup
   - https://code.claude.com/docs/en/quickstart
+  - https://code.claude.com/docs/en/permission-modes
+  - https://code.claude.com/docs/en/troubleshoot-install
 owner: shizukukai
 aiAssisted: draft
 ---
@@ -34,7 +39,7 @@ import Terminal from '../../../components/mdx/Terminal.astro';
 
 - PowerShell でコマンドを1つ実行すれば、インストールが終わります（管理者でなくてよい）。
 - 使えるのは Pro・Max・Ultra・Team・Enterprise か Console のアカウントです。無料プランでは使えません。
-- ファイルを書き換える前には、必ず許可を求められます。内容を読んでから許可します。
+- ただ `claude` と打つと、書き換えのたびには聞かれずに進みます。最初は `claude --permission-mode default` で起動し、内容を読んでから許可します。
 
 </Summary>
 
@@ -97,8 +102,10 @@ irm https://claude.ai/install.ps1 | iex
 ## 3. ログインする
 
 1. 作業したいフォルダーに移動します。
-2. `claude` と入力して起動します。
+2. `claude --permission-mode default` と入力して起動します。書き換えの前に、許可を求められる形です。
 3. ブラウザーが開くので、Claude のアカウントでログインします。
+
+<Callout>ログインの画面は、2026年12月22日の見直しでは確かめ直していません。</Callout>
 
 ## 4. 最初の作業を頼む
 
@@ -124,10 +131,11 @@ Claude Code などのツールを試すための、最小限のデモ用プロ�
 
 ファイルを読むだけで、中身と「このままでは動かないところ」まで返してくれます。
 
-<Points icons="search, shield-check">
+<Points icons="search, shield-check, zap">
 
 - 読むだけの作業なら、そのまま進みます。
-- 書き換えやコマンドの実行の前には許可を求められます。何をするかを読み、納得してから許可します。
+- 手動の形（`default`）では、書き換えの前に許可を求められます。何をするかを読み、納得してから許可します。
+- ただ `claude` と打つと、自動（`auto`）で始まります。危ない操作を別の AI が見張る代わりに、書き換えのたびには聞かれません。
 
 </Points>
 
@@ -135,8 +143,15 @@ Claude Code などのツールを試すための、最小限のデモ用プロ�
 
 | 症状                                   | 見るところ                                                                         |
 | -------------------------------------- | ---------------------------------------------------------------------------------- |
-| `claude` が見つからない                | PowerShell を開き直します。直らなければ公式の「Troubleshoot installation」を見ます |
+| `claude` が見つからない                | PowerShell を開き直します。直らなければ、下の2行で PATH をつなぎます |
 | `'irm' is not recognized` と表示される | CMD で打っています。PowerShell を開いて打ち直します                                |
 | 版が古いまま                           | `claude update` で、今すぐ更新します                                               |
+
+PATH は、名前だけでプログラムを呼べる置き場所の一覧です。PowerShell で次の2行を実行し、開き直します。
+
+```powershell
+$currentPath = [Environment]::GetEnvironmentVariable('PATH', 'User')
+[Environment]::SetEnvironmentVariable('PATH', ("$currentPath;$env:USERPROFILE\.local\bin" -replace ';+', ';').TrimStart(';'), 'User')
+```
 
 次は、作業の決まりを Claude Code に覚えさせる [CLAUDE.md の書き方](/claude-code/claude-md/)です。
