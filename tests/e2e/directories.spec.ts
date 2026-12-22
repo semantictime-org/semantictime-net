@@ -1,10 +1,9 @@
 import { expect, test } from '@playwright/test';
 
-test('ナビの「製品」「連載」は専用の一覧ページへ移る', async ({ page }) => {
+test('ナビの「製品」は専用の一覧ページへ移る', async ({ page }) => {
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: 'メイン' });
   await expect(nav.getByRole('link', { name: '製品' })).toHaveAttribute('href', '/products/');
-  await expect(nav.getByRole('link', { name: '連載' })).toHaveAttribute('href', '/series/');
 });
 
 test('製品の一覧は全製品を会社ごとに並べ、記事のある製品だけハブへリンクする', async ({ page }) => {

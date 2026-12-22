@@ -144,4 +144,26 @@ const meta = [
     color: var(--color-ink-muted);
     font-size: var(--text-small);
   }
+
+  /* 狭い画面では、状態の札を題の下に移し、題の幅を広く取る */
+  @media (max-width: 700px) {
+    .row {
+      grid-template-columns: 3.5em minmax(0, 1fr);
+      gap: var(--space-2) var(--space-3);
+    }
+
+    .route {
+      grid-template-columns: 1.5rem 3.5em minmax(0, 1fr);
+    }
+
+    .rail,
+    .station {
+      grid-row: 1 / span 2;
+    }
+
+    .row > :global(:last-child) {
+      grid-column: -2;
+      justify-self: start;
+    }
+  }
 </style>

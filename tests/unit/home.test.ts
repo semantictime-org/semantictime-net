@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { isChangeVisible } from '../../src/lib/change-filter';
 import {
@@ -9,6 +10,7 @@ import {
   routeWindow,
   verificationStats,
 } from '../../src/lib/home';
+import { READING_ORDER } from '../../src/lib/reading-order';
 
 describe('isChangeVisible（T078 の絞り込み）', () => {
   const row = { product: 'claude-code', breaking: false } as const;
@@ -185,6 +187,23 @@ describe('levelRoad（ホームのレベルの道筋）', () => {
       { id: 'x', level: 'beginner', station: 'AI01', publishedAt: at('2026-12-07') },
     ] as const);
     expect(road[0]?.items.map((i) => i.station)).toEqual(['AI01', 'AI02', 'CC01']);
+  });
+
+  test('学ぶ順に書いた記事が先。書いていない記事は、その後に公開日の古い順', () => {
+    const road = levelRoad(
+      [
+        { id: 'old', level: 'beginner', publishedAt: at('2026-11-01') },
+        { id: 'second', level: 'beginner', publishedAt: at('2026-12-01') },
+        { id: 'first', level: 'beginner', publishedAt: at('2026-12-20') },
+      ] as const,
+      ['first', 'second'],
+    );
+    expect(road[0]?.items.map((i) => i.id)).toEqual(['first', 'second', 'old']);
+  });
+
+  test('学ぶ順に書いた記事は、すべて実在する', () => {
+    const missing = READING_ORDER.filter((id) => !existsSync(`src/content/articles/${id}.mdx`));
+    expect(missing).toEqual([]);
   });
 });
 

@@ -9,10 +9,11 @@ import RouteMap from '../components/home/RouteMap.astro';
 import RouteTown from '../components/home/RouteTown.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { LEVEL_GOAL, LEVEL_LABEL, levelHref, ROUTES, TYPE_LABEL } from '../lib/article-view';
-import { buildFrontPage, EMPTY_VENDOR, levelRoad } from '../lib/home';
+import { buildFrontPage, EMPTY_VENDOR } from '../lib/home';
 import { loadCatalog, type ArticleSummary } from '../queries/catalog';
 import { productDirectory } from '../queries/directory';
 import { loadPlanned } from '../queries/planned';
+import { guideRoad } from '../queries/road';
 
 // 行の折り返しは「、」の後。狭い画面では「はじめてから」の後でも折る
 const TITLE = 'AI の使い方を、<br>はじめてから<wbr>使いこなしまで。';
@@ -24,15 +25,7 @@ const catalog = await loadCatalog();
 const listed = [...catalog.summaryById.values()].filter((a) => a.entry.data.type !== 'landing');
 const guides = listed.filter((a) => a.entry.data.type !== 'news');
 
-const road = levelRoad(
-  guides.map((a) => ({
-    id: a.id,
-    level: a.entry.data.level,
-    station: a.station,
-    publishedAt: a.entry.data.publishedAt,
-    a,
-  })),
-);
+const road = guideRoad(listed);
 // 主ボタンは初級の読む順の 1 本目へ
 const firstHref = road[0]?.items[0]?.a.href;
 
