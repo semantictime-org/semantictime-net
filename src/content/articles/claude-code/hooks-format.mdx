@@ -12,11 +12,13 @@ level: intermediate
 features: [hooks]
 draft: false
 publishedAt: 2026-12-07
-verifiedAt: 2026-12-21
+verifiedAt: 2026-12-22
 verifiedWith:
-  claudeCode: 2.1.352
+  claudeCode: 2.1.355
   version: Windows 11 Pro 26300
 history:
+  - date: 2026-12-22
+    note: Claude Code 2.1.355 で手順を動かし直し、Bash で書き換えたファイルが整形されないことも確かめた。立体の模型を載せた。
   - date: 2026-12-21
     note: Claude Code 2.1.352 で手順をもう一度動かし、実際の出力と、ファイルの前後を載せた。
 sources:
@@ -27,12 +29,11 @@ aiAssisted: draft
 ---
 
 import Callout from '../../../components/mdx/Callout.astro';
-import Compare from '../../../components/mdx/Compare.astro';
 import Facts from '../../../components/mdx/Facts.astro';
 import File from '../../../components/mdx/File.astro';
 import Files from '../../../components/mdx/Files.astro';
+import Model from '../../../components/mdx/Model.astro';
 import Points from '../../../components/mdx/Points.astro';
-import Side from '../../../components/mdx/Side.astro';
 import Summary from '../../../components/mdx/Summary.astro';
 import Terminal from '../../../components/mdx/Terminal.astro';
 
@@ -52,18 +53,13 @@ import Terminal from '../../../components/mdx/Terminal.astro';
 2. **書き換える** Claude Code がファイルを編集
 3. **整形する** Hooks が Prettier を実行
 
-<Compare>
-<Side title="CLAUDE.md に「整形して」と書く" tone="bad">
+<Model name="hooks" caption="ファイルを4回書き換えたときの例。赤い行は字下げが乱れたまま、緑の行は整形済み">
 
-- 読ませる指示なので、忘れることがある
+1. **指示だけ** CLAUDE.md に「整形して」と書く方法です。読ませる指示なので、忘れることがあります。
+2. **Hooks あり** Edit・Write で書き換えたファイルは、頼まなくても毎回必ず Prettier を通ります。
+3. **対象の外** Bash のコマンドで書き換えたファイルは、この設定の対象（matcher）に合わないので、整わないまま通ります。
 
-</Side>
-<Side title="Hooks で Prettier を実行させる" tone="good">
-
-- 頼まなくても、毎回必ず実行される
-
-</Side>
-</Compare>
+</Model>
 
 <Facts icons="clock, package">
 

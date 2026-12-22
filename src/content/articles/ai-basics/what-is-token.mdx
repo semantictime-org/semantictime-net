@@ -11,7 +11,7 @@ roles: [developer, business]
 level: beginner
 draft: false
 publishedAt: 2026-12-07
-verifiedAt: 2026-12-07
+verifiedAt: 2026-12-22
 sources:
   - https://aistudio.google.com/docs/tokens
   - https://platform.claude.com/docs/en/build-with-claude/token-counting
@@ -20,6 +20,7 @@ owner: shizukukai
 aiAssisted: draft
 ---
 
+import Model from '../../../components/mdx/Model.astro';
 import Points from '../../../components/mdx/Points.astro';
 import Summary from '../../../components/mdx/Summary.astro';
 import Terminal from '../../../components/mdx/Terminal.astro';
@@ -45,9 +46,13 @@ import Terminal from '../../../components/mdx/Terminal.astro';
 
 ## 文字数とは一致しない
 
-1. **文章** 送った文字の並び
-2. **区切る** トークナイザーが細かく分ける
-3. **数える** 区切り方は会社・モデルごとに違う
+<Model name="token" caption="区切り方は、違いを見せるための例。実際のモデルの区切りとは異なる">
+
+1. **文字で数える** 「今日の天気を教えて」は9文字です。AI は、この数え方を使いません。
+2. **モデルA** トークナイザーが文を細かく区切り、そのまとまりを数えます。この例では6トークンです。
+3. **モデルB** 同じ文でも、区切り方はモデルごとに違います。この例では7トークンになりました。
+
+</Model>
 
 そのため、文字数からトークン数をきっちり割り出すことはできません。目安として、Google は Gemini について次のように説明しています。
 

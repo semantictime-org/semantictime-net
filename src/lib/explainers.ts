@@ -1,4 +1,4 @@
-// 動かして分かる図（ContextSim・LoopSim）の状態を計算する。純粋関数。画面の組み立ては各部品のスクリプトで行う。
+// 触れる模型（コンテキスト・エージェント・トークン・Hooks）の状態を計算する。純粋関数。描くのは components/model/。
 
 export interface DeskState {
   /** 机に載っている項目の番号（古い順） */
@@ -33,25 +33,25 @@ export const deskAt = (
   return { onDesk, fallen, used: sum() };
 };
 
-export interface LoopState {
-  /** いまの手が輪のどこか（輪にない手、たとえば「報告する」なら -1） */
-  readonly node: number;
-  /** 何周目か（1 から） */
-  readonly round: number;
-  /** 輪を抜けて終わったか */
-  readonly done: boolean;
-}
-
-/** 手の題（labels）を step 番目（0 から）まで進めたときの、輪の上の位置と周回 */
-export const loopAt = (
-  labels: readonly string[],
-  nodes: readonly string[],
-  step: number,
-): LoopState => {
-  let round = 0;
-  for (let i = 0; i <= step && i < labels.length; i += 1) {
-    if (labels[i] === nodes[0]) round += 1;
-  }
-  const node = nodes.indexOf(labels[step] ?? '');
-  return { node, round: Math.max(round, 1), done: node === -1 };
+/** 輪を progress 周した電車の位置と向き。0 が左奥、1/3 が右奥、2/3 が手前（エージェント） */
+export const ringAt = (
+  progress: number,
+  radius: number,
+): { x: number; z: number; turn: number } => {
+  const angle = ((150 - 360 * progress) * Math.PI) / 180;
+  return {
+    x: radius * Math.cos(angle),
+    z: -radius * Math.sin(angle),
+    turn: Math.atan2(-Math.cos(angle), Math.sin(angle)),
+  };
 };
+
+/** i 文字目が、区切ったうちの何番目に入るか（トークン） */
+export const tokenOf = (split: readonly string[], i: number): number => {
+  let end = 0;
+  return split.findIndex((part) => (end += [...part].length) > i);
+};
+
+/** 流れてきた index 番目のファイルが整形されるか。場面は 0：指示だけ、1・2：Hooks あり（Hooks） */
+export const tidied = (scene: number, index: number, tool: string): boolean =>
+  scene === 0 ? index % 2 === 0 : tool === 'Edit' || tool === 'Write';
