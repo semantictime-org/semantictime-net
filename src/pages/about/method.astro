@@ -3,6 +3,9 @@
 // 今朝の取得結果は、ビルドのときに取得した変更履歴から作る（本番は毎朝 06:00 の再ビルド）。
 import { getCollection } from 'astro:content';
 import { SITE } from '../../../site.config';
+import Flow from '../../components/mdx/Flow.astro';
+import Keys from '../../components/mdx/Keys.astro';
+import StatePill from '../../components/status/StatePill.astro';
 import StaticLayout from '../../layouts/StaticLayout.astro';
 import { ROUTES, TYPE_LABEL } from '../../lib/article-view';
 import { DUE_SOON_DAYS } from '../../lib/freshness';
@@ -69,6 +72,22 @@ const intervals = [
   watermark="06:00"
 >
   <h2>人が決め、AI が確かめる</h2>
+  <Keys pictures="method-who, method-run, site-date">
+    <ol>
+      <li>
+        <strong>基準は、人が決める</strong>
+        何を載せ、どう確かめるかは人が決めます。動かして確かめるのは AI です。
+      </li>
+      <li>
+        <strong>書いたとおりに、動かす</strong>
+        記事の手順を最初から通し、出力や画面で結果を見ます。
+      </li>
+      <li>
+        <strong>確かめた日を、残す</strong>
+        日付と製品の版を記事に載せ、だれでも確かめ直せるようにします。
+      </li>
+    </ol>
+  </Keys>
   <table>
     <thead>
       <tr>
@@ -100,12 +119,25 @@ const intervals = [
   </p>
 
   <h2>記事が出るまで</h2>
-  <ol>
-    <li>OS・製品の版・プランを記録する</li>
-    <li>まっさらな環境で、記事のとおりに最初から通す</li>
-    <li>「動いたはず」で済ませず、出力や画面で結果を見る</li>
-    <li>公式のドキュメントと照らし合わせ、日付と版を検証票に残す</li>
-  </ol>
+  <Flow
+    icons="laptop, repeat, search, circle-check"
+    caption="どれか一つでも合わなければ、直してから、もう一度最初から通す"
+  >
+    <ol>
+      <li>
+        <strong>そろえる</strong> OS・製品の版・プランを記録する
+      </li>
+      <li>
+        <strong>通す</strong> まっさらな環境で、記事のとおりに最初から動かす
+      </li>
+      <li>
+        <strong>見る</strong> 「動いたはず」で済ませず、出力や画面で確かめる
+      </li>
+      <li>
+        <strong>残す</strong> 公式の説明と照らし、日付と版を検証票に書く
+      </li>
+    </ol>
+  </Flow>
   <p>
     ニュースと用語の解説には、動かす手順がありません。代わりに一次情報の出典を確かめ、検証票に「出典を確認」と書きます。
   </p>
@@ -148,29 +180,41 @@ const intervals = [
     </thead>
     <tbody>
       <tr>
-        <td class="nowrap">検証済み</td>
+        <td>
+          <StatePill state="ok" label="検証済み" />
+        </td>
         <td>
           手元で確かめた記事で、見直しの期限内。関係しそうな公式の変更がないか、すべて対応不要
         </td>
       </tr>
       <tr>
-        <td class="nowrap">出典を確認</td>
+        <td>
+          <StatePill state="ok" label="出典を確認" />
+        </td>
         <td>手順のない解説やニュースで、一次情報の出典を確かめた</td>
       </tr>
       <tr>
-        <td class="nowrap">まもなく見直し</td>
+        <td>
+          <StatePill state="review" label="まもなく見直し" />
+        </td>
         <td>見直しの期限まで {DUE_SOON_DAYS} 日以内</td>
       </tr>
       <tr>
-        <td class="nowrap">変更を確認中</td>
+        <td>
+          <StatePill state="review" label="変更を確認中" />
+        </td>
         <td>記事に関係しそうな公式の変更があり、まだ判定していない</td>
       </tr>
       <tr>
-        <td class="nowrap">要再検証</td>
+        <td>
+          <StatePill state="stale" label="要再検証" />
+        </td>
         <td>「要対応」と判定した変更があり、まだ確かめ直していない</td>
       </tr>
       <tr>
-        <td class="nowrap">期限切れ</td>
+        <td>
+          <StatePill state="stale" label="期限切れ" />
+        </td>
         <td>見直しの期限を過ぎた。ほかの札より優先して出す</td>
       </tr>
     </tbody>

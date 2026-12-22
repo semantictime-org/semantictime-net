@@ -10,8 +10,12 @@ interface Props {
   title?: string;
 }
 
-const { prompt, caption, command = false, title = command ? 'PowerShell' : 'Claude Code' } =
-  Astro.props;
+const {
+  prompt,
+  caption,
+  command = false,
+  title = command ? 'PowerShell' : 'Claude Code',
+} = Astro.props;
 ---
 
 <figure class="terminal" data-terminal>
@@ -23,7 +27,9 @@ const { prompt, caption, command = false, title = command ? 'PowerShell' : 'Clau
       <span class="name">{title}</span>
     </div>
     <p class="prompt">
-      <span class="mark" aria-hidden="true">{command ? 'PS>' : '>'}</span>
+      <span class="mark" aria-hidden="true">
+        {command ? 'PS>' : '>'}
+      </span>
       <span>{prompt}</span>
     </p>
     <div class="reply">

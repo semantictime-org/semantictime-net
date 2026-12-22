@@ -110,6 +110,15 @@ export const portsAt = (t: number) => {
   return { tools, count: tools.filter((d) => d.docked > 0.95).length };
 };
 
+// ---- 404：線路の終わりまで来た列車が、車止めの前で止まり、明かりで先を照らしてから引き返す ----
+export const LOST = { end: 344, period: 10, still: 4 } as const;
+
+export const lostAt = (t: number) => ({
+  /** 列車の先頭の位置 */
+  x: LOST.end * smooth(0, 2.6, t) - (LOST.end + 260) * smooth(6.6, 9.6, t),
+  light: smooth(2.7, 3.1, t) * (1 - smooth(6, 6.4, t)),
+});
+
 // ---- Hooks：書き換えたファイルが門を通るたび、頼まなくても行がそろう ----
 export const FILES = ['Edit', 'Write', 'Edit', 'Edit'] as const;
 export const TIDY = { gate: 330, step: 128, width: 78, period: 10.4, still: 7.2 } as const;

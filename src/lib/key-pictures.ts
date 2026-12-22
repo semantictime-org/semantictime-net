@@ -288,6 +288,79 @@ const hooksFile = (): string =>
   at('settings', 98, 117, 24, 'icon ink') +
   text(130, 136, 19, 'settings.json', 'start');
 
+/** 初級・中級・上級を通る 1 本の路線 */
+const siteRoute = (): string =>
+  (
+    [
+      ['teal', '初級'],
+      ['orange', '中級'],
+      ['purple', '上級'],
+    ] as const
+  )
+    .map(
+      ([tone, name], i) =>
+        rect(16 + i * 98, 70, 92, 12, `${tone}-fill`) +
+        `<circle cx="${62 + i * 98}" cy="76" r="17" class="plate"/>` +
+        `<circle cx="${62 + i * 98}" cy="76" r="11" class="${tone}-fill"/>` +
+        text(62 + i * 98, 128, 21, name),
+    )
+    .join('');
+
+/** たくさんの変更から、使う人に関わるものだけを残す */
+const siteNews = (): string =>
+  Array.from({ length: 15 }, (_, i) =>
+    rect(
+      18 + (i % 3) * 32,
+      14 + Math.floor(i / 3) * 29,
+      26,
+      21,
+      [1, 6, 11].includes(i) ? 'orange-fill' : 'grey',
+    ),
+  ).join('') +
+  wire('M126 85h34m-9 -9l9 9l-9 9') +
+  [0, 1, 2]
+    .map(
+      (i) =>
+        rect(178, 14 + i * 50, 126, 42, 'orange-fill') +
+        text(241, 42 + i * 50, 19, `ニュース ${i + 1}`),
+    )
+    .join('');
+
+/** 確かめた日と版を書いた札 */
+const siteDate = (): string =>
+  rect(40, 20, 240, 130, 'plate') +
+  text(60, 54, 18, '確かめた日', 'start') +
+  text(58, 100, 38, '2026.12.22', 'start num blue') +
+  at('circle-check', 60, 114, 24) +
+  text(92, 133, 18, '製品の版も記録', 'start');
+
+/** 決めるのは人、動かして確かめるのは AI */
+const methodWho = (): string =>
+  (
+    [
+      ['user', '人', '決める', 'orange-fill'],
+      ['bot', 'AI', '動かして確かめる', 'teal-bg'],
+    ] as const
+  )
+    .map(
+      ([icon, name, note, cls], i) =>
+        rect(12, 16 + i * 74, 296, 64, cls) +
+        at(icon, 26, 33 + i * 74, 30, 'icon ink') +
+        text(70, 56 + i * 74, 23, name, 'start') +
+        text(296, 55 + i * 74, 19, note, 'end'),
+    )
+    .join('');
+
+/** 記事のとおりに動かして、結果を見る */
+const methodRun = (): string =>
+  rect(14, 34, 110, 96, 'blue-bg') +
+  at('file-text', 53, 48, 32, 'icon ink') +
+  text(69, 112, 18, '記事の手順') +
+  wire('M132 82h38m-9 -9l9 9l-9 9') +
+  rect(182, 34, 124, 96, 'teal-bg') +
+  at('terminal', 228, 48, 32, 'icon ink') +
+  text(244, 112, 18, '本当の結果');
+
 /** 頼むときに入れる 3 つ */
 const askThree = (): string =>
   (
@@ -435,6 +508,11 @@ const PICTURES: Readonly<Record<string, () => string>> = {
   'mcp-port': mcpPort,
   'mcp-reuse': mcpReuse,
   'mcp-power': mcpPower,
+  'site-route': siteRoute,
+  'site-news': siteNews,
+  'site-date': siteDate,
+  'method-who': methodWho,
+  'method-run': methodRun,
   'hooks-always': hooksAlways,
   'hooks-after': hooksAfter,
   'hooks-file': hooksFile,
