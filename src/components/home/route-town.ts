@@ -40,7 +40,7 @@ const DARK_GLASS = '#3a4675';
 const LAMP = '#ffc66b';
 const FRAME_MS = 1000 / 62; // 速い画面でも 60 コマまで
 const NARROW_VIEW = 24; // 狭い画面に映す街の幅
-const TRIP = 26; // 電車が端まで行く秒数
+const TRIP = 26; // 電車が最初の駅から終点まで行き、消えるまでの秒数
 
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
 const ease = (k: number) => (k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2);
@@ -389,15 +389,17 @@ export function start(root: HTMLElement, hero: HTMLElement) {
   });
   const from = along(firstX);
   let trainX = firstX;
-  // 最初の駅と、書いてある最後の駅の間を行き来する（端で少し止まる）
+  // 最初の駅から、書いてある最後の駅まで走る。着いたら消えて、また最初の駅から（学ぶ向きにだけ進む）
   const drive = (t: number) => {
-    const k = (t % (2 * TRIP)) / TRIP;
-    const u = lerp(from, openEnd, ease(clamp((k < 1 ? k : 2 - k) * 1.12)));
+    const at = t % TRIP;
+    const u = lerp(from, openEnd, ease(clamp((at / TRIP) * 1.12)));
+    const size = Math.max(0.001, ease(Math.min(1, at, TRIP - at)));
     cars.forEach((c, i) => {
-      const at = Math.max(0, u - (i * 1.85) / length);
-      const p = curve.getPointAt(at);
-      const d = curve.getTangentAt(at);
+      const on = Math.max(0, u - (i * 1.85) / length);
+      const p = curve.getPointAt(on);
+      const d = curve.getTangentAt(on);
       c.position.copy(p);
+      c.scale.setScalar(size);
       c.rotation.set(0, Math.atan2(-d.z, d.x), Math.asin(d.y));
       if (i === 0) trainX = p.x;
     });

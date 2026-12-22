@@ -43,10 +43,10 @@ const fresh = buildFrontPage(
 const planned = await loadPlanned(catalog);
 const routeSteps = road.map((step) => ({
   level: step.level,
-  stations: step.items.map(({ a }) => ({
+  stations: step.items.map(({ a, no }) => ({
     href: a.href,
     title: a.title,
-    code: a.station ?? '',
+    code: no,
     lane: a.productName ?? '',
   })),
   planned: planned

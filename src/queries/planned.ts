@@ -13,7 +13,8 @@ export interface PlannedStop {
 
 export const loadPlanned = async (catalog: Catalog): Promise<readonly PlannedStop[]> => {
   const names = new Map(catalog.products.map((p) => [p.id, p.data.name]));
-  return (await getCollection('planned')).map((p) => ({
+  const stops = (await getCollection('planned')).toSorted((a, b) => a.data.order - b.data.order);
+  return stops.map((p) => ({
     level: p.data.level,
     title: p.data.title,
     productName: names.get(p.data.product.id) ?? '',
