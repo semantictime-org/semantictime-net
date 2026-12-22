@@ -22,9 +22,8 @@ aiAssisted: draft
 ---
 
 import Callout from '../../../components/mdx/Callout.astro';
-import Compare from '../../../components/mdx/Compare.astro';
 import Flow from '../../../components/mdx/Flow.astro';
-import Side from '../../../components/mdx/Side.astro';
+import McpModel from '../../../components/mdx/McpModel.astro';
 import Summary from '../../../components/mdx/Summary.astro';
 import Terminal from '../../../components/mdx/Terminal.astro';
 
@@ -53,20 +52,13 @@ Sentry が MCP サーバーを公開しているので、使う側は登録す�
 
 ## なぜ共通規格が要るのか
 
-<Compare>
-<Side title="共通規格がないとき" tone="bad">
+<McpModel caption="線の1本が、だれかが作るつなぎ1つ。まんなかの「MCP」はソフトではなく、共通の決まりを表す">
 
-- 作る側：アプリごとに別々のつなぎ方を作る
-- 使う側：アプリを変えると、設定をやり直す
+1. **MCP なし** アプリと道具の組み合わせごとに、別々のつなぎ方を作ります。3つずつなら9本、10ずつなら100本です。使う側も、アプリを変えると設定をやり直します。
+2. **MCP あり** どのアプリも、どの道具も、共通の口に合わせて1回ずつ作れば済みます。3つずつなら6本、10ずつでも20本です。同じ道具を、別のアプリでも使えます。
+3. **中を見る** アプリ（ホスト）の中には、つなぐ道具（サーバー）ごとに、接続を受け持つクライアントが1つずつできます。
 
-</Side>
-<Side title="MCP があるとき" tone="good">
-
-- 作る側：1つ作れば、対応したアプリ全部で使える
-- 使う側：同じサーバーを、別のアプリでも使える
-
-</Side>
-</Compare>
+</McpModel>
 
 公式の説明は、いろいろな機器を1つの形の端子でつなぐ USB-C にたとえています。対応するアプリには Claude、ChatGPT、VS Code、Cursor などがあります。
 

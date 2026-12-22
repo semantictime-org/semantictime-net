@@ -23,6 +23,7 @@ export const ALLOWED_COMPONENTS: readonly string[] = [
   'File',
   'ContextSim',
   'LoopSim',
+  'McpModel',
   'Screen',
 ];
 

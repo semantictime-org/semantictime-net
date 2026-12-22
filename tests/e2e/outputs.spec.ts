@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type Request } from '@playwright/test';
 
 const TEMPLATES = [
   '/',
@@ -11,6 +11,28 @@ const TEMPLATES = [
   '/about/editorial-policy/',
   '/no-such-page/',
 ] as const;
+
+/**
+ * 通信が 0.5 秒のあいだ静かになるまで待つ関数を返す（ページを開く前に呼ぶ）。
+ * Playwright の networkidle は、重いテストと同時に動くと、通信がすべて終わっても合図が来ないことがある。
+ */
+const watchNetwork = (page: Page) => {
+  const open = new Set<Request>();
+  let last = Date.now();
+  const touch = () => (last = Date.now());
+  page.on('request', (r) => {
+    open.add(r);
+    touch();
+  });
+  const close = (r: Request) => {
+    open.delete(r);
+    touch();
+  };
+  page.on('requestfinished', close);
+  page.on('requestfailed', close);
+  return () =>
+    expect.poll(() => open.size === 0 && Date.now() - last > 500, { timeout: 20_000 }).toBe(true);
+};
 
 /** CSP の違反を集める（ページの securitypolicyviolation イベントとコンソール） */
 const collectCspViolations = async (page: Page): Promise<string[]> => {
@@ -28,14 +50,16 @@ const collectCspViolations = async (page: Page): Promise<string[]> => {
 
 for (const path of TEMPLATES) {
   test(`T084: ${path} で CSP の違反が出ない`, async ({ page }) => {
+    const quiet = watchNetwork(page);
     const violations = await collectCspViolations(page);
     await page.goto(path);
-    await page.waitForLoadState('networkidle');
+    await quiet();
     expect(violations).toEqual([]);
   });
 }
 
 test('T084: 検索（Pagefind の WebAssembly と Worker）で CSP の違反が出ない', async ({ page }) => {
+  const quiet = watchNetwork(page);
   const violations = await collectCspViolations(page);
   await page.goto(`/search/?q=${encodeURIComponent('Hooks')}`);
   await expect(page.locator('pagefind-results a').first()).toBeVisible();
@@ -43,7 +67,7 @@ test('T084: 検索（Pagefind の WebAssembly と Worker）で CSP の違反が�
     .locator('pagefind-filter-pane')
     .getByLabel(/Claude Code/)
     .check();
-  await page.waitForLoadState('networkidle');
+  await quiet();
   expect(violations).toEqual([]);
 });
 
