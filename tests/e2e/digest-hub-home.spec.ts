@@ -46,8 +46,11 @@ test('使っているものを選ぶ：建物で絞り込み、選んだ製品�
   await expect(picker.locator('li.urgent')).toHaveCount(2);
   const urgent = picker.locator('li.urgent').first();
   await expect(urgent.getByText('こうする：')).toBeHidden();
+  // だれの話かは、開く前に分かる。開くと「こうする」に同じ文が出るので隠す
+  await expect(urgent.locator('.when')).toHaveText('ステータス行を自分で設定しているなら');
   await urgent.locator('summary').click();
   await expect(urgent.getByText('こうする：')).toBeVisible();
+  await expect(urgent.locator('.when')).toBeHidden();
   await expect(urgent.getByRole('link', { name: '公式の発表を読む →' })).toBeVisible();
   await expect(picker.locator('li.urgent code')).toHaveText(['statusLine']);
 
@@ -181,7 +184,7 @@ test('製品のハブは読者向けの言葉で書き、作る側の決まり�
   await expect(page.getByRole('heading', { name: '読む順に並べた記事' })).toBeVisible();
 });
 
-test('ニュースは「今週はこの3つ」→ 本文（要点）→ 製品ごとの変更 → たたんだ表の順に置く', async ({
+test('ニュースは「今週はこの3つ」→ 製品ごとの変更 → 本文（要点）→ たたんだ表 → ほかの週の順に置く', async ({
   page,
 }) => {
   await page.goto('/news/week-46/');
@@ -190,9 +193,12 @@ test('ニュースは「今週はこの3つ」→ 本文（要点）→ 製品�
   const summaryY = (await page.getByRole('heading', { name: '要するに' }).boundingBox())?.y ?? 0;
   const pickerY = await y('[data-change-picker]');
   const tableY = await y('[data-change-details]');
-  expect(topY).toBeLessThan(summaryY);
-  expect(summaryY).toBeLessThan(pickerY);
-  expect(pickerY).toBeLessThan(tableY);
+  const weeksY = await y('[data-week-nav]');
+  expect(topY).toBeLessThan(pickerY);
+  expect(pickerY).toBeLessThan(summaryY);
+  expect(summaryY).toBeLessThan(tableY);
+  expect(tableY).toBeLessThan(weeksY);
+  await expect(page.locator('[data-week-nav]').getByRole('link')).toHaveText(['ニュースの一覧 →']);
 });
 
 test('ニュースの記事の冒頭：その週の変更を建物で見せ、題は期間の途中で折らない', async ({
