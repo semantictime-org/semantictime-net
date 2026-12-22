@@ -39,6 +39,8 @@ const SCENES: Record<string, typeof TokenTrain> = {
 
 const { page, variant } = Astro.props;
 const Scene = SCENES[Astro.url.pathname];
+// ニュースは、その週の建物を slot="scene" で渡す
+const hasScene = Scene !== undefined || Astro.slots.has('scene');
 const hasAside = Astro.slots.has('aside');
 const SOURCES_OPEN = 8;
 ---
@@ -77,14 +79,14 @@ const SOURCES_OPEN = 8;
         </span>
       </p>
       {page.route && <RouteStrip slot="facts" route={page.route} />}
-      {Scene && <Scene slot="scene" />}
+      {hasScene && <Fragment slot="scene">{Scene ? <Scene /> : <slot name="scene" />}</Fragment>}
       <VerificationBadge
         slot="side"
         record={page.record}
         versions={page.versions}
         aiAssisted={page.aiAssisted}
         historyHref="#history"
-        wide={Scene !== undefined}
+        wide={hasScene}
       />
     </PageHero>
 

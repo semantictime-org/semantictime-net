@@ -42,6 +42,10 @@ const {
 } = Astro.props;
 const catalog = await loadCatalog();
 const name = catalog.productById.get(productId)?.data.name;
+// 駅の番号は、サイト全体の読む順（ホーム・学ぶ順と同じ）
+const stationNo = new Map(
+  guideRoad(catalog.summaryById.values()).flatMap((s) => s.items.map((i) => [i.a.id, i.no])),
+);
 const planned = (await loadPlanned(catalog)).filter((p) => p.productName === name);
 ---
 
@@ -86,7 +90,7 @@ const planned = (await loadPlanned(catalog)).filter((p) => p.productName === nam
                 <ol>
                   {section.articles.map((a) => (
                     <li>
-                      <ArticleRow article={a} route />
+                      <ArticleRow article={a} no={stationNo.get(a.id)} route rich />
                     </li>
                   ))}
                 </ol>
@@ -176,15 +180,13 @@ const planned = (await loadPlanned(catalog)).filter((p) => p.productName === nam
 
   .main {
     display: grid;
-    gap: var(--space-8);
+    gap: var(--space-10);
     min-width: 0;
   }
 
   h2 {
     margin: 0 0 var(--space-3);
-    padding-block-end: var(--space-2);
-    border-block-end: 2px solid var(--color-ink);
-    font-size: var(--text-nav);
+    font-size: var(--text-section-ja);
   }
 
   /* 予定の駅：点線の丸（路線図の「予定の駅」と同じ） */

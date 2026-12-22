@@ -4,7 +4,9 @@
 import ChangePicker from '../components/changes/ChangePicker.astro';
 import ChangeTable from '../components/changes/ChangeTable.astro';
 import ChangeTop from '../components/changes/ChangeTop.astro';
+import WeekTown from '../components/changes/WeekTown.astro';
 import ArticleFrame from '../components/page/ArticleFrame.astro';
+import { weekLots } from '../lib/home';
 import type { ArticlePage } from '../lib/article-page';
 import type { ChangeCategory } from '../lib/taxonomy';
 
@@ -27,9 +29,27 @@ interface Props {
 }
 
 const { page, changes, products } = Astro.props;
+const lots = weekLots(
+  changes.map((c) => ({ ...c, product: { id: c.product } })),
+  products,
+);
+const actions = lots.reduce((n, l) => n + l.actions, 0);
 ---
 
 <ArticleFrame page={page} variant="digest">
+  {lots.length > 0 && (
+    <div slot="scene" class="week">
+      <WeekTown products={lots} />
+      <p>
+        窓 1 つが、変更 1 件です。
+        {actions > 0 && (
+          <>
+            灯りは「要対応」の <b>{actions} 件</b>。
+          </>
+        )}
+      </p>
+    </div>
+  )}
   <ChangeTop slot="before-body" changes={changes} />
   <Fragment slot="after-body">
     <ChangePicker changes={changes} products={products} />
@@ -44,6 +64,32 @@ const { page, changes, products } = Astro.props;
 </ArticleFrame>
 
 <style>
+  /* 冒頭の右：その週の変更を建物で見せる（下の「使っているものを選ぶ」と同じ見方） */
+  .week {
+    --window: clamp(4px, 0.55vw, 7px);
+    color: var(--color-on-band-muted);
+    font-size: var(--text-small);
+  }
+
+  .week > :global(.town) {
+    flex-wrap: wrap;
+  }
+
+  .week p {
+    margin: var(--space-2) 0 0;
+  }
+
+  .week b {
+    color: var(--color-town-lamp);
+  }
+
+  /* 狭い画面では、本文の頭を早く見せる */
+  @media (max-width: 700px) {
+    .week {
+      display: none;
+    }
+  }
+
   .table {
     margin-block-start: var(--space-section);
     border-block: 1px solid var(--color-rule);

@@ -68,10 +68,10 @@ test.describe('立体の街', () => {
 test('動きを止めるボタンで、電車が止まる', async ({ page }) => {
   await allowSlowGpu(page);
   await page.goto('/');
-  const button = page.getByRole('button', { name: '動きを止める' });
+  const button = page.locator('.hero').getByRole('button', { name: '動きを止める' });
   await expect(button).toBeVisible({ timeout: 20_000 });
   await button.click();
-  await expect(page.getByRole('button', { name: '動かす' })).toBeVisible();
+  await expect(page.locator('.hero').getByRole('button', { name: '動かす' })).toBeVisible();
 });
 
 test('街を描けない環境では、冒頭を低く戻して路線図を見せる', async ({ page }) => {
@@ -80,7 +80,7 @@ test('街を描けない環境では、冒頭を低く戻して路線図を見�
   await expect(page.locator('html')).toHaveAttribute('data-town', 'off');
   await expect(page.locator('.hero .town')).toHaveCount(0);
   await expect(page.locator('[data-route-map] .wide')).toBeVisible();
-  expect((await page.locator('main .body').boundingBox())?.y).toBeLessThan(440);
+  expect((await page.locator('main .body').first().boundingBox())?.y).toBeLessThan(440);
 });
 
 test.describe('狭い画面の街', () => {

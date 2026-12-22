@@ -1,43 +1,43 @@
 ---
 // ホーム。学習サイトの型（2026-12-21 に人気の学習サイト 17 個を調べて決めた。.tmp/home-structure-research.md）。
-// 入口を絞り、上から 街（題・主ボタン 1 つ・学びの路線）→ レベルの順に学ぶ → 今週の公式の変更 → 新しい記事 → 製品から探す の順に置く。
-// 連載・バックナンバー・記事検索はヘッダーとフッターから。公式の変更の帯はニュースの一覧（/news/）に置く。
+// 入口を絞り、上から 街（題・主ボタン 1 つ・学びの路線）→ レベルの順に学ぶ → 今週の公式の変更 → 製品から探す の順に置く。
+// 新しい順の一覧は、レベルの段と同じ記事が並ぶので置かず、バックナンバーへつなぐ。
+// 連載・記事検索はヘッダーとフッターから。公式の変更の帯はニュースの一覧（/news/）に置く。
 import { SITE } from '../../site.config';
-import ArticleTile from '../components/article/ArticleTile.astro';
+import ArticlePicture from '../components/article/ArticlePicture.astro';
 import WeekTown from '../components/changes/WeekTown.astro';
-import StatePill from '../components/status/StatePill.astro';
 import RouteMap from '../components/home/RouteMap.astro';
 import RouteTown from '../components/home/RouteTown.astro';
+import Diorama from '../components/scene/Diorama.astro';
+import PauseButton from '../components/scene/PauseButton.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { LEVEL_GOAL, LEVEL_LABEL, levelHref, ROUTES, TYPE_LABEL } from '../lib/article-view';
-import { buildFrontPage, EMPTY_VENDOR, weekLots } from '../lib/home';
-import { loadCatalog, type ArticleSummary } from '../queries/catalog';
+import { LEVEL_GOAL, LEVEL_LABEL, levelHref, ROUTES } from '../lib/article-view';
+import { buildFrontPage, weekLots } from '../lib/home';
+import { GAINS } from '../lib/reading-order';
+import { loadCatalog } from '../queries/catalog';
 import { productDirectory } from '../queries/directory';
 import { loadPlanned } from '../queries/planned';
 import { guideRoad } from '../queries/road';
 
 // 行の折り返しは「、」の後。狭い画面では「はじめてから」の後でも折る
 const TITLE = 'AI の使い方を、<br>はじめてから<wbr>使いこなしまで。';
-const NEW_COUNT = 4;
 const ROAD_COUNT = 3;
 
 const catalog = await loadCatalog();
 // landing（製品のハブそのもの）とニュースは、学ぶ記事の並びに入れない
 const listed = [...catalog.summaryById.values()].filter((a) => a.entry.data.type !== 'landing');
-const guides = listed.filter((a) => a.entry.data.type !== 'news');
 
 const road = guideRoad(listed);
 // 主ボタンは初級の読む順の 1 本目へ
 const firstHref = road[0]?.items[0]?.a.href;
 
-// 記事のある製品だけ（会社の順）
+// 記事のある製品だけ。最初の駅が読む順で早いものから（製品の一覧と同じ）
 const allProducts = productDirectory(catalog).flatMap((g) => g.products);
-const products = allProducts.filter((p) => p.count > 0 && p.href);
-
-const fresh = buildFrontPage(
-  guides.map((a) => ({ id: a.id, publishedAt: a.entry.data.publishedAt, summary: a })),
-  NEW_COUNT,
-).top;
+const stations = road.flatMap((s) => s.items.map((i) => ({ ...i, level: s.level })));
+const products = allProducts
+  .filter((p) => p.count > 0 && p.href)
+  .map((p) => ({ ...p, stops: stations.filter((s) => s.a.entry.data.products[0]?.id === p.id) }))
+  .toSorted((a, b) => (a.stops[0]?.no ?? '99').localeCompare(b.stops[0]?.no ?? '99'));
 
 // 学びの路線図：駅は記事、線路は製品（会社の順）。これから書く記事は予定の駅
 const planned = await loadPlanned(catalog);
@@ -69,20 +69,6 @@ const latestNews = buildFrontPage(
 const newsChanges = latestNews?.entry.data.changes ?? [];
 const newsPicks = newsChanges.filter((c) => c.pick).map((c) => c.title);
 const newsActions = newsChanges.filter((c) => c.action).length;
-
-const tileOf = (a: ArticleSummary) => ({
-  mark: a.station ?? a.productName ?? '',
-  sub: a.productName,
-  icon: a.entry.data.icon,
-  level: a.entry.data.level,
-});
-// 日付は公開日ではなく検証日（このサイトの強み）。出典で確かめた記事は「出典確認」
-const metaOf = (a: ArticleSummary) =>
-  [
-    a.productName,
-    TYPE_LABEL[a.entry.data.type],
-    `${a.entry.data.verification === 'hands-on' ? '検証' : '出典確認'} ${a.verifiedDate}`,
-  ].filter(Boolean);
 ---
 
 <BaseLayout title={SITE.tagline} description={SITE.description}>
@@ -98,8 +84,8 @@ const metaOf = (a: ArticleSummary) =>
           <a class="primary" href={firstHref}>
             初級の1本目から読む →
           </a>
-          <a class="secondary" href={levelHref('beginner')}>
-            初級の記事を見る
+          <a class="secondary" href={ROUTES.levels}>
+            途中の駅から読む
           </a>
         </p>
       )}
@@ -109,55 +95,62 @@ const metaOf = (a: ArticleSummary) =>
 
   <div class="body">
     <section aria-labelledby="road-title">
-      <h2 id="road-title" class="label">
-        レベルの順に学ぶ
-      </h2>
+      <div class="heading">
+        <h2 id="road-title">レベルの順に学ぶ</h2>
+        <a href={ROUTES.archive}>新しい順に見る →</a>
+      </div>
       <RouteMap steps={routeSteps} lanes={lanes} />
       <ol class="road" data-road>
         {road.map((step, i) => (
           <li class:list={{ soon: step.items.length === 0 }} data-level={step.level}>
-            <h3 class="road-name">
-              <span class="road-no">{i + 1}</span>
-              {LEVEL_LABEL[step.level]}
-            </h3>
-            <p class="road-goal">{LEVEL_GOAL[step.level]}</p>
-            {step.items.length > 0 ? (
-              <>
-                <ul>
-                  {step.items.slice(0, ROAD_COUNT).map(({ a }) => (
-                    <li>
-                      <a href={a.href}>{a.title}</a>
-                    </li>
-                  ))}
-                </ul>
+            <div class="step">
+              <h3>
+                <span class="step-no">{i + 1}</span>
+                {LEVEL_LABEL[step.level]}
+              </h3>
+              <p>{LEVEL_GOAL[step.level]}</p>
+              {step.items.length > 0 && (
                 <a class="road-all" href={levelHref(step.level)}>
                   {LEVEL_LABEL[step.level]}の記事 {step.items.length} 本 →
                 </a>
-              </>
-            ) : planned.some((p) => p.level === step.level) ? (
-              <ul class="road-planned">
-                {planned
-                  .filter((p) => p.level === step.level)
-                  .map((p) => (
-                    <li>
-                      <span class="planned-tag">予定</span>
-                      {p.title}
-                    </li>
-                  ))}
-              </ul>
-            ) : (
-              <p class="road-soon">準備中</p>
-            )}
+              )}
+            </div>
+            <ul>
+              {step.items.slice(0, ROAD_COUNT).map(({ a, no }) => (
+                <li>
+                  <a class="card" href={a.href} data-stop-href={a.href}>
+                    <ArticlePicture article={a} />
+                    <span class="card-title">
+                      <span class="card-no">{no}</span>
+                      <span class="title">{a.title}</span>
+                    </span>
+                    {GAINS[a.id] && <span class="gain">{GAINS[a.id]}</span>}
+                  </a>
+                </li>
+              ))}
+              {planned
+                .filter((p) => p.level === step.level)
+                .slice(0, Math.max(0, ROAD_COUNT - step.items.length))
+                .map((p) => (
+                  <li class="planned">
+                    <span class="tag">予定</span>
+                    {p.title}
+                  </li>
+                ))}
+            </ul>
           </li>
         ))}
       </ol>
     </section>
+  </div>
 
-    {latestNews && (
-      <section aria-labelledby="news-title" data-news>
-        <h2 id="news-title" class="label">
-          今週の公式の変更
-        </h2>
+  {latestNews && (
+    <section class="news" aria-labelledby="news-title" data-news>
+      <div class="inside">
+        <div class="heading">
+          <h2 id="news-title">今週の公式の変更</h2>
+          <a href={ROUTES.news}>ニュースの一覧 →</a>
+        </div>
         <a class="front" href={latestNews.href}>
           <span class="picks">
             {newsPicks.length > 0 ? (
@@ -167,7 +160,7 @@ const metaOf = (a: ArticleSummary) =>
             )}
           </span>
           <span class="week">
-            <span>{latestNews.title}</span>
+            <span class="title">{latestNews.title}</span>
             <span>
               変更 {newsChanges.length} 件
               {newsActions > 0 && <strong>要対応 {newsActions} 件</strong>}
@@ -177,62 +170,38 @@ const metaOf = (a: ArticleSummary) =>
             <WeekTown products={weekLots(newsChanges, allProducts)} />
           </span>
         </a>
-        <a class="all" href={ROUTES.news}>
-          ニュースの一覧 →
-        </a>
-      </section>
-    )}
-
-    <section aria-labelledby="new-title" data-new>
-      <h2 id="new-title" class="label">
-        新しい記事
-      </h2>
-      {fresh.length === 0 ? (
-        <p class="empty">{EMPTY_VENDOR}手元で確かめた記事から、順に公開します。</p>
-      ) : (
-        <>
-          <ol class="river">
-            {fresh.map(({ summary: a }) => (
-              <li>
-                <a href={a.href}>
-                  <ArticleTile {...tileOf(a)} />
-                  <span class="text">
-                    <span class="title">{a.title}</span>
-                    <span class="meta">
-                      {metaOf(a).map((m, i) => [i > 0 && ' · ', <span class="nb">{m}</span>])}
-                    </span>
-                  </span>
-                  <StatePill state={a.record.state} label={a.record.stateLabel} />
-                </a>
-              </li>
-            ))}
-          </ol>
-          <a class="all" href={ROUTES.archive}>
-            記事をすべて見る →
-          </a>
-        </>
-      )}
+      </div>
     </section>
+  )}
 
-    {products.length > 0 && (
-      <section aria-labelledby="products-title">
-        <h2 id="products-title" class="label">
-          製品から探す
-        </h2>
+  {products.length > 0 && (
+    <section class="body" aria-labelledby="products-title" data-scenes>
+      <div class="heading">
+        <h2 id="products-title">製品から探す</h2>
+        <a href={ROUTES.products}>製品の一覧 →</a>
+      </div>
+      <div class="districts">
         <ul class="products" data-products>
           {products.map((p) => (
             <li>
               <a href={p.href}>
+                <Diorama
+                  product={p.id}
+                  articles={p.stops.map((s) => ({ href: s.a.href, level: s.level }))}
+                />
                 <span class="product-name">{p.name}</span>
-                <span class="count">記事 {p.count} 本</span>
                 {p.use && <span class="use">{p.use}</span>}
+                <span class="count">記事 {p.count} 本 →</span>
               </a>
             </li>
           ))}
         </ul>
-      </section>
-    )}
-  </div>
+        <div class="pause">
+          <PauseButton />
+        </div>
+      </div>
+    </section>
+  )}
 </BaseLayout>
 
 <style>
@@ -247,6 +216,7 @@ const metaOf = (a: ArticleSummary) =>
   }
 
   .inner,
+  .inside,
   .body {
     width: calc(100% - 2 * var(--gutter-wide));
     max-width: var(--page-max);
@@ -297,10 +267,11 @@ const metaOf = (a: ArticleSummary) =>
   }
 
   .lead {
-    max-width: 30em;
+    max-width: 33em;
     margin: var(--space-3) 0 0;
     color: var(--color-on-band-muted);
     font-size: var(--text-nav);
+    word-break: auto-phrase;
     text-wrap: pretty;
   }
 
@@ -332,21 +303,35 @@ const metaOf = (a: ArticleSummary) =>
   }
 
   .body {
-    display: grid;
-    gap: var(--space-section);
-    padding-block: var(--space-10) var(--space-section);
+    padding-block: var(--space-section);
   }
 
-  /* 路線図の横スクロールを欄の中に収める（グリッドの子が中身の幅まで広がらないように） */
-  .body > * {
-    min-width: 0;
+  /* 節の頭：大きな題と、右に一覧への入口 */
+  .heading {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-6);
+    align-items: baseline;
+    justify-content: space-between;
+    margin-block-end: var(--space-8);
   }
 
-  .label {
-    margin: 0 0 var(--space-4);
-    padding-block-end: var(--space-2);
-    border-block-end: 2px solid var(--color-ink);
+  h2 {
+    margin: 0;
+    font: 900 clamp(26px, 3vw, 36px) / 1.3 var(--font-headline);
+    letter-spacing: -0.01em;
+  }
+
+  .heading a,
+  .road-all {
+    color: var(--color-key);
     font-size: var(--text-nav);
+    font-weight: 700;
+  }
+
+  .heading a:hover,
+  .road-all:hover {
+    text-decoration: underline;
   }
 
   ol,
@@ -361,212 +346,183 @@ const metaOf = (a: ArticleSummary) =>
     text-decoration: none;
   }
 
-  a:hover .title {
-    color: var(--color-key);
+  .title,
+  .pick,
+  .use,
+  .gain,
+  .planned {
+    word-break: auto-phrase;
   }
 
-  /* レベルの順に学ぶ：頭をレベルの色の面にした、番号付きのカード 3 枚（狭い画面では縦に積む） */
+  /* レベルの順に学ぶ：左にレベル、右に記事の絵のカード 3 枚 */
   .road {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-4);
+    gap: var(--space-10);
   }
 
   .road > li {
-    overflow: hidden;
-    padding: 0 var(--space-6) var(--space-4);
-    border: 1px solid var(--lv);
-    border-radius: var(--radius-card);
-    background: var(--color-surface);
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: var(--space-4) var(--space-8);
+    padding-block-start: var(--space-6);
+    border-block-start: 4px solid var(--lv);
   }
 
-  .road > li.soon {
-    background: var(--color-surface-soft);
-  }
-
-  .road-name {
+  h3 {
     display: flex;
+    gap: var(--space-3);
     align-items: center;
-    gap: var(--space-2);
-    margin: 0 calc(-1 * var(--space-6));
-    padding: var(--space-3) var(--space-6);
-    background: var(--lv);
-    color: var(--color-surface);
-    font-size: var(--text-lead);
-  }
-
-  .road-no {
-    display: grid;
-    place-items: center;
-    width: 24px;
-    height: 24px;
-    border-radius: var(--radius-pill);
-    background: var(--color-surface);
-    color: var(--lv);
-    font: 400 0.875rem / 1 var(--font-display);
-  }
-
-  .road-goal {
-    margin: 0 calc(-1 * var(--space-6)) var(--space-2);
-    padding: var(--space-2) var(--space-6);
-    background: var(--lv-bg);
-    color: var(--color-ink);
-    font-size: var(--text-small);
-  }
-
-  .road ul a {
-    display: block;
-    padding-block: var(--space-2);
-    border-block-start: 1px solid var(--color-rule);
-    font-size: var(--text-small);
-    font-weight: 700;
-    line-height: 1.6;
-  }
-
-  .road ul a:hover {
-    color: var(--color-key);
-  }
-
-  .road-all,
-  .all {
-    display: inline-block;
-    margin-block-start: var(--space-3);
-    color: var(--color-key);
-    font-size: var(--text-small);
-    font-weight: 700;
-  }
-
-  .road-all:hover,
-  .all:hover {
-    text-decoration: underline;
-  }
-
-  .road-planned li {
-    padding-block: var(--space-2);
-    border-block-start: 1px dashed var(--color-rule);
-    color: var(--color-ink-muted);
-    font-size: var(--text-small);
-    line-height: 1.6;
-  }
-
-  .planned-tag {
-    margin-inline-end: var(--space-2);
-    padding: 0 var(--space-2);
-    border: 1px dashed var(--color-ink-muted);
-    border-radius: var(--radius-pill);
-    font-weight: 700;
-  }
-
-  .road-soon {
     margin: 0;
-    color: var(--color-ink-muted);
-    font-size: var(--text-small);
+    font-size: var(--text-section-ja);
   }
 
-  /* 製品から探す：記事のある製品だけの札。どれを選べばよいか分かるよう、使う場面を一言添える */
-  .products {
+  .step-no {
+    color: var(--lv);
+    font: 400 56px / 1 var(--font-display);
+  }
+
+  .step p {
+    margin: var(--space-2) 0 var(--space-3);
+    color: var(--color-ink-muted);
+    font-size: var(--text-nav);
+    word-break: auto-phrase;
+  }
+
+  .road ul {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+
+  .card {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  /* 1 本しかない段は、カードを横に広げて空きを作らない */
+  .road ul > li:only-child {
+    grid-column: 1 / -1;
+  }
+
+  li:only-child > .card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    grid-template-rows: 1fr auto auto 1fr;
+    column-gap: var(--space-6);
+  }
+
+  li:only-child > .card > * {
+    grid-column: 2;
+  }
+
+  li:only-child > .card > :global(.picture) {
+    grid-area: 1 / 1 / -1;
+  }
+
+  li:only-child > .card > .card-title {
+    grid-row: 2;
+  }
+
+  li:only-child > .card > .gain {
+    grid-row: 3;
+    font-size: var(--text-nav);
+  }
+
+  li:only-child > .card .title {
+    font-size: 1.375rem;
+  }
+
+  .card > :global(.picture) {
+    overflow: hidden;
+    margin-block-end: var(--space-1);
+    border-radius: var(--radius-card);
+    outline: 2px solid transparent;
+    transition: outline-color var(--duration-fast) var(--ease-out-expo);
+  }
+
+  .card:hover > :global(.picture) {
+    outline-color: var(--lv);
+  }
+
+  .card:hover .title {
+    color: var(--color-key);
+  }
+
+  .card-title {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
     gap: var(--space-3);
   }
 
-  .products a {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--space-1) var(--space-3);
-    align-items: baseline;
-    align-content: start;
-    box-sizing: border-box;
-    block-size: 100%;
-    padding: var(--space-3) var(--space-4);
-    border: 1px solid var(--color-rule);
-    border-radius: var(--radius-card);
+  .card-no {
+    color: var(--lv);
+    font: 400 26px / 1.05 var(--font-display);
   }
 
-  .use {
-    grid-column: 1 / -1;
+  .card .title {
+    font: var(--weight-headline) 1rem / 1.55 var(--font-headline);
+  }
+
+  .gain {
     color: var(--color-ink-muted);
     font-size: var(--text-small);
-    word-break: auto-phrase;
   }
 
-  .products a:hover {
-    border-color: var(--color-key);
+  .planned {
+    padding: var(--space-4);
+    border: 2px dashed color-mix(in srgb, var(--lv) 45%, transparent);
+    border-radius: var(--radius-card);
+    color: var(--color-ink-muted);
+    font-size: var(--text-nav);
+    line-height: 1.7;
   }
 
-  .product-name {
+  .tag {
+    display: block;
+    color: var(--lv);
+    font-size: var(--text-small);
     font-weight: 700;
   }
 
-  .text {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-1);
-    min-width: 0;
-    overflow-wrap: anywhere;
+  /* 今週の公式の変更：横いっぱいの夜。番号つきの 3 つと、帯の下の端に立つ製品ごとの建物 */
+  .news {
+    padding-block-start: var(--space-section);
+    background: var(--color-band);
+    color: var(--color-on-band);
   }
 
-  .title {
-    font-family: var(--font-headline);
-    font-weight: var(--weight-headline);
-    line-height: var(--leading-heading);
-    word-break: auto-phrase;
-    text-wrap: balance;
+  .news .heading a {
+    color: var(--color-key-on-band);
   }
 
-  .meta,
-  .count {
-    margin: 0;
-    color: var(--color-ink-muted);
-    font: var(--text-small) var(--font-body);
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* 説明行は「·」の所で折り返す（日付の「2026-」の後ろで折らない） */
-  .nb {
-    white-space: nowrap;
-  }
-
-  .river a {
-    display: grid;
-    grid-template-columns: 7rem minmax(0, 1fr) auto;
-    gap: var(--space-4);
-    align-items: center;
-    padding-block: var(--space-3);
-    border-block-start: 1px solid var(--color-rule);
-  }
-
-  /* 今週の公式の変更：黒い一面に、今週の3つと製品ごとの変更の建物 */
   .front {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 20rem;
-    gap: var(--space-4) var(--space-8);
-    padding: var(--space-6) var(--space-8);
-    border-radius: var(--radius-ticket);
-    background: var(--color-band);
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-8) var(--space-section);
     color: var(--color-on-band);
   }
 
   .picks {
     display: grid;
-    gap: var(--space-2);
+    gap: var(--space-4);
+    counter-reset: pick;
   }
 
   .pick {
-    word-break: auto-phrase;
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    font: var(--weight-headline) 19px / 1.6 var(--font-headline);
+    counter-increment: pick;
+  }
+
+  .pick::before {
+    color: var(--color-key-on-band);
+    font: 400 28px / 1.1 var(--font-display);
+    content: counter(pick);
   }
 
   .pick:first-child {
-    font: var(--weight-headline) 22px / 1.45 var(--font-headline);
-  }
-
-  .pick:not(:first-child) {
-    padding-inline-start: 1.1em;
-    text-indent: -1.1em;
-  }
-
-  .pick:not(:first-child)::before {
-    content: '・';
+    font-size: clamp(22px, 2.4vw, 28px);
+    line-height: 1.45;
   }
 
   .front:hover .pick:first-child {
@@ -577,9 +533,9 @@ const metaOf = (a: ArticleSummary) =>
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-1) var(--space-4);
-    align-self: end;
+    padding-block-end: var(--space-10);
     color: var(--color-on-band-muted);
-    font-size: var(--text-small);
+    font-size: var(--text-nav);
   }
 
   .week strong {
@@ -588,23 +544,87 @@ const metaOf = (a: ArticleSummary) =>
   }
 
   .lots {
-    --window: 5px;
+    --window: clamp(5px, 0.65vw, 9px);
     display: flex;
     grid-row: 1 / span 2;
     grid-column: 2;
     align-items: flex-end;
-    justify-content: flex-end;
   }
 
-  .empty {
-    margin: 0;
-    color: var(--color-ink-muted);
+  /* 変更のあった製品が多い週は、次の段に折り返す */
+  .lots > :global(.town) {
+    flex-wrap: wrap;
+  }
+
+  /* 製品から探す：製品の一覧と同じ、動く街区 */
+  .districts {
+    position: relative;
+  }
+
+  .pause {
+    position: absolute;
+    inset: var(--space-3) var(--space-3) auto auto;
+  }
+
+  .products {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: var(--space-4);
+  }
+
+  .products a {
+    display: grid;
+    align-content: start;
+    box-sizing: border-box;
+    block-size: 100%;
+    padding: var(--space-8) var(--space-6) var(--space-6);
+    border-radius: var(--radius-ticket);
+    background: var(--color-band);
+    color: var(--color-on-band);
+  }
+
+  .product-name {
+    margin-block-start: var(--space-2);
+    font: 900 24px / 1.4 var(--font-headline);
+    word-break: keep-all;
+  }
+
+  .use {
+    margin-block: var(--space-1) var(--space-3);
+    color: var(--color-on-band-muted);
+    font-size: var(--text-nav);
+  }
+
+  .count {
+    align-self: end;
+    color: var(--color-key-on-band);
+    font-size: var(--text-nav);
+    font-weight: 700;
+  }
+
+  .products a:hover .product-name {
+    color: var(--color-key-on-band);
+  }
+
+  @media (max-width: 860px) {
+    .road > li {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   @media (max-width: 700px) {
     .inner,
+    .inside,
     .body {
       width: calc(100% - 2 * var(--gutter-narrow));
+    }
+
+    .body {
+      padding-block: var(--space-10);
+    }
+
+    .heading {
+      margin-block-end: var(--space-4);
     }
 
     /* 狭い画面では、路線図の縦の路線が題まで見せるので、カードは出さない */
@@ -612,24 +632,60 @@ const metaOf = (a: ArticleSummary) =>
       display: none;
     }
 
+    .news {
+      padding-block-start: var(--space-10);
+    }
+
     .front {
       grid-template-columns: minmax(0, 1fr);
-      padding: var(--space-4);
+      gap: var(--space-6);
+    }
+
+    .week {
+      padding-block-end: 0;
     }
 
     .lots {
-      --window: 4px;
+      --window: min(5px, 1.2vw);
       grid-row: auto;
       grid-column: 1;
     }
 
-    .river a {
-      grid-template-columns: 5rem minmax(0, 1fr);
+    .products a {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      grid-template-rows: repeat(3, auto);
+      align-content: center;
+      column-gap: var(--space-4);
+      padding: var(--space-4);
     }
 
-    .river a > :global(:last-child) {
+    .products a > :global(svg) {
+      grid-row: 1 / -1;
+      align-self: center;
+    }
+
+    .product-name {
+      margin: 0;
+      font-size: 20px;
+      align-self: end;
+    }
+
+    .use {
+      font-size: var(--text-small);
+    }
+
+    .products a > span {
       grid-column: 2;
-      justify-self: start;
+    }
+
+    .count {
+      align-self: start;
+    }
+
+    .pause {
+      position: static;
+      margin-block-start: var(--space-3);
+      text-align: end;
     }
   }
 </style>
