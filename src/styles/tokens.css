@@ -24,7 +24,25 @@
   --color-prompt-label: #52646a;
   --color-rule: #dde2ef;
 
-  /* 差し色は青1色 */
+  /* 役割の色。レベル（青緑＝初級、橙＝中級、紫＝上級）と、良い例（青緑）・悪い例と注意（赤桃）。
+     -on-band は黒い帯の上、-bg は薄い面。使う所では data-level が --lv 系に入れる（styles/palette.css） */
+  --color-teal: #08767a;
+  --color-teal-on-band: #2fd3c6;
+  --color-teal-bg: #e2f5f3;
+  --color-orange: #a84a00;
+  --color-orange-on-band: #ffb03a;
+  --color-orange-bg: #fff1df;
+  --color-purple: #7a3fc8;
+  --color-purple-on-band: #c3a4ff;
+  --color-purple-bg: #f3ecfd;
+  --color-rose: #c2255c;
+  --color-rose-on-band: #ff86ab;
+  --color-rose-bg: #fdecf1;
+  /* 飾り（見出しの線・図の札・アイコン）。押せる青と見分ける */
+  --color-deco: var(--color-ink);
+  --color-deco-bg: var(--color-surface-soft);
+
+  /* 青は、押せる所と今いる所だけ */
   --color-key: #1a3cff;
   --color-key-hover: #0f2bd6;
   --color-key-on-band: #8095ff;

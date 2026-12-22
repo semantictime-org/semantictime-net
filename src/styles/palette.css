@@ -1,0 +1,24 @@
+/* 色の役割。data-level を付けた要素の中で、レベルの色を --lv 系の変数で使う。 */
+[data-level='beginner'] {
+  --lv: var(--color-teal);
+  --lv-on-band: var(--color-teal-on-band);
+  --lv-bg: var(--color-teal-bg);
+}
+
+[data-level='intermediate'] {
+  --lv: var(--color-orange);
+  --lv-on-band: var(--color-orange-on-band);
+  --lv-bg: var(--color-orange-bg);
+}
+
+[data-level='advanced'] {
+  --lv: var(--color-purple);
+  --lv-on-band: var(--color-purple-on-band);
+  --lv-bg: var(--color-purple-bg);
+}
+
+/* 見出しの線・図の札・アイコンも、その記事のレベルの色にする */
+[data-level] {
+  --color-deco: var(--lv);
+  --color-deco-bg: var(--lv-bg);
+}

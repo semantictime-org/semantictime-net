@@ -1,6 +1,6 @@
 ---
 // <Files> の 1 つ：ファイルの名前と、いつの中身か（label）を上に出し、中にコードのブロックを置く。
-// tone="after" は変わった後（青い枠）。
+// tone="after" は変わった後（レベルの色の枠）。
 interface Props {
   name: string;
   label: string;
@@ -28,8 +28,8 @@ const { name, label, tone = 'before' } = Astro.props;
   }
 
   .after {
-    border-color: var(--color-key);
-    background: var(--color-surface-tint);
+    border-color: var(--color-deco);
+    background: var(--color-deco-bg);
   }
 
   .head {
@@ -46,7 +46,7 @@ const { name, label, tone = 'before' } = Astro.props;
   }
 
   .after .label {
-    color: var(--color-key);
+    color: var(--color-deco);
   }
 
   .name {

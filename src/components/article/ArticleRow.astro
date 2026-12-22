@@ -22,6 +22,7 @@ const meta = [
 
 <a
   class:list={['row', { route }]}
+  data-level={article.entry.data.level}
   href={article.href}
   data-stop-href={route ? article.href : undefined}
 >
@@ -71,7 +72,7 @@ const meta = [
     inset-block: calc(-1 * var(--space-4));
     inset-inline-start: calc(50% - 2px);
     inline-size: 4px;
-    background: var(--color-key);
+    background: var(--lv);
     content: '';
   }
 
@@ -89,7 +90,7 @@ const meta = [
     inset-inline-start: calc(50% - 9px);
     inline-size: 18px;
     block-size: 18px;
-    border: 4px solid var(--color-key);
+    border: 4px solid var(--lv);
     border-radius: var(--radius-pill);
     background: var(--color-surface);
     box-sizing: border-box;
@@ -99,7 +100,7 @@ const meta = [
 
   /* 読んだ駅は塗る */
   .route.visited .rail::after {
-    background: var(--color-key);
+    background: var(--lv);
   }
 
   .route:hover .rail::after {
@@ -108,7 +109,7 @@ const meta = [
   }
 
   .station {
-    color: var(--color-key);
+    color: var(--lv);
     font: 400 var(--text-section-ja) / 1 var(--font-display);
     letter-spacing: var(--tracking-display);
     white-space: nowrap;

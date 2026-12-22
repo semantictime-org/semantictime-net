@@ -1,5 +1,5 @@
 ---
-// ホームの「学びの路線図」（DESIGN.md の Motion「路線の青い1本が描かれ、駅が現れる」）。
+// ホームの「学びの路線図」（DESIGN.md の Motion「路線がレベルごとの色で描かれ、駅が現れる」）。
 // 記事を駅にし、読む順に 1 本の線でつなぐ。横は初級 → 中級 → 上級、縦は製品の線路。
 // 記事のデータから描くので、記事を足せば駅が増える。これから書く記事（src/data/planned.yaml）は点線の「予定の駅」。
 // 予定もないレベルは点線と「準備中」の終点。読んだ駅は塗る（ブラウザの中だけの記録。VisitedMarks）。
@@ -87,14 +87,23 @@ const pathThrough = (from: Point | undefined, points: readonly Point[]) =>
     ? `M${from.x} ${from.y} ` + points.map((p, i) => leg(points[i - 1] ?? from, p)).join(' ')
     : '';
 
-const points = zones.flatMap((z) => z.stations);
+const points = zones.flatMap((z) => z.stations.map((s) => ({ ...s, level: z.level })));
 const first = points[0];
-const route = first
-  ? `M${LABEL_W - 8} ${first.y} ` + points.map((p, i) => leg(points[i - 1] ?? first, p)).join(' ')
-  : '';
+// 線はレベルごとに分けて色を変える。次のレベルへ向かう線は、向かう先の色にする
+let from: Point | undefined = first && { x: LABEL_W - 8, y: first.y };
+const lines = zones.map((z) => {
+  const d = z.stations.length > 0 ? pathThrough(from, z.stations) : '';
+  from = z.stations.at(-1) ?? from;
+  return { level: z.level, d };
+});
 // 最後の駅の先：予定の駅と準備中の終点を、読む順に点線でつなぐ
-const ahead = zones.flatMap((z) => [...z.planned, ...(z.terminal ? [z.terminal] : [])]);
-const dashed = ahead.length > 0 ? pathThrough(points.at(-1), ahead) : '';
+let tail: Point | undefined = points.at(-1);
+const dashes = zones.map((z) => {
+  const ahead = [...z.planned, ...(z.terminal ? [z.terminal] : [])];
+  const d = ahead.length > 0 ? pathThrough(tail, ahead) : '';
+  tail = ahead.at(-1) ?? tail;
+  return { level: z.level, d };
+});
 const plannedCount = zones.reduce((n, z) => n + z.planned.length, 0);
 ---
 
@@ -114,7 +123,7 @@ const plannedCount = zones.reduce((n, z) => n + z.planned.length, 0);
     aria-label="学びの路線図：初級から上級まで、記事を読む順につないだ図"
   >
     {zones.map((z, i) => (
-      <g class="zone">
+      <g class="zone" data-level={z.level}>
         {i > 0 && <line class="divider" x1={z.start} x2={z.start} y1="8" y2={H - 8} />}
         {z.stations.length > 0 ? (
           <a href={levelHref(z.level)}>
@@ -145,10 +154,16 @@ const plannedCount = zones.reduce((n, z) => n + z.planned.length, 0);
         </text>
       </g>
     ))}
-    {dashed && <path class="route pending" d={dashed} />}
-    <path class="route" d={route} pathLength="1" />
+    {dashes.map((l) => l.d && <path class="route pending" data-level={l.level} d={l.d} />)}
+    {lines.map((l) => l.d && <path class="route" data-level={l.level} d={l.d} pathLength="1" />)}
     {points.map((p, i) => (
-      <a class="station" href={p.href} aria-label={`${p.code} ${p.title}`} data-stop-href={p.href}>
+      <a
+        class="station"
+        href={p.href}
+        aria-label={`${p.code} ${p.title}`}
+        data-stop-href={p.href}
+        data-level={p.level}
+      >
         <title>{p.title}</title>
         <circle cx={p.x} cy={p.y} r="9" />
         <text x={p.x} y={p.y + 28}>
@@ -163,7 +178,7 @@ const plannedCount = zones.reduce((n, z) => n + z.planned.length, 0);
     ))}
     {zones.flatMap((z) =>
       z.planned.map((p) => (
-        <g class="planned" role="img" aria-label={`予定の駅：${p.title}`}>
+        <g class="planned" data-level={z.level} role="img" aria-label={`予定の駅：${p.title}`}>
           <title>予定：{p.title}</title>
           <circle cx={p.x} cy={p.y} r="9" />
           <text x={p.x} y={p.y + 28}>
@@ -175,7 +190,7 @@ const plannedCount = zones.reduce((n, z) => n + z.planned.length, 0);
     {zones.flatMap((z) =>
       z.terminal
         ? [
-            <g class="terminal">
+            <g class="terminal" data-level={z.level}>
               <circle cx={z.terminal.x} cy={z.terminal.y} r="9" />
               <text x={z.terminal.x} y={z.terminal.y + 28}>
                 準備中
@@ -190,7 +205,7 @@ const plannedCount = zones.reduce((n, z) => n + z.planned.length, 0);
   <ol class="tall" aria-label="学びの路線（読む順）">
     {zones.map((z, i) => (
       <>
-        <li class="zone-row">
+        <li class="zone-row" data-level={z.level}>
           <span class="zone-no">{i + 1}</span>
           <span class="zone-text">
             <strong>{LEVEL_LABEL[z.level]}</strong>
@@ -203,7 +218,7 @@ const plannedCount = zones.reduce((n, z) => n + z.planned.length, 0);
           )}
         </li>
         {z.stations.map((s) => (
-          <li class="stop">
+          <li class="stop" data-level={z.level}>
             <a href={s.href} data-stop-href={s.href}>
               <span class="dot" aria-hidden="true" />
               <span class="code">{s.code}</span>
@@ -212,14 +227,14 @@ const plannedCount = zones.reduce((n, z) => n + z.planned.length, 0);
           </li>
         ))}
         {z.planned.map((p) => (
-          <li class="stop planned-row">
+          <li class="stop planned-row" data-level={z.level}>
             <span class="dot" aria-hidden="true" />
             <span class="code">予定</span>
             <span class="title">{p.title}</span>
           </li>
         ))}
         {z.terminal && (
-          <li class="stop planned-row">
+          <li class="stop planned-row" data-level={z.level}>
             <span class="dot" aria-hidden="true" />
             <span class="title">準備中</span>
           </li>
@@ -288,7 +303,7 @@ const plannedCount = zones.reduce((n, z) => n + z.planned.length, 0);
   }
 
   .zone-name {
-    fill: var(--color-on-band);
+    fill: var(--lv-on-band);
     font-size: 17px;
     font-weight: 700;
   }
@@ -315,17 +330,27 @@ const plannedCount = zones.reduce((n, z) => n + z.planned.length, 0);
 
   .route {
     fill: none;
-    stroke: var(--color-key-on-band);
+    stroke: var(--lv-on-band);
     stroke-width: 6;
-    filter: drop-shadow(0 0 6px var(--color-key));
+    filter: drop-shadow(0 0 6px color-mix(in srgb, var(--lv-on-band) 60%, transparent));
     stroke-linecap: round;
     stroke-linejoin: round;
     stroke-dasharray: 1;
     animation: draw var(--duration-draw) var(--ease-out-expo) both;
   }
 
+  /* 前のレベルの線から順に描く */
+  .route[data-level='intermediate'] {
+    animation-delay: var(--duration-normal);
+  }
+
+  .route[data-level='advanced'] {
+    animation-delay: calc(2 * var(--duration-normal));
+  }
+
   .route.pending {
-    stroke: var(--color-on-band-faint);
+    stroke: var(--lv-on-band);
+    opacity: 0.75;
     filter: none;
     stroke-width: 3;
     stroke-dasharray: 6 8;
@@ -341,8 +366,8 @@ const plannedCount = zones.reduce((n, z) => n + z.planned.length, 0);
 
   /* 読んだ駅は塗る */
   .station.visited circle {
-    fill: var(--color-key-on-band);
-    stroke: var(--color-key-on-band);
+    fill: var(--lv-on-band);
+    stroke: var(--lv-on-band);
   }
 
   .station text,
@@ -375,7 +400,7 @@ const plannedCount = zones.reduce((n, z) => n + z.planned.length, 0);
   .planned circle,
   .terminal circle {
     fill: var(--color-band);
-    stroke: var(--color-on-band-faint);
+    stroke: var(--lv-on-band);
     stroke-width: 2;
     stroke-dasharray: 4 4;
   }
@@ -414,16 +439,14 @@ const plannedCount = zones.reduce((n, z) => n + z.planned.length, 0);
     inset-block: 0;
     inset-inline-start: 9px;
     inline-size: 4px;
-    background: var(--color-key-on-band);
-    box-shadow: 0 0 6px var(--color-key);
+    background: var(--lv-on-band);
     content: '';
   }
 
   .planned-row::before {
     inline-size: 0;
-    border-inline-start: 2px dashed var(--color-on-band-faint);
+    border-inline-start: 2px dashed var(--lv-on-band);
     background: none;
-    box-shadow: none;
   }
 
   .stop a,
@@ -448,16 +471,16 @@ const plannedCount = zones.reduce((n, z) => n + z.planned.length, 0);
   }
 
   .stop a.visited .dot {
-    border-color: var(--color-key-on-band);
-    background: var(--color-key-on-band);
+    border-color: var(--lv-on-band);
+    background: var(--lv-on-band);
   }
 
   .planned-row .dot {
-    border: 2px dashed var(--color-on-band-faint);
+    border: 2px dashed var(--lv-on-band);
   }
 
   .stop .code {
-    color: var(--color-key-on-band);
+    color: var(--lv-on-band);
     font: 400 1rem / 1 var(--font-display);
     letter-spacing: 0.04em;
   }
@@ -492,8 +515,8 @@ const plannedCount = zones.reduce((n, z) => n + z.planned.length, 0);
     width: 22px;
     height: 22px;
     border-radius: var(--radius-pill);
-    background: var(--color-key);
-    color: var(--color-on-band);
+    background: var(--lv-on-band);
+    color: var(--color-band);
     font: 400 0.875rem / 1 var(--font-display);
   }
 
@@ -507,7 +530,7 @@ const plannedCount = zones.reduce((n, z) => n + z.planned.length, 0);
   }
 
   .zone-text strong {
-    color: var(--color-on-band);
+    color: var(--lv-on-band);
     font-size: var(--text-nav);
   }
 

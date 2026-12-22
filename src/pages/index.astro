@@ -77,6 +77,7 @@ const tileOf = (a: ArticleSummary) => ({
   mark: a.station ?? a.productName ?? '',
   sub: a.productName,
   icon: a.entry.data.icon,
+  level: a.entry.data.level,
 });
 // 日付は公開日ではなく検証日（このサイトの強み）。出典で確かめた記事は「出典確認」
 const metaOf = (a: ArticleSummary) =>
@@ -115,9 +116,12 @@ const metaOf = (a: ArticleSummary) =>
       </h2>
       <RouteMap steps={routeSteps} lanes={lanes} />
       <ol class="road" data-road>
-        {road.map((step) => (
-          <li class:list={{ soon: step.items.length === 0 }}>
-            <h3 class="road-name">{LEVEL_LABEL[step.level]}</h3>
+        {road.map((step, i) => (
+          <li class:list={{ soon: step.items.length === 0 }} data-level={step.level}>
+            <h3 class="road-name">
+              <span class="road-no">{i + 1}</span>
+              {LEVEL_LABEL[step.level]}
+            </h3>
             <p class="road-goal">{LEVEL_GOAL[step.level]}</p>
             {step.items.length > 0 ? (
               <>
@@ -311,7 +315,7 @@ const metaOf = (a: ArticleSummary) =>
     color: var(--color-key);
   }
 
-  /* レベルの順に学ぶ：番号付きのカード 3 枚（狭い画面では縦に積む） */
+  /* レベルの順に学ぶ：頭をレベルの色の面にした、番号付きのカード 3 枚（狭い画面では縦に積む） */
   .road {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -319,8 +323,9 @@ const metaOf = (a: ArticleSummary) =>
   }
 
   .road > li {
-    padding: var(--space-6) var(--space-6) var(--space-4);
-    border: 1px solid var(--color-rule);
+    overflow: hidden;
+    padding: 0 var(--space-6) var(--space-4);
+    border: 1px solid var(--lv);
     border-radius: var(--radius-card);
     background: var(--color-surface);
   }
@@ -330,13 +335,32 @@ const metaOf = (a: ArticleSummary) =>
   }
 
   .road-name {
-    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0 calc(-1 * var(--space-6));
+    padding: var(--space-3) var(--space-6);
+    background: var(--lv);
+    color: var(--color-surface);
     font-size: var(--text-lead);
   }
 
+  .road-no {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    color: var(--lv);
+    font: 400 0.875rem / 1 var(--font-display);
+  }
+
   .road-goal {
-    margin: 0 0 var(--space-2);
-    color: var(--color-ink-muted);
+    margin: 0 calc(-1 * var(--space-6)) var(--space-2);
+    padding: var(--space-2) var(--space-6);
+    background: var(--lv-bg);
+    color: var(--color-ink);
     font-size: var(--text-small);
   }
 
@@ -465,7 +489,7 @@ const metaOf = (a: ArticleSummary) =>
   }
 
   .news-mark {
-    color: var(--color-key);
+    color: var(--color-ink);
     font: 400 1.5rem / 1 var(--font-display);
   }
 
