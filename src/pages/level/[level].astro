@@ -17,13 +17,13 @@ export const getStaticPaths = (async () => {
     .filter((s) => s.items.length > 0)
     .map((s) => ({
       params: { level: s.level },
-      props: { level: s.level, articles: s.items.map((i) => i.a) },
+      props: { level: s.level, articles: s.items.map(({ a, no }) => ({ a, no })) },
     }));
 }) satisfies GetStaticPaths;
 
 interface Props {
   level: Level;
-  articles: readonly ArticleSummary[];
+  articles: readonly { readonly a: ArticleSummary; readonly no: string }[];
 }
 
 const { level, articles } = Astro.props;
@@ -42,13 +42,13 @@ const crumbs = [
     en="LEVEL"
     title={title}
     lead={lead}
-    towers={articles.map((a) => ({ href: a.href, level }))}
+    towers={articles.map(({ a }) => ({ href: a.href, level }))}
   />
   <div class="body">
     <ol class="list" data-level-list>
-      {articles.map((a) => (
+      {articles.map(({ a, no }) => (
         <li>
-          <ArticleRow article={a} route />
+          <ArticleRow article={a} no={no} route />
         </li>
       ))}
     </ol>

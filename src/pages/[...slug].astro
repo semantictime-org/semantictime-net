@@ -105,7 +105,7 @@ const ROUTE_RADIUS = 3;
 const routeOrder = guideRoad(catalog.summaryById.values()).flatMap((s) => s.items);
 const routeAt = routeWindow(routeOrder, entry.id, ROUTE_RADIUS);
 const stopOf = (o: (typeof routeOrder)[number], offset: number) => ({
-  code: o.station ?? '',
+  code: o.no,
   href: o.a.href,
   title: o.a.title,
   levelLabel: LEVEL_LABEL[o.level],

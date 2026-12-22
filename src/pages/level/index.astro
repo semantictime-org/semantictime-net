@@ -17,7 +17,7 @@ const catalog = await loadCatalog();
 const planned = await loadPlanned(catalog);
 const road = guideRoad(catalog.summaryById.values()).map((step) => ({
   level: step.level,
-  articles: step.items.map((i) => i.a),
+  articles: step.items,
   planned: planned.filter((p) => p.level === step.level),
 }));
 const crumbs = [{ label: 'ホーム', href: ROUTES.home }, { label: TITLE }];
@@ -44,9 +44,9 @@ const crumbs = [{ label: 'ホーム', href: ROUTES.home }, { label: TITLE }];
         <div>
           {step.articles.length > 0 && (
             <ol>
-              {step.articles.map((a) => (
+              {step.articles.map(({ a, no }) => (
                 <li>
-                  <ArticleRow article={a} route />
+                  <ArticleRow article={a} no={no} route />
                 </li>
               ))}
             </ol>

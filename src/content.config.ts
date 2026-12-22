@@ -75,8 +75,16 @@ const series = defineCollection({
 
 // 学びの路線の予定の駅（これから書く記事）
 const planned = defineCollection({
-  loader: file(PLANNED_FILE),
+  // 読み込むと ID の順に並び替わるので、ファイルに書いた順（読む順）を order に残す
+  loader: file(PLANNED_FILE, {
+    parser: (text) =>
+      z
+        .array(z.looseObject({ id: z.string() }))
+        .parse(parse(text))
+        .map((entry, order) => ({ ...entry, order })),
+  }),
   schema: z.object({
+    order: z.number(),
     level: z.enum(LEVELS),
     product: productRef,
     title: z.string().min(1),

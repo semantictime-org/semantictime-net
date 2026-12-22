@@ -56,17 +56,10 @@ const zones = steps.map((step) => {
     lastY = laneY(s.lane);
     return { ...s, x: xAt(i), y: lastY };
   });
-  // 予定の駅は、手前の駅と同じ線路から順に並べる（線路の乗り換えを減らす）
-  const fromLane = Math.round((lastY - TOP) / LANE_GAP);
-  const planned = step.planned
-    .toSorted(
-      (a, b) =>
-        Math.abs(lanes.indexOf(a.lane) - fromLane) - Math.abs(lanes.indexOf(b.lane) - fromLane),
-    )
-    .map((p, i) => {
-      lastY = laneY(p.lane);
-      return { ...p, x: xAt(step.stations.length + i), y: lastY };
-    });
+  const planned = step.planned.map((p, i) => {
+    lastY = laneY(p.lane);
+    return { ...p, x: xAt(step.stations.length + i), y: lastY };
+  });
   const terminal =
     used === 0 ? { x: LABEL_W + (slot + MIN_SLOTS / 2) * slotW, y: lastY } : undefined;
   slot += slotsOf(step);

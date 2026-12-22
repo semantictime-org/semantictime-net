@@ -8,12 +8,15 @@ import type { ArticleSummary } from '../../queries/catalog';
 interface Props {
   article: ArticleSummary;
   route?: boolean;
+  /** 学びの路線の駅の番号（読む順）。渡すと左に番号を出し、記事番号は説明の行に移す */
+  no?: string;
 }
 
-const { article, route = false } = Astro.props;
+const { article, route = false, no } = Astro.props;
 // 日付の前の言葉は確かめ方に合わせる（ホームの一覧と同じ）
 const verifiedLabel = article.entry.data.verification === 'hands-on' ? '検証' : '出典確認';
 const meta = [
+  no && article.station,
   article.productName,
   article.levelLabel,
   `${verifiedLabel} ${article.verifiedDate}`,
@@ -28,7 +31,7 @@ const meta = [
 >
   {route && <span class="rail" aria-hidden="true" />}
   <span class:list={['station', { long: (article.station?.length ?? 0) > 6 }]}>
-    {article.station ?? '—'}
+    {no ?? article.station ?? '—'}
   </span>
   <span class="body">
     <span class="title">{article.title}</span>

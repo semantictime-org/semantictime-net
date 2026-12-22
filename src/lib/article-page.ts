@@ -66,7 +66,7 @@ export interface ArticlePage {
 }
 
 export interface RouteStop {
-  /** 駅名（AI01・CC03 …） */
+  /** 駅の番号（読む順。01・02 …） */
   readonly code: string;
   readonly href: string;
   readonly title: string;

@@ -356,6 +356,10 @@ test('学びの路線図：記事を駅にして読む順につなぎ、最初�
   await expect(map).not.toContainText('第46週');
   const cta = await page.getByRole('link', { name: '初級の1本目から読む →' }).getAttribute('href');
   await expect(stations.first()).toHaveAttribute('href', cta ?? '');
+  // 駅の番号は読む順の通し（記事番号ではない）
+  const numbers = Array.from({ length: total }, (_, i) => String(i + 1).padStart(2, '0'));
+  await expect(map.locator('.wide a.station text:not(.start)')).toHaveText(numbers);
+  await expect(map.locator('.tall .stop a .code')).toHaveText(numbers);
   await expect(map.locator('.terminal')).toHaveCount(
     await page.locator('[data-road] > li.soon').count(),
   );
@@ -434,6 +438,22 @@ test('予定の駅：路線図に点線の駅で出し、リンクにしない�
   expect(await planned.count()).toBeGreaterThan(0);
   await expect(map.locator('.wide .planned a')).toHaveCount(0);
   await expect(map.locator('.legend')).toContainText('予定の記事');
+});
+
+test('予定の駅の順は、街・縦の路線・学ぶ順のページで同じ', async ({ page }) => {
+  const titles = (selector: string) =>
+    page
+      .locator(selector)
+      .evaluateAll((els) => els.map((e) => (e.textContent ?? '').replace('予定', '').trim()));
+  await page.goto('/');
+  const town = await titles('.hero .stop.planned .tip');
+  const tall = await titles('[data-route-map] .tall .planned-row');
+  await page.goto('/level/');
+  const list = await titles('.planned li');
+  expect(list.length).toBeGreaterThan(1);
+  expect(list[0]).toContain('サブエージェント');
+  expect(town).toEqual(list);
+  expect(tall).toEqual(list);
 });
 
 test('路線の終点の記事は、次の予定の駅を案内する', async ({ page }) => {
