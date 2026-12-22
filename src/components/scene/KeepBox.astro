@@ -1,0 +1,122 @@
+---
+// 「プロジェクト」の記事の冒頭の場面。指示と資料を一度置くと、新しいチャットが立つたびに、同じ前提が届く。
+import { CHATS, KEEP, keepAt, heroView as v } from '../../lib/hero-scenes';
+import HeroStage from './HeroStage.astro';
+
+const still = keepAt(KEEP.still);
+const base = v.box(14, 20, 0, 168, 70, 10);
+const blocks = ['指示', '資料'].map((text, i) => ({
+  text,
+  z: 10 + i * 48,
+  box: v.box(24, 26, 10 + i * 48, 148, 58, 46),
+}));
+const [CW, CH, CY] = [62, 92, 52];
+const chats = CHATS.map((x) => ({ x, box: v.box(x, CY, 6, CW, 8, CH) }));
+const wire = v.floor(182, 54, (CHATS.at(-1) ?? 0) - 182, 6, 2);
+---
+
+<HeroStage name="keep-box">
+  <path class="wire" d={wire} />
+  <g class="tone-dim">
+    <path class="side" d={base.side} />
+    <path class="top" d={base.top} />
+    <path class="front" d={base.front} />
+  </g>
+  {blocks.map((b, i) => (
+    <g class={['tone-teal', 'tone-blue'][i]}>
+      <path class="side" d={b.box.side} />
+      <path class="top" d={b.box.top} />
+      <path class="front" d={b.box.front} />
+      <text transform={v.onFront(98, 84, b.z + 23)} font-size="30" dy="10">
+        {b.text}
+      </text>
+    </g>
+  ))}
+  {chats.map((c, i) => (
+    <g
+      class="tone-paper"
+      transform={v.shift(0, 0, 70 * (1 - (still.chats[i]?.placed ?? 0)))}
+      opacity={still.chats[i]?.placed}
+      data-chat
+    >
+      <path class="side" d={c.box.side} />
+      <path class="top" d={c.box.top} />
+      <path class="front" d={c.box.front} />
+      <g transform={v.onFront(c.x, CY + 8, 6 + CH)}>
+        <path class="line" d="M10 56h42M10 67h34M10 78h38" />
+        <g opacity={still.chats[i]?.filled} data-filled>
+          <path class="told" d="M8 8h46v16h-46z" />
+          <path class="seen" d="M8 28h46v16h-46z" />
+        </g>
+      </g>
+    </g>
+  ))}
+  {chats.map((_, i) => (
+    <circle
+      class="pulse"
+      r="6"
+      cx={v.at(182, 57)[0]}
+      cy={v.at(182, 57)[1]}
+      opacity={still.chats[i]?.running ? 1 : 0}
+      data-pulse
+    />
+  ))}
+  <Fragment slot="say">
+    <span>
+      説明した回数 <b class="key">1</b>
+    </span>
+    <span>
+      届いたチャット <b data-count>{still.count}</b>
+    </span>
+  </Fragment>
+</HeroStage>
+
+<script>
+  import { CHATS, KEEP, keepAt, heroView as v } from '../../lib/hero-scenes';
+  import { play } from './play';
+
+  for (const root of document.querySelectorAll('[data-hero-scene="keep-box"]')) {
+    const [chats, filled, pulses] = ['chat', 'filled', 'pulse'].map((n) => [
+      ...root.querySelectorAll(`[data-${n}]`),
+    ]);
+    const count = root.querySelector('[data-count]');
+    play(root, KEEP.period, (t) => {
+      const now = keepAt(t);
+      now.chats.forEach((c, i) => {
+        chats?.[i]?.setAttribute('transform', v.shift(0, 0, 70 * (1 - c.placed)));
+        chats?.[i]?.setAttribute('opacity', c.placed.toFixed(3));
+        filled?.[i]?.setAttribute('opacity', c.filled.toFixed(3));
+        const [x, y] = v.at(182 + ((CHATS[i] ?? 0) - 182) * c.pulse, 57);
+        pulses?.[i]?.setAttribute('cx', x.toFixed(1));
+        pulses?.[i]?.setAttribute('cy', y.toFixed(1));
+        pulses?.[i]?.setAttribute('opacity', c.running ? '1' : '0');
+      });
+      if (count) count.textContent = String(now.count);
+    });
+  }
+</script>
+
+<style>
+  .wire {
+    fill: var(--color-key-on-band);
+    opacity: 0.6;
+  }
+
+  .line {
+    fill: none;
+    stroke: var(--color-on-band-faint);
+    stroke-width: 4;
+  }
+
+  .told {
+    fill: var(--color-teal);
+  }
+
+  .seen {
+    fill: var(--color-key);
+  }
+
+  .pulse {
+    fill: var(--color-town-lamp);
+  }
+</style>

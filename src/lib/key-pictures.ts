@@ -393,6 +393,51 @@ const askFix = (): string => {
   );
 };
 
+/** 一度置いた前提が、どのチャットにも届く */
+const projectOnce = (): string =>
+  rect(12, 30, 116, 50, 'teal-fill') +
+  text(70, 62, 20, '指示', 'on-color') +
+  rect(12, 86, 116, 50, 'blue-fill') +
+  text(70, 118, 20, '資料', 'on-color') +
+  [0, 1, 2]
+    .map(
+      (i) =>
+        wire(`M132 83C162 83 158 ${33 + i * 52} 186 ${33 + i * 52}`) +
+        rect(188, 12 + i * 52, 120, 42, 'plate') +
+        at('message-square', 193, 21 + i * 52, 22) +
+        text(220, 40 + i * 52, 17, `チャット${i + 1}`, 'start'),
+    )
+    .join('');
+
+/** 指示は答え方、資料は見てほしいもの */
+const projectSplit = (): string =>
+  (
+    [
+      ['settings', '指示', 'どう答えるか', 'teal-bg'],
+      ['file-text', '資料', '何を見るか', 'blue-bg'],
+    ] as const
+  )
+    .map(
+      ([icon, name, note, cls], i) =>
+        rect(12, 16 + i * 74, 296, 64, cls) +
+        at(icon, 26, 33 + i * 74, 30, 'icon ink') +
+        text(70, 56 + i * 74, 23, name, 'start') +
+        text(296, 55 + i * 74, 20, note, 'end'),
+    )
+    .join('');
+
+/** チャットどうしは直接つながらない。資料を通して渡す */
+const projectWalls = (): string =>
+  rect(12, 14, 112, 50, 'plate') +
+  text(68, 46, 18, 'チャット1') +
+  rect(196, 14, 112, 50, 'plate') +
+  text(252, 46, 18, 'チャット2') +
+  at('x', 147, 26, 26, 'icon warn') +
+  wire('M68 68V130H104m-9 -8l9 8l-9 8') +
+  wire('M216 130H252V72m-8 9l8 -9l8 9') +
+  rect(108, 104, 104, 52, 'blue-fill') +
+  text(160, 137, 20, '資料', 'on-color');
+
 /** 毎回の前提はプロジェクトに、決まった手順は Skill に */
 const askKeep = (): string =>
   (
@@ -516,6 +561,9 @@ const PICTURES: Readonly<Record<string, () => string>> = {
   'hooks-always': hooksAlways,
   'hooks-after': hooksAfter,
   'hooks-file': hooksFile,
+  'project-once': projectOnce,
+  'project-split': projectSplit,
+  'project-walls': projectWalls,
   'ask-three': askThree,
   'ask-fix': askFix,
   'ask-keep': askKeep,

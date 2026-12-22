@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   ASK,
   askAt,
+  CHATS,
+  KEEP,
+  keepAt,
   PAGES,
   pagesAt,
   PORT,
@@ -35,6 +38,15 @@ describe('pagesAt（窓に入る紙）', () => {
     const { pages, passed } = pagesAt(WINDOW.still);
     expect(passed).toBe(PAGES.length);
     expect(pages.map((p) => p.seen)).toEqual([0, 0, 0, 0, 1, 1, 1, 1]);
+  });
+});
+
+describe('keepAt（一度の説明が届くチャット）', () => {
+  it('前提は、チャットが立ってから届き、最後には全部に届く', () => {
+    for (const t of times(KEEP.period - 1))
+      for (const c of keepAt(t).chats) if (c.filled > 0) expect(c.placed).toBe(1);
+    expect(keepAt(KEEP.still).count).toBe(CHATS.length);
+    expect(keepAt(0).count).toBe(0);
   });
 });
 

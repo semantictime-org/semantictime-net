@@ -110,6 +110,28 @@ export const portsAt = (t: number) => {
   return { tools, count: tools.filter((d) => d.docked > 0.95).length };
 };
 
+// ---- プロジェクト：指示と資料は一度置くだけ。新しいチャットが立つたびに、同じ前提が届く ----
+/** チャットの札の横の位置 */
+export const CHATS = [286, 364, 442, 520] as const;
+export const KEEP = { period: 10, still: 7.6 } as const;
+
+export const keepAt = (t: number) => {
+  const back = smooth(KEEP.period - 1, KEEP.period - 0.2, t);
+  const chats = CHATS.map((_, i) => {
+    const start = 0.5 + i * 1.5;
+    const pulse = smooth(start + 0.5, start + 1.2, t);
+    return {
+      placed: smooth(start, start + 0.5, t) * (1 - back),
+      /** 置き場所からチャットへ走る光の位置（0：置き場所、1：チャット） */
+      pulse,
+      running: pulse > 0 && pulse < 1,
+      /** 前提が届いた度合い */
+      filled: smooth(start + 1.2, start + 1.5, t) * (1 - back),
+    };
+  });
+  return { chats, count: chats.filter((c) => c.filled > 0.5).length };
+};
+
 // ---- 404：線路の終わりまで来た列車が、車止めの前で止まり、明かりで先を照らしてから引き返す ----
 export const LOST = { end: 344, period: 10, still: 4 } as const;
 
