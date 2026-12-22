@@ -29,8 +29,8 @@ const narrow = narrowSrc && (await getImage({ src: narrowSrc, format: 'webp' }))
       <Image
         src={src}
         alt={Astro.props.alt}
-        widths={[768, 1536]}
-        sizes="(max-width: 800px) 100vw, 768px"
+        widths={[src.width / 2, src.width]}
+        sizes={`(max-width: 800px) 100vw, ${src.width / 2}px`}
       />
     </picture>
   </div>
