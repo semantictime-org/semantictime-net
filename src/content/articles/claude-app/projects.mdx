@@ -1,0 +1,169 @@
+---
+title: Claude のプロジェクトに、毎回の前提を預ける
+description: Claude のプロジェクトは、指示と資料を一度置けば、中のチャットすべてで使えるようにする置き場所です。何を置くか、作り方、チャットの間で伝わるものと伝わらないもの、新しい版との違いを、公式の説明で確かめてまとめました。
+type: how-to
+products: [claude-app]
+icon: folder
+stationNo: 2
+verification: sources
+roles: [business]
+level: intermediate
+draft: false
+publishedAt: 2026-12-22
+verifiedAt: 2026-12-22
+sources:
+  - https://support.claude.com/en/articles/9517075-what-are-projects
+  - https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects
+  - https://support.claude.com/en/articles/11473015-retrieval-augmented-generation-rag-for-projects
+  - https://academy.claude.com/ja/courses/claude-101/introduction-to-projects
+  - https://claude.com/resources/articles/skills-explained
+  - https://code.claude.com/docs/en/claude-projects
+owner: shizukukai
+aiAssisted: draft
+---
+
+import Callout from '../../../components/mdx/Callout.astro';
+import Compare from '../../../components/mdx/Compare.astro';
+import Decode from '../../../components/mdx/Decode.astro';
+import Flow from '../../../components/mdx/Flow.astro';
+import Keys from '../../../components/mdx/Keys.astro';
+import Points from '../../../components/mdx/Points.astro';
+import Quiz from '../../../components/mdx/Quiz.astro';
+import Side from '../../../components/mdx/Side.astro';
+
+## 要点
+
+<Keys pictures="project-once, project-split, project-walls">
+
+1. **前提は、一度だけ書く** 指示と資料を置くと、中のチャットすべてで使われます。
+2. **指示と資料を、分けて置く** 指示には答え方を、資料には見てほしいものを置きます。
+3. **決まったことは、資料に戻す** 別のチャットに渡したい内容は、資料に足しておきます。
+
+</Keys>
+
+無料のプランでも、5つまで作れます。この記事は公式の説明で確かめたもので、画面を操作した記録は載せていません。
+
+## 1. 置くものを、3つに分ける
+
+同じ説明を3回書いたら、プロジェクトに移すころです。書いていた内容を、次の3つに分けます。
+
+<Decode>
+
+- **いつも同じ答え方** 指示に置きます。「結論を先に。ですます調で」
+- **いつも見てほしいもの** 資料に置きます。用語集、過去の見本、去年の日程など
+- **今回だけのこと** チャットに書きます。「来週の会議の案内を作って」
+
+</Decode>
+
+決まった手順は、プロジェクトより [Skill](/claude-app/claude-101-prompts/) が向いています。いくつものプロジェクトに同じ指示を写し始めたら、Skill に移す合図です。
+
+## 2. 作って、指示と資料を入れる
+
+<Flow icons="folder, settings, file-text, message-square" caption="最初は、仕事を1つに絞って作る">
+
+1. **作る** 左の「プロジェクト」から新しく作る
+2. **指示** 答え方を書いて保存する
+3. **資料** 「+」からファイルを足す
+4. **話す** その中でチャットを始める
+
+</Flow>
+
+<Points icons="search, file-text, folder">
+
+- 名前と説明は、Claude から見えません。前提は指示に書きます。
+- 資料には、PDF・DOCX・CSV・TXT・HTML などを置けます。名前は「2025年_研修日程」のように、中身が分かる形にします。
+- すでにあるチャットも、名前の横のメニューからプロジェクトに移せます。
+
+</Points>
+
+指示は、次の形から始められます。`［ ］` の所を書き換えてください。
+
+```text
+私は［総務部］で、［社内の案内文］を作っています。
+読む人は［入社1年目の社員］です。
+
+答え方：
+- 結論を先に、ですます調で書く
+- 日時と場所は、資料「［研修日程］」に合わせる
+- 資料にないことは、推測で書かず「資料にありません」と書く
+```
+
+作業ごとの細かい注文は、指示に詰め込まず、チャットに書きます。
+
+## 3. チャットの間で、伝わるものと伝わらないもの
+
+同じプロジェクトの中でも、チャットどうしは中身をすべて共有しているわけではありません。
+
+<Compare>
+<Side title="どのチャットでも使われる" icons="circle-check">
+
+- プロジェクトの指示
+- プロジェクトの資料
+- プロジェクトのメモリ（オンのとき）
+
+</Side>
+<Side title="そのチャットだけ" icons="x">
+
+- チャットに直接付けたファイル
+- 資料に足していない、会話の細かい中身
+
+</Side>
+</Compare>
+
+メモリは、Claude が会話から覚えておく内容です。会話の全部が残るわけではないので、必ず渡したいことは資料にします。区切りのよい所で、次のように頼みます。
+
+```text
+このチャットで決まったことを、次のチャットに渡すメモにしてください。
+決定事項、理由、残っている課題の3つに分けてください。
+```
+
+できたメモを確かめてから、資料に足します。
+
+<Callout>
+  プロジェクトの外の会話を混ぜたくないときは、プロジェクトの画面の「Memory」で「Use account
+  memory」をオフにします。
+</Callout>
+
+## 4. 資料が増えたら、名前で呼ぶ
+
+有料のプランでは、資料が見渡せる量の上限に近づくと、読み方が自動で変わります。全部を読む代わりに、関係する所だけを探して読む形です。置ける量は、最大で10倍に広がります。
+
+見渡せる量には上限があります。くわしくは[コンテキストウィンドウの記事](/ai-basics/what-is-context-window/)で説明しています。
+
+<Points icons="search, refresh-cw">
+
+- 「資料『研修日程』を見て」のように名前を挙げると、探す場所が絞られます。
+- 古い資料は、古い答えのもとになります。新しいものに入れ替えます。
+
+</Points>
+
+## 5. 画面がちがうときは、新しい版
+
+2026年12月の時点で、プロジェクトには2つの版があります。新しい版はベータで、使える人を少しずつ広げている途中です。
+
+| 見分ける所     | これまでの版（この記事） | 新しい版（ベータ）                     |
+| -------------- | ------------------------ | -------------------------------------- |
+| 話し方         | チャットをいくつも作る   | 1つの会話で頼み、作業が分かれて進む    |
+| 向いている仕事 | 同じ前提で、何度も頼む   | 続きものの仕事を、並べて任せる         |
+| 仲間との共有   | Team と Enterprise でできる | できない                               |
+| 指示と資料     | 中のチャットで使われる   | 分かれて進む作業のひとつひとつに渡る   |
+
+作るときに「Project coordinator」の切り替えが出たら、オフにするとこれまでの版になります。
+
+Pro・Max・Ultra では、いまあるプロジェクトの一部が新しい版に移されています。指示・ファイル・会話はそのまま移ります。
+
+## 6. 終わったら、消さずにしまう
+
+削除すると、中のチャット・資料・指示は戻せません。使わなくなったら、まずアーカイブします。アーカイブなら、あとで元に戻せます。
+
+## 3問で確かめる
+
+<Quiz>
+
+1. **プロジェクトの説明欄に「結論を先に」と書けば、効きますか。** いいえ。名前と説明は Claude に伝わりません。指示に書きます。
+2. **あるチャットに付けた PDF は、隣のチャットからも見えますか。** いいえ。どのチャットでも使いたいファイルは、プロジェクトの資料に足します。
+3. **毎週の報告の作り方は、プロジェクトに置くのが一番ですか。** 手順なら Skill が向いています。プロジェクトには、報告で見る資料と前提を置きます。
+
+</Quiz>
+
+次は、頼まなくても整形が走るようにする [Hooks の使い方](/claude-code/hooks-format/)です。

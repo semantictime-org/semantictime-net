@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { isChangeVisible } from '../../src/lib/change-filter';
 import {
@@ -11,6 +11,7 @@ import {
   verificationStats,
 } from '../../src/lib/home';
 import { READING_ORDER } from '../../src/lib/reading-order';
+import { LEVELS } from '../../src/lib/taxonomy';
 
 describe('isChangeVisible（T078 の絞り込み）', () => {
   const row = { product: 'claude-code', breaking: false } as const;
@@ -202,9 +203,16 @@ describe('levelRoad（ホームのレベルの道筋）', () => {
   });
 
   test('学ぶ順は、同じ製品の記事を続けて並べる（製品を行き来しない）', () => {
-    const products = READING_ORDER.map((id) => id.split('/')[0]);
-    const runs = products.filter((p, i) => p !== products[i - 1]);
-    expect(runs).toEqual([...new Set(products)]);
+    // 決まりは同じレベルの中だけ（次のレベルでは、また Claude アプリから始まる）
+    const levelOf = (id: string) =>
+      /^level: (\w+)$/m.exec(readFileSync(`src/content/articles/${id}.mdx`, 'utf8'))?.[1];
+    for (const level of LEVELS) {
+      const products = READING_ORDER.filter((id) => levelOf(id) === level).map(
+        (id) => id.split('/')[0],
+      );
+      const runs = products.filter((p, i) => p !== products[i - 1]);
+      expect(runs, level).toEqual([...new Set(products)]);
+    }
   });
 
   test('学ぶ順に書いた記事は、すべて実在する', () => {

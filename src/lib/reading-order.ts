@@ -9,6 +9,8 @@ export const READING_ORDER: readonly string[] = [
   'ai-basics/what-is-mcp',
   'claude-code/install-and-first-task',
   'claude-code/claude-md',
+  'claude-app/projects',
+  'claude-code/hooks-format',
 ];
 
 /** 記事を読むとできるようになること（学ぶ順の一覧に、題の下に出す）。1 行で言い切る */
@@ -20,6 +22,7 @@ export const GAINS: Readonly<Record<string, string>> = {
   'ai-basics/what-is-mcp': 'AI に道具をつなぐ意味と、注意点が分かる',
   'claude-code/install-and-first-task': '自分の PC で、最初の作業を頼める',
   'claude-code/claude-md': '同じ説明を、毎回しなくて済む',
+  'claude-app/projects': '毎回の前提を、書かずに済ませられる',
   'claude-code/hooks-format': '整形を、頼まずに済ませられる',
 };
 

@@ -10,6 +10,7 @@ import PromptBlocks from '../scene/PromptBlocks.astro';
 import RoamRobot from '../scene/RoamRobot.astro';
 import TidyGate from '../scene/TidyGate.astro';
 import TokenTrain from '../scene/TokenTrain.astro';
+import KeepBox from '../scene/KeepBox.astro';
 import StatusBanner from '../status/StatusBanner.astro';
 import VerificationBadge from '../verification/VerificationBadge.astro';
 import PageHero from './PageHero.astro';
@@ -31,6 +32,7 @@ const SCENES: Record<string, typeof TokenTrain> = {
   '/ai-basics/what-is-agent/': RoamRobot,
   '/ai-basics/what-is-context-window/': PageWindow,
   '/ai-basics/what-is-token/': TokenTrain,
+  '/claude-app/projects/': KeepBox,
 };
 
 const { page, variant } = Astro.props;
