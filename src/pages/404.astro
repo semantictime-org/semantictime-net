@@ -1,21 +1,21 @@
 ---
 // 見つからないページ（T082）。JS がなくても使えるよう、検索は通常のフォームで /search/?q= に送る。
+import WayLinks from '../components/nav/WayLinks.astro';
 import PageHero from '../components/page/PageHero.astro';
+import RailEnd from '../components/scene/RailEnd.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { ROUTES } from '../lib/article-view';
 
 const TITLE = 'お探しのページは見つかりませんでした';
-const LEAD = '記事番号（例：CC07）や題の一部が分かれば、検索で探せます。';
+const LEAD =
+  'この先に、線路はありません。記事番号（例：CC07）や題の一部が分かれば、検索で探せます。';
 const crumbs = [{ label: 'ホーム', href: ROUTES.home }, { label: '見つからないページ' }];
-const LINKS = [
-  { href: ROUTES.home, title: 'ホーム', note: '会社と製品から探す' },
-  { href: ROUTES.news, title: 'ニュース', note: '最近の公式の変更' },
-  { href: ROUTES.search, title: '記事を検索', note: '題・本文・製品名から探す' },
-] as const;
 ---
 
 <BaseLayout title={TITLE} description={LEAD}>
-  <PageHero crumbs={crumbs} en="404" title={TITLE} lead={LEAD} watermark="LOST" />
+  <PageHero crumbs={crumbs} en="404" title={TITLE} lead={LEAD}>
+    <RailEnd slot="art" />
+  </PageHero>
   <div class="body">
     <form class="search" action={ROUTES.search} method="get" role="search">
       <label for="q">サイト内を検索</label>
@@ -24,22 +24,14 @@ const LINKS = [
         <button type="submit">検索</button>
       </div>
     </form>
-    <ul class="links">
-      {LINKS.map((l) => (
-        <li>
-          <a href={l.href}>
-            <span class="title">{l.title}</span>
-            <span class="note">{l.note}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
+    <WayLinks />
   </div>
 </BaseLayout>
 
 <style>
   .body {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-8);
     width: calc(100% - 2 * var(--gutter-wide));
     max-width: var(--page-max);
@@ -83,39 +75,6 @@ const LINKS = [
 
   button:hover {
     background: var(--color-key-hover);
-  }
-
-  .links {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-    gap: var(--space-4);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .links a {
-    display: grid;
-    gap: var(--space-1);
-    padding: var(--space-4);
-    border: 1px solid var(--color-rule);
-    border-radius: var(--radius-card);
-    color: var(--color-ink);
-    text-decoration: none;
-  }
-
-  .links a:hover {
-    border-color: var(--color-key);
-  }
-
-  .title {
-    font-family: var(--font-headline);
-    font-weight: var(--weight-headline);
-  }
-
-  .note {
-    color: var(--color-ink-muted);
-    font-size: var(--text-small);
   }
 
   @media (max-width: 700px) {

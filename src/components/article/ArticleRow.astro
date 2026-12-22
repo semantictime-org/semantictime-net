@@ -3,6 +3,9 @@
 // route のときは、左に路線の線と駅の丸を描く（読む順の一覧：レベル・製品のハブ・連載）。
 import StatePill from '../status/StatePill.astro';
 import VisitedMarks from '../route/VisitedMarks.astro';
+import Keys from '../mdx/Keys.astro';
+import { iconSvg } from '../../lib/icons';
+import { GAINS } from '../../lib/reading-order';
 import type { ArticleSummary } from '../../queries/catalog';
 
 interface Props {
@@ -10,9 +13,14 @@ interface Props {
   route?: boolean;
   /** 学びの路線の駅の番号（読む順）。渡すと左に番号を出し、記事番号は説明の行に移す */
   no?: string;
+  /** 記事の絵と、できるようになることを添える（学ぶ順の一覧） */
+  rich?: boolean;
 }
 
-const { article, route = false, no } = Astro.props;
+const { article, route = false, no, rich = false } = Astro.props;
+// 記事の要点の 1 枚目の絵。まだ絵のない記事は、記事のアイコンで代わりにする
+const picture = rich ? /<Keys pictures="([\w-]+)/.exec(article.entry.body ?? '')?.[1] : undefined;
+const gain = rich ? GAINS[article.id] : undefined;
 // 日付の前の言葉は確かめ方に合わせる（ホームの一覧と同じ）
 const verifiedLabel = article.entry.data.verification === 'hands-on' ? '検証' : '出典確認';
 const meta = [
@@ -24,7 +32,7 @@ const meta = [
 ---
 
 <a
-  class:list={['row', { route }]}
+  class:list={['row', { route, rich }]}
   data-level={article.entry.data.level}
   href={article.href}
   data-stop-href={route ? article.href : undefined}
@@ -33,8 +41,18 @@ const meta = [
   <span class:list={['station', { long: (article.station?.length ?? 0) > 6 }]}>
     {no ?? article.station ?? '—'}
   </span>
+  {rich && (
+    <span class="picture" aria-hidden="true">
+      {picture ? (
+        <Keys pictures={picture} bare />
+      ) : (
+        <span class="plate" set:html={iconSvg(article.entry.data.icon ?? 'file-text')} />
+      )}
+    </span>
+  )}
   <span class="body">
     <span class="title">{article.title}</span>
+    {gain && <span class="gain">{gain}</span>}
     <span class="meta">{meta.map((m, i) => [i > 0 && ' · ', <span class="nb">{m}</span>])}</span>
   </span>
   <StatePill state={article.record.state} label={article.record.stateLabel} />
@@ -138,6 +156,40 @@ const meta = [
     transition: color var(--duration-fast) var(--ease-out-expo);
   }
 
+  /* 学ぶ順の一覧：駅の番号の右に、記事の絵を置く */
+  .rich {
+    grid-template-columns: 1.5rem 2.5em 168px minmax(0, 1fr) auto;
+    column-gap: var(--space-6);
+  }
+
+  .rich .title {
+    font-size: 1.125rem;
+  }
+
+  .picture {
+    display: block;
+  }
+
+  .plate {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 320 / 170;
+    border-radius: var(--radius-card);
+    background: var(--color-surface-soft);
+    color: var(--lv);
+  }
+
+  .plate :global(svg) {
+    inline-size: 40px;
+    block-size: 40px;
+  }
+
+  .gain {
+    color: var(--color-ink);
+    font-size: var(--text-nav);
+    word-break: auto-phrase;
+  }
+
   /* 説明行は「·」の所で折り返す（日付の「2026-」の後ろで折らない） */
   .nb {
     white-space: nowrap;
@@ -162,6 +214,45 @@ const meta = [
     .rail,
     .station {
       grid-row: 1 / span 2;
+    }
+
+    .rich {
+      grid-template-columns: 1.5rem 88px minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+      align-items: start;
+    }
+
+    .rich .rail {
+      grid-row: 1 / span 3;
+    }
+
+    .rich .station {
+      grid-area: 1 / 2;
+    }
+
+    .rich .picture {
+      grid-area: 2 / 2;
+    }
+
+    .rich .body {
+      grid-area: 1 / 3 / span 2;
+    }
+
+    /* 駅の丸は番号の横に置く。製品や日付の行は出さず、行を短くする */
+    .rich .rail::after {
+      inset-block-start: 2px;
+    }
+
+    :global(li:first-child) > .rich .rail::before {
+      inset-block-start: 10px;
+    }
+
+    :global(li:last-child) > .rich .rail::before {
+      inset-block-end: calc(100% - 10px);
+    }
+
+    .rich .meta {
+      display: none;
     }
 
     .row > :global(:last-child) {

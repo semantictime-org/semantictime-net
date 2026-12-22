@@ -1,11 +1,32 @@
 ---
 // サイト内検索（Pagefind の Component UI）。索引はビルドのあとに pagefind --site dist で作る。
 // ?q=検索語 で開くと、その語で検索した状態から始める。JS が動かないときは、その旨だけを出す。
+import WayLinks from '../nav/WayLinks.astro';
+import { ROUTES } from '../../lib/article-view';
+
+const EXAMPLES = [
+  'Hooks',
+  'トークン',
+  'プロンプト',
+  'MCP',
+  'インストール',
+  'エージェント',
+] as const;
 ---
 
 <div class="search">
   <pagefind-config lang="ja" excerpt-length="40"></pagefind-config>
   <pagefind-input placeholder="記事名・製品名・やりたいことで検索" autofocus></pagefind-input>
+  <div class="start">
+    <p class="examples">
+      <span>たとえば</span>
+      {EXAMPLES.map((word) => (
+        <a href={`${ROUTES.search}?q=${encodeURIComponent(word)}`}>{word}</a>
+      ))}
+    </p>
+    <h2>言葉が決まっていないときは</h2>
+    <WayLinks />
+  </div>
   <div class="layout">
     <aside class="filters" aria-label="絞り込み">
       <pagefind-filter-pane expanded></pagefind-filter-pane>
@@ -17,7 +38,7 @@
   </div>
   <noscript>
     <p class="noscript">
-      検索には JavaScript が必要です。ホームの「会社と製品から探す」から記事をたどれます。
+      検索には JavaScript が必要です。上の「学ぶ順」や「製品」から記事をたどれます。
     </p>
   </noscript>
 </div>
@@ -61,6 +82,39 @@
     grid-template-columns: var(--toc-width) minmax(0, 1fr);
     gap: var(--space-10);
     margin-block-start: var(--space-6);
+  }
+
+  /* 言葉を打つまでは、例と行き先を見せる。打ったら結果に替える */
+  .search:has(:global(input:placeholder-shown)) .layout,
+  .search:has(:global(input:not(:placeholder-shown))) .start {
+    display: none;
+  }
+
+  .examples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
+    align-items: center;
+    margin: var(--space-4) 0 0;
+    color: var(--color-ink-muted);
+    font-size: var(--text-nav);
+  }
+
+  .examples a {
+    padding: var(--space-1) var(--space-4);
+    border: 1px solid var(--color-key);
+    border-radius: var(--radius-pill);
+    text-decoration: none;
+  }
+
+  .examples a:hover {
+    background: var(--color-key);
+    color: var(--color-on-band);
+  }
+
+  h2 {
+    margin-block: var(--space-10) var(--space-4);
+    font-size: var(--text-section-ja);
   }
 
   .noscript {

@@ -1,0 +1,72 @@
+---
+// 行き先の一覧（検索のページと 404）。探す言葉が決まっていない人に、4 つの入口を見せる。
+import { ROUTES } from '../../lib/article-view';
+import { iconSvg } from '../../lib/icons';
+
+const LINKS = [
+  {
+    href: ROUTES.levels,
+    icon: 'list-checks',
+    title: '学ぶ順',
+    note: '初級から上級まで、一本の路線',
+  },
+  { href: ROUTES.products, icon: 'layers', title: '製品', note: '使っている AI から探す' },
+  { href: ROUTES.glossary, icon: 'lightbulb', title: '用語', note: '言葉の意味を、動く絵で' },
+  { href: ROUTES.news, icon: 'zap', title: 'ニュース', note: '今週の、公式の変更' },
+] as const;
+---
+
+<ul class="ways">
+  {LINKS.map((l) => (
+    <li>
+      <a href={l.href}>
+        <span class="icon" set:html={iconSvg(l.icon)} />
+        <span class="title">{l.title}</span>
+        <span class="note">{l.note}</span>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .ways {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-1) var(--space-3);
+    align-items: center;
+    padding: var(--space-4) var(--space-6);
+    border-radius: var(--radius-card);
+    background: var(--color-surface-soft);
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+
+  a:hover {
+    background: var(--color-code-rule);
+  }
+
+  .icon {
+    display: grid;
+    color: var(--color-key);
+  }
+
+  .title {
+    font-family: var(--font-headline);
+    font-weight: var(--weight-headline);
+  }
+
+  .note {
+    grid-column: 2;
+    color: var(--color-ink-muted);
+    font-size: var(--text-small);
+  }
+</style>

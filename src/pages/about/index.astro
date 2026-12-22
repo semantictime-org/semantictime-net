@@ -1,11 +1,15 @@
 ---
 // このサイトについて（目的・作り方・運営者）。ペンネーム shizukukai。実名・勤務先は書かない（CLAUDE.md）。
 import { getEntry } from 'astro:content';
+import Keys from '../../components/mdx/Keys.astro';
 import StaticLayout from '../../layouts/StaticLayout.astro';
 import { ROUTES } from '../../lib/article-view';
+import { loadCatalog } from '../../queries/catalog';
+import { towersOf } from '../../queries/towers';
 
 const author = await getEntry('authors', 'shizukukai');
 if (!author) throw new Error('著者 shizukukai が src/content/authors にない');
+const catalog = await loadCatalog();
 ---
 
 <StaticLayout
@@ -13,6 +17,7 @@ if (!author) throw new Error('著者 shizukukai が src/content/authors にな�
   title="このサイトについて"
   lead="AI に追われる時間を、AI を使いこなす時間へ。はじめの一歩から順に進める、個人の非公式ガイドです。"
   updated="2026-12-22"
+  towers={towersOf(catalog.summaryById.values())}
 >
   <h2>意義のある時間を、AI と共に。</h2>
   <p>
@@ -25,18 +30,22 @@ if (!author) throw new Error('著者 shizukukai が src/content/authors にな�
   </p>
 
   <h2>ここにあるもの</h2>
-  <ul>
-    <li>
-      <strong>順に進める記事</strong>
-      ：初級・中級・上級を一本の路線にしました。どの駅からでも乗れます
-    </li>
-    <li>
-      <strong>週に一度のニュース</strong>：各社の公式の変更から、使う人に関わるものだけを選びます
-    </li>
-    <li>
-      <strong>確かめた日付</strong>：どの記事にも、いつ、何で確かめたかを書いています
-    </li>
-  </ul>
+  <Keys pictures="site-route, site-news, site-date">
+    <ol>
+      <li>
+        <strong>順に進める記事</strong>
+        初級・中級・上級を、一本の路線にしました。どの駅からでも乗れます。
+      </li>
+      <li>
+        <strong>週に一度のニュース</strong>
+        各社の公式の変更から、使う人に関わるものだけを選びます。
+      </li>
+      <li>
+        <strong>確かめた日付</strong>
+        どの記事にも、いつ、何で確かめたかを書いています。
+      </li>
+    </ol>
+  </Keys>
   <p>
     使い方の記事は、いまは Claude
     と、各社に共通する用語が中心です。ほかの製品へも、線路を延ばしていきます。
