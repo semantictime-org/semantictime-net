@@ -3,10 +3,10 @@
 // 変更は見出しの行にし、すること（こうする）は押すと開く。選んで件数が絞れたら、はじめから開いておく。
 // 選んだ製品は localStorage に1つのキーで残し、次の週のページでも同じ製品を選んだまま開く。
 // 建物と「ほかの製品」のボタンは JS が動いたときだけ出す。JS がなければ、全製品の変更が製品ごとに見える。
-import ActionText from './ActionText.astro';
 import InfoList from './InfoList.astro';
+import UrgentList from './UrgentList.astro';
 import WeekTown from './WeekTown.astro';
-import { toJstDate } from '../../lib/dates';
+import { headOf } from '../../lib/news-cards';
 
 interface Change {
   date: Date;
@@ -25,22 +25,21 @@ interface Props {
 }
 
 const { changes, products } = Astro.props;
-// 知っておく変更は、はじめの 3 件だけ見せて残りをたたむ（たたむのが 1 件だけなら、そのまま見せる）
-const HEAD = 3;
 const groups = products.map((p) => {
   const items = changes.filter((c) => c.product === p.id);
   const urgent = items.filter((c) => c.action);
   const info = items.filter((c) => !c.action);
+  const head = headOf(urgent.length, info.length);
   return {
     ...p,
-    head: info.length <= HEAD + 1 ? info.length : HEAD,
     count: items.length,
     actions: urgent.length,
-    urgent,
-    info,
+    urgent: urgent.slice(0, head.urgent),
+    info: info.slice(0, head.info),
+    restUrgent: urgent.slice(head.urgent),
+    restInfo: info.slice(head.info),
   };
 });
-const shortDate = (d: Date) => toJstDate(d).slice(5).replace('-', '/');
 ---
 
 {groups.length > 0 && (
@@ -71,40 +70,25 @@ const shortDate = (d: Date) => toJstDate(d).slice(5).replace('-', '/');
           <div class="lists">
             {g.urgent.length > 0 && (
               <>
-                <p class="label urgent-label">要対応 {g.urgent.length}</p>
-                <ul>
-                  {g.urgent.map((c) => (
-                    <li class="urgent">
-                      <details>
-                        <summary>{c.title}</summary>
-                        <p class="line">
-                          <strong>こうする：</strong>
-                          <ActionText text={c.action ?? ''} />
-                        </p>
-                        <p class="source">
-                          <a href={c.url} rel="noopener noreferrer">
-                            公式の発表を読む →
-                          </a>
-                          <time datetime={toJstDate(c.date)}>{shortDate(c.date)}</time>
-                          <span>{c.categoryLabel}</span>
-                        </p>
-                      </details>
-                    </li>
-                  ))}
-                </ul>
+                <p class="label urgent-label">要対応 {g.actions}</p>
+                <UrgentList items={g.urgent} />
               </>
             )}
             {g.info.length > 0 && (
               <>
-                <p class="label">知っておく {g.info.length}</p>
-                <InfoList items={g.info.slice(0, g.head)} />
-                {g.info.length > g.head && (
-                  <details class="rest">
-                    <summary>ほか {g.info.length - g.head} 件</summary>
-                    <InfoList items={g.info.slice(g.head)} />
-                  </details>
-                )}
+                <p class="label">知っておく {g.count - g.actions}</p>
+                <InfoList items={g.info} />
               </>
+            )}
+            {g.restUrgent.length + g.restInfo.length > 0 && (
+              <details class="rest" data-rest>
+                <summary>
+                  ほか {g.restUrgent.length + g.restInfo.length} 件
+                  {g.restUrgent.length > 0 && <b>（要対応 {g.restUrgent.length}）</b>}
+                </summary>
+                {g.restUrgent.length > 0 && <UrgentList items={g.restUrgent} />}
+                {g.restInfo.length > 0 && <InfoList items={g.restInfo} />}
+              </details>
             )}
           </div>
         </section>
@@ -172,7 +156,9 @@ const shortDate = (d: Date) => toJstDate(d).slice(5).replace('-', '/');
         status.textContent =
           filtering && !expanded
             ? `選んだ製品の変更 ${shown} 件を表示しています。`
-            : `すべての製品の変更 ${shown} 件を表示しています。`;
+            : container.querySelector('[data-rest]')
+              ? `すべての製品の変更 ${shown} 件です。多い製品は、はじめの 2 件だけ見せています。`
+              : `すべての製品の変更 ${shown} 件を表示しています。`;
       }
     };
 
@@ -200,7 +186,7 @@ const shortDate = (d: Date) => toJstDate(d).slice(5).replace('-', '/');
 <style>
   .picker {
     container: picker / inline-size;
-    margin-block-start: var(--space-section);
+    margin-block-end: var(--space-8);
   }
 
   .picker h2 {
@@ -297,19 +283,8 @@ const shortDate = (d: Date) => toJstDate(d).slice(5).replace('-', '/');
     color: var(--color-status-stale);
   }
 
-  .group ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .group ul:not(:last-child) {
-    margin-block-end: var(--space-6);
-  }
-
-  .group li {
-    margin: 0;
-    border-block-start: 1px solid var(--color-rule);
+  .group :global(ul + .label) {
+    margin-block-start: var(--space-4);
   }
 
   summary {
@@ -317,10 +292,6 @@ const shortDate = (d: Date) => toJstDate(d).slice(5).replace('-', '/');
     font-weight: 700;
     word-break: auto-phrase;
     cursor: pointer;
-  }
-
-  summary::marker {
-    color: var(--color-status-stale);
   }
 
   summary:hover {
@@ -338,36 +309,8 @@ const shortDate = (d: Date) => toJstDate(d).slice(5).replace('-', '/');
     font-size: var(--text-nav);
   }
 
-  .rest > summary::marker {
-    color: inherit;
-  }
-
-  .line {
-    margin: 0;
-    padding: var(--space-3) var(--space-4);
-    border-radius: var(--radius-control);
-    background: var(--color-card-action);
-    overflow-wrap: anywhere;
-  }
-
-  .line :global(code) {
-    /* コードは途中で折らず丸ごと次の行へ送る。欄より長いときだけ折る */
-    display: inline-block;
-    max-inline-size: 100%;
-    padding: 0.1em 0.35em;
-    border: 1px solid var(--color-code-rule);
-    border-radius: var(--radius-control);
-    background: var(--color-surface);
-    font-size: 0.9em;
-  }
-
-  .source {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1) var(--space-4);
-    margin: var(--space-2) 0 var(--space-4);
-    color: var(--color-ink-muted);
-    font-size: var(--text-small);
+  .rest > summary b {
+    color: var(--color-status-stale);
   }
 
   .more {

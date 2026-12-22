@@ -75,9 +75,12 @@ const SOURCES_OPEN = 8;
         )}
       </p>
       <p class:list={['facts', { 'with-route': page.route, 'with-scene': Scene }]} slot="facts">
-        <span>
-          レベル <strong>{page.levelLabel}</strong>
-        </span>
+        {/* ニュースは路線に入れないので、レベルを出さない */}
+        {variant !== 'digest' && (
+          <span>
+            レベル <strong>{page.levelLabel}</strong>
+          </span>
+        )}
         <span>
           公開 <span class="mono">{page.publishedDate}</span>
         </span>
@@ -146,6 +149,7 @@ const SOURCES_OPEN = 8;
               </ul>
             </details>
           </section>
+          <slot name="after-history" />
           <ArticleNext nav={page.nav} series={page.series} route={page.route} />
         </article>
         <slot name="end" />

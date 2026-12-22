@@ -1,0 +1,128 @@
+---
+// 「要対応」の見出しの行。だれの話か（〜なら）を題の下に出し、押すと「こうする」と公式の発表へのリンクが開く。
+import ActionText from './ActionText.astro';
+import { toJstDate } from '../../lib/dates';
+import { conditionOf } from '../../lib/news-cards';
+
+interface Props {
+  items: readonly {
+    date: Date;
+    title: string;
+    url: string;
+    categoryLabel: string;
+    action: string | undefined;
+  }[];
+}
+
+const shortDate = (d: Date) => toJstDate(d).slice(5).replace('-', '/');
+---
+
+<ul>
+  {Astro.props.items.map((c) => {
+    const when = conditionOf(c.action ?? '');
+    return (
+      <li class="urgent">
+        <details>
+          <summary>
+            {c.title}
+            {when && (
+              <span class="when">
+                <ActionText text={when} />
+              </span>
+            )}
+          </summary>
+          <p class="line">
+            <strong>こうする：</strong>
+            <ActionText text={c.action ?? ''} />
+          </p>
+          <p class="source">
+            <a href={c.url} rel="noopener noreferrer">
+              公式の発表を読む →
+            </a>
+            <time datetime={toJstDate(c.date)}>{shortDate(c.date)}</time>
+            <span>{c.categoryLabel}</span>
+          </p>
+        </details>
+      </li>
+    );
+  })}
+</ul>
+
+<style>
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .urgent {
+    margin: 0;
+    border-block-start: 1px solid var(--color-rule);
+  }
+
+  summary {
+    padding: var(--space-3) 0;
+    font-weight: 700;
+    word-break: auto-phrase;
+    cursor: pointer;
+  }
+
+  summary::marker {
+    color: var(--color-status-stale);
+  }
+
+  summary:hover {
+    color: var(--color-key);
+  }
+
+  summary:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .when {
+    display: block;
+    margin-inline-start: 1em;
+    color: var(--color-ink-muted);
+    font-size: var(--text-small);
+    font-weight: 400;
+    overflow-wrap: anywhere;
+  }
+
+  /* 開くと「こうする」に同じ文が出るので、くり返さない */
+  details[open] .when {
+    display: none;
+  }
+
+  .when :global(code) {
+    font-size: 1em;
+  }
+
+  .line {
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-control);
+    background: var(--color-card-action);
+    overflow-wrap: anywhere;
+  }
+
+  .line :global(code) {
+    /* コードは途中で折らず丸ごと次の行へ送る。欄より長いときだけ折る */
+    display: inline-block;
+    max-inline-size: 100%;
+    padding: 0.1em 0.35em;
+    border: 1px solid var(--color-code-rule);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    font-size: 0.9em;
+  }
+
+  .source {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    margin: var(--space-2) 0 var(--space-4);
+    color: var(--color-ink-muted);
+    font-size: var(--text-small);
+  }
+</style>

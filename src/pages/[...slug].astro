@@ -234,6 +234,22 @@ const changeProducts =
         .filter((p) => changes.some((c) => c.product === p.id))
         .map((p) => ({ id: p.id, name: p.name }))
     : [];
+// 前後の週は、その週のいちばんの見出し（pick の 1 本目）で案内する
+const newsWeeks = isNews
+  ? (await publishedArticles())
+      .filter((a) => a.data.type === 'news')
+      .toSorted((a, b) => a.data.publishedAt.getTime() - b.data.publishedAt.getTime())
+  : [];
+const weekAt = (offset: number) => {
+  const week = newsWeeks[newsWeeks.findIndex((a) => a.id === entry.id) + offset];
+  return (
+    week && {
+      href: articleHref(week.id),
+      title: week.data.title,
+      headline: week.data.changes?.find((c) => c.pick)?.title,
+    }
+  );
+};
 const hub = template === 'hub' && product ? buildHub(product.id, await loadCatalog()) : undefined;
 ---
 
@@ -242,7 +258,12 @@ const hub = template === 'hub' && product ? buildHub(product.id, await loadCatal
     <Content components={components} />
   </HubLayout>
 ) : template === 'digest' ? (
-  <DigestLayout page={page} changes={changes} products={changeProducts}>
+  <DigestLayout
+    page={page}
+    changes={changes}
+    products={changeProducts}
+    weeks={{ prev: weekAt(-1), next: weekAt(1) }}
+  >
     <Content components={components} />
   </DigestLayout>
 ) : template === 'reference' ? (
