@@ -291,6 +291,9 @@ test('ホームの「製品から探す」：記事のある製品だけをハ�
     'href',
     '/claude-code/',
   );
+  await expect(products.getByRole('link', { name: /Claude Code/ })).toContainText(
+    '開発の作業を任せる',
+  );
   await expect(products.getByRole('link', { name: /Gemini/ })).toHaveCount(0);
   for (const card of await products.locator('a').all()) {
     await expect(card).toContainText(/記事 [1-9]\d* 本/);

@@ -172,6 +172,8 @@ export const buildProductSchema = <V extends z.ZodType>(vendorRef: V) =>
   z.object({
     id: z.string().regex(SLUG, '製品 ID は英小文字・数字・ハイフンだけ'),
     name: z.string().min(1),
+    // 使う場面の一言。製品の選び方が分からない人に向けて、製品の一覧とホームに出す
+    use: z.string().min(1).optional(),
     // 会社に属さない路線（AI の基本：用語や考え方）は書かない
     vendor: vendorRef.optional(),
     // 記事番号の記号（例: CC07 の CC）。全製品で重複しない

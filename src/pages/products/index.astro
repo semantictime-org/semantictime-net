@@ -34,11 +34,13 @@ const crumbs = [{ label: 'ホーム', href: ROUTES.home }, { label: '製品' }];
               {p.href ? (
                 <a href={p.href}>
                   <span class="name">{p.name}</span>
+                  {p.use && <span class="use">{p.use}</span>}
                   <span class="count">{p.count} 本</span>
                 </a>
               ) : (
                 <span class="pending">
                   <span class="name">{p.name}</span>
+                  {p.use && <span class="use">{p.use}</span>}
                   <span class="count">準備中</span>
                 </span>
               )}
@@ -78,10 +80,13 @@ const crumbs = [{ label: 'ホーム', href: ROUTES.home }, { label: '製品' }];
 
   a,
   .pending {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-1) var(--space-3);
     align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-3);
+    align-content: start;
+    block-size: 100%;
+    box-sizing: border-box;
     padding: var(--space-4);
     border: 1px solid var(--color-rule);
     border-radius: var(--radius-control);
@@ -107,6 +112,14 @@ const crumbs = [{ label: 'ホーム', href: ROUTES.home }, { label: '製品' }];
     border-color: transparent;
     background: var(--color-surface-soft);
     color: var(--color-ink-muted);
+  }
+
+  .use {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    color: var(--color-ink-muted);
+    font-size: var(--text-small);
+    word-break: auto-phrase;
   }
 
   .count {

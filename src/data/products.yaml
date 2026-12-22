@@ -1,6 +1,7 @@
 # 製品（路線）。id は記事の置き場所（src/content/articles/<id>/）と URL（/<id>/<slug>/）になる。
 # 製品は「読者が使い始めるときに選ぶ単位」（アプリ・コーディングツール・API など）。1 社 4 つまで。
 # それより細かいもの（Cowork・Skills・Artifacts など）は features.yaml の機能として持つ（2026-11-16 決定）。
+# use は使う場面の一言（どれを選べばよいか分からない人向け。製品の一覧とホームに出す）。
 # code は記事番号の記号（CC07 の CC）。全製品で重複させない（重複するとビルドが失敗する）。
 # categories は検証期限と絞り込みに使う分野（chat / coding / agent / api / image / video / audio）。
 # route は読む順。記事を書いたら slug を足す。載せ忘れた記事は「そのほか」に番号順で並ぶ。
@@ -9,22 +10,26 @@
 # --- 共通（会社に属さない路線。vendor を書かない） ---
 - id: ai-basics
   name: AI の基本
+  use: どの AI にも共通する言葉と考え方
   code: AI
   categories: [chat, agent]
 
 # --- Anthropic ---
 - id: claude-app
   name: Claude アプリ
+  use: 会話しながら、文章や調べものを頼む
   vendor: anthropic
   code: CA
   categories: [chat]
 - id: claude-code
   name: Claude Code
+  use: パソコンの中のファイルを読み書きして、開発の作業を任せる
   vendor: anthropic
   code: CC
   categories: [coding, agent]
 - id: claude-api
   name: Claude API
+  use: 自分のサービスに Claude を組み込む
   vendor: anthropic
   code: AP
   categories: [api]
