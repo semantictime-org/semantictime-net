@@ -1,14 +1,16 @@
 ---
 // ニュース（週次のダイジェストを含む）のテンプレート：1段。
-// 冒頭に「今週はこの3つ」、本文（要点など）のあとに製品ごとの変更のカード、最後にたたんだ変更表を置く。
+// 冒頭に「今週はこの3つ」、すぐ下に製品ごとの変更、そのあとに本文（要点など）とたたんだ変更表、最後に前後の週を置く。
 import ChangePicker from '../components/changes/ChangePicker.astro';
 import ChangeTable from '../components/changes/ChangeTable.astro';
 import ChangeTop from '../components/changes/ChangeTop.astro';
+import WeekNav from '../components/changes/WeekNav.astro';
 import WeekTown from '../components/changes/WeekTown.astro';
 import ArticleFrame from '../components/page/ArticleFrame.astro';
 import { weekLots } from '../lib/home';
 import type { ArticlePage } from '../lib/article-page';
 import type { ChangeCategory } from '../lib/taxonomy';
+import type { ComponentProps } from 'astro/types';
 
 interface Props {
   page: ArticlePage;
@@ -26,9 +28,11 @@ interface Props {
   }[];
   /** 変更のある製品（ホームの「会社と製品」と同じ順） */
   products: readonly { id: string; name: string }[];
+  /** 前後の週 */
+  weeks: ComponentProps<typeof WeekNav>;
 }
 
-const { page, changes, products } = Astro.props;
+const { page, changes, products, weeks } = Astro.props;
 const lots = weekLots(
   changes.map((c) => ({ ...c, product: { id: c.product } })),
   products,
@@ -50,9 +54,11 @@ const actions = lots.reduce((n, l) => n + l.actions, 0);
       </p>
     </div>
   )}
-  <ChangeTop slot="before-body" changes={changes} />
-  <Fragment slot="after-body">
+  <Fragment slot="before-body">
+    <ChangeTop changes={changes} />
     <ChangePicker changes={changes} products={products} />
+  </Fragment>
+  <Fragment slot="after-body">
     {changes.length > 0 && (
       <details class="table" data-change-details>
         <summary>表で見る（{changes.length} 件）</summary>
@@ -60,6 +66,7 @@ const actions = lots.reduce((n, l) => n + l.actions, 0);
       </details>
     )}
   </Fragment>
+  <WeekNav slot="after-history" {...weeks} />
   <slot />
 </ArticleFrame>
 
@@ -91,7 +98,6 @@ const actions = lots.reduce((n, l) => n + l.actions, 0);
   }
 
   .table {
-    margin-block-start: var(--space-section);
     border-block: 1px solid var(--color-rule);
   }
 

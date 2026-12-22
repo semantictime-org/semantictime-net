@@ -1,0 +1,89 @@
+---
+// ニュースの記事の最後の案内。前後の週を、その週のいちばんの見出しで選べるようにする。
+import { ROUTES } from '../../lib/article-view';
+
+interface Week {
+  href: string;
+  title: string;
+  headline: string | undefined;
+}
+
+interface Props {
+  prev: Week | undefined;
+  next: Week | undefined;
+}
+
+const { prev, next } = Astro.props;
+const weeks = [
+  { label: '← 前の週', week: prev },
+  { label: '次の週 →', week: next },
+].flatMap(({ label, week }) => (week ? [{ label, week }] : []));
+---
+
+<nav class="weeks" aria-label="ほかの週のニュース" data-week-nav data-pagefind-ignore>
+  {weeks.map(({ label, week }) => (
+    <a class="week" href={week.href}>
+      <span class="label">{label}</span>
+      <span class="headline">{week.headline ?? week.title}</span>
+      {week.headline && <span class="title">{week.title}</span>}
+    </a>
+  ))}
+  <a class="all" href={ROUTES.news}>
+    ニュースの一覧 →
+  </a>
+</nav>
+
+<style>
+  .weeks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin-block-start: var(--space-8);
+  }
+
+  .week {
+    display: grid;
+    gap: var(--space-1);
+    align-content: start;
+    padding: var(--space-6);
+    border-radius: var(--radius-ticket);
+    background: var(--color-band);
+    color: var(--color-on-band);
+    text-decoration: none;
+  }
+
+  .label,
+  .title {
+    color: var(--color-on-band-muted);
+    font-size: var(--text-small);
+  }
+
+  .headline {
+    font-size: var(--text-lead);
+    font-weight: 700;
+    word-break: auto-phrase;
+  }
+
+  .week:hover .headline {
+    text-decoration: underline;
+  }
+
+  .all {
+    grid-column: 1 / -1;
+    justify-self: start;
+    padding-block: var(--space-2);
+    font-weight: 700;
+  }
+
+  @media (max-width: 700px) {
+    .weeks {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .week:focus-visible,
+  .all:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+</style>

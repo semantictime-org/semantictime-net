@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import {
   changeKind,
+  conditionOf,
+  headOf,
   parsePicks,
   serializePicks,
   splitCode,
@@ -21,6 +23,23 @@ describe('ニュースのカード', () => {
     expect(parsePicks(null)).toEqual([]);
     expect(parsePicks('')).toEqual([]);
     expect(parsePicks('codex <b> Claude')).toEqual(['codex']);
+  });
+
+  test('はじめから見せるのは、要対応を先に 2 件まで。残りが 1 件ならたたまない', () => {
+    expect(headOf(10, 5)).toEqual({ urgent: 2, info: 0 });
+    expect(headOf(1, 7)).toEqual({ urgent: 1, info: 1 });
+    expect(headOf(0, 6)).toEqual({ urgent: 0, info: 2 });
+    expect(headOf(1, 2)).toEqual({ urgent: 1, info: 2 });
+  });
+
+  test('action から、だれの話か（〜なら）を取り出す', () => {
+    expect(conditionOf('`gpt-5` を指定しているなら `gpt-6.2-sol` に替えます')).toBe(
+      '`gpt-5` を指定しているなら',
+    );
+    expect(conditionOf('プロキシを使っているなら、発行し直します')).toBe(
+      'プロキシを使っているなら',
+    );
+    expect(conditionOf('組織の設定を見直します')).toBeUndefined();
   });
 
   test('製品を選ぶ・外す', () => {

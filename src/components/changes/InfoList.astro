@@ -60,8 +60,14 @@ interface Props {
   }
 
   @container info (max-width: 560px) {
+    /* 狭い欄では、題の終わりに日付を続ける */
     .info {
-      grid-template-columns: minmax(0, 1fr);
+      display: block;
+    }
+
+    .meta {
+      display: inline-flex;
+      margin-inline-start: var(--space-2);
     }
   }
 </style>
