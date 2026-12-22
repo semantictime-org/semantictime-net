@@ -1,0 +1,41 @@
+---
+// 記事の絵：要点の 1 枚目の絵。まだ絵のない記事は、記事のアイコンで代わりにする（学ぶ順の一覧の行、ホームのカード）。
+import Keys from '../mdx/Keys.astro';
+import { iconSvg } from '../../lib/icons';
+import type { ArticleSummary } from '../../queries/catalog';
+
+interface Props {
+  article: ArticleSummary;
+}
+
+const { article } = Astro.props;
+const picture = /<Keys pictures="([\w-]+)/.exec(article.entry.body ?? '')?.[1];
+---
+
+<span class="picture" aria-hidden="true">
+  {picture ? (
+    <Keys pictures={picture} bare />
+  ) : (
+    <span class="plate" set:html={iconSvg(article.entry.data.icon ?? 'file-text')} />
+  )}
+</span>
+
+<style>
+  .picture {
+    display: block;
+  }
+
+  .plate {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 320 / 170;
+    border-radius: var(--radius-card);
+    background: var(--color-surface-soft);
+    color: var(--lv);
+  }
+
+  .plate :global(svg) {
+    inline-size: 40px;
+    block-size: 40px;
+  }
+</style>

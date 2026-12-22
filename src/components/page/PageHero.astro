@@ -54,7 +54,10 @@ const hasArt = Astro.slots.has('art');
       </p>
       <slot name="meta" />
       <h1 data-pagefind-meta="title" data-pagefind-body={indexed ? '' : undefined}>
-        {title}
+        {/* 期間（12月14日〜20日）の途中で折らない */}
+        {title.split(/(?=（)|(?<=）)/).map((part) => (
+          <span class="part">{part}</span>
+        ))}
       </h1>
       <p class:list={['lead', { compact }]} data-pagefind-body={indexed ? '' : undefined}>
         {lead}
@@ -232,6 +235,10 @@ const hasArt = Astro.slots.has('art');
     color: var(--color-on-band);
     font-size: var(--text-hero-title);
     line-height: 1.3;
+  }
+
+  .part:not(:only-child) {
+    display: inline-block;
   }
 
   .lead {
