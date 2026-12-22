@@ -40,18 +40,18 @@ test.describe('立体の街', () => {
   test('駅を押すと記事が開き、読んだ駅に灯りがともる', async ({ page }) => {
     const count = page.locator('[data-town-count]');
     await expect(count).toHaveText(/^0 \//);
-    const stop = page.locator('.town a.stop').last();
+    const stop = page.locator('.hero .town a.stop').last();
     const href = (await stop.getAttribute('href')) ?? '';
     await stop.click();
     await expect(page).toHaveURL(new RegExp(`${href}$`));
     await page.waitForLoadState(); // 読んだ記録は記事の読み込みの後に付く
     await page.goto('/');
     await expect(count).toHaveText(/^1 \//, { timeout: 20_000 });
-    await expect(page.locator('.town a.stop.read')).toHaveCount(1);
+    await expect(page.locator('.hero .town a.stop.read')).toHaveCount(1);
   });
 
   test('キーボードで駅に移ると、記事の題が見える', async ({ page }) => {
-    const stop = page.locator('.town a.stop').first();
+    const stop = page.locator('.hero .town a.stop').first();
     await stop.focus();
     await page.keyboard.press('Shift+Tab');
     await page.keyboard.press('Tab');
@@ -78,7 +78,7 @@ test('街を描けない環境では、冒頭を低く戻して路線図を見�
   await noGpu(page);
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('data-town', 'off');
-  await expect(page.locator('.town')).toHaveCount(0);
+  await expect(page.locator('.hero .town')).toHaveCount(0);
   await expect(page.locator('[data-route-map] .wide')).toBeVisible();
   expect((await page.locator('main .body').boundingBox())?.y).toBeLessThan(440);
 });
@@ -93,8 +93,8 @@ test.describe('狭い画面の街', () => {
       await page.emulateMedia({ reducedMotion });
       await page.goto('/');
       await expect(page.locator('html')).toHaveAttribute('data-town', 'on', { timeout: 20_000 });
-      const first = page.locator('.town .stop').first();
-      const last = page.locator('.town .stop').last();
+      const first = page.locator('.hero .town .stop').first();
+      const last = page.locator('.hero .town .stop').last();
       await expect(first).toBeVisible();
       await expect(last).toBeHidden();
 
@@ -104,7 +104,7 @@ test.describe('狭い画面の街', () => {
       await expect(first).toBeHidden();
 
       // 駅の上から動かし始めても、記事は開かない
-      const town = await page.locator('.town').boundingBox();
+      const town = await page.locator('.hero .town').boundingBox();
       const y = (town?.y ?? 0) + 200;
       for (let i = 0; i < 6 && (await first.isHidden()); i++) {
         await page.mouse.move(60, y);
@@ -115,7 +115,7 @@ test.describe('狭い画面の街', () => {
       }
       await expect(first).toBeVisible();
       await expect(page).toHaveURL('/');
-      await expect(page.locator('.town')).toHaveCSS('touch-action', 'pan-y');
+      await expect(page.locator('.hero .town')).toHaveCSS('touch-action', 'pan-y');
     });
   }
 });

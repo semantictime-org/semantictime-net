@@ -311,11 +311,22 @@ test('ホームの「新しい記事」：ニュースを入れず、検証日�
   ).toHaveAttribute('href', '/archive/');
 });
 
-test('ホームの最後に、いちばん新しいニュースを 1 行だけ置く', async ({ page }) => {
+test('ホームのニュース：「レベルの順に学ぶ」のすぐ下に、今週の3つの見出しと製品ごとの建物を出す', async ({
+  page,
+}) => {
   await page.goto('/');
+  await expect(page.locator('main .body h2')).toHaveText([
+    'レベルの順に学ぶ',
+    '今週の公式の変更',
+    '新しい記事',
+    '製品から探す',
+  ]);
   const news = page.locator('[data-news]');
-  await expect(news.getByRole('link', { name: '第46週の公式の変更' })).toBeVisible();
+  await expect(news.getByRole('link', { name: /第46週の公式の変更/ })).toBeVisible();
+  await expect(news.locator('.pick').first()).toHaveText('旧セッション API が削除された');
   await expect(news).toContainText('変更 3 件');
+  await expect(news).toContainText('要対応 2 件');
+  await expect(news.locator('.tower')).toHaveCount(3);
   await expect(news.getByRole('link', { name: 'ニュースの一覧 →' })).toHaveAttribute(
     'href',
     '/news/',

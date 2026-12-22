@@ -11,7 +11,7 @@ import { toJstDate } from '../../lib/dates';
 import { publishedArticles } from '../../queries/articles';
 import { loadCatalog } from '../../queries/catalog';
 import { productDirectory } from '../../queries/directory';
-import { changeFlow, vendorActivity } from '../../lib/home';
+import { changeFlow, vendorActivity, weekLots } from '../../lib/home';
 import {
   checkedLabel,
   loadJudgments,
@@ -46,19 +46,7 @@ const news = (await publishedArticles())
       actions: changes.filter((c) => c.action).length,
       breaking: changes.some((c) => c.breaking),
       picks: changes.filter((c) => c.pick).map((c) => c.title),
-      products: products.flatMap((p) => {
-        const own = changes.filter((c) => c.product.id === p.id);
-        return own.length === 0
-          ? []
-          : [
-              {
-                id: p.id,
-                name: p.name,
-                count: own.length,
-                actions: own.filter((c) => c.action).length,
-              },
-            ];
-      }),
+      products: weekLots(changes, products),
     };
   });
 
