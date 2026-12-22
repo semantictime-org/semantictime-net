@@ -1,0 +1,119 @@
+---
+// 「Skill」の記事の冒頭の場面。棚の手順は、合う頼みが来たときだけ1つ持ち上がり、頼みへ届く。合わない頼みでは動かない。
+import { REQUESTS, SHELF, shelfAt, heroView as v } from '../../lib/hero-scenes';
+import HeroStage from './HeroStage.astro';
+
+const still = shelfAt(SHELF.still);
+const base = v.box(10, 20, 0, 342, 48, 10);
+const [BW, BH] = [92, 62];
+const books = SHELF.names.map((name, i) => ({
+  name,
+  x: 20 + i * 110,
+  box: v.box(20 + i * 110, 26, 10, BW, 30, BH),
+}));
+const [CX, CY, CW, CH] = [430, 34, 164, 102];
+const card = v.box(CX, CY, 6, CW, 10, CH);
+const wire = v.floor(352, 50, CX - 352, 6, 2);
+---
+
+<HeroStage name="skill-shelf">
+  <path class="wire" d={wire} />
+  <g class="tone-dim">
+    <path class="side" d={base.side} />
+    <path class="top" d={base.top} />
+    <path class="front" d={base.front} />
+  </g>
+  {books.map((b, i) => (
+    <g transform={v.shift(0, 0, SHELF.lift * (still.books[i] ?? 0))} data-book>
+      <g class="tone-blue">
+        <path class="side" d={b.box.side} />
+        <path class="top" d={b.box.top} />
+        <path class="front" d={b.box.front} />
+      </g>
+      <path class="lit" d={b.box.front} opacity={still.books[i]} data-lit />
+      <text transform={v.onFront(b.x + BW / 2, 56, 10 + BH / 2)} font-size="27" dy="10">
+        {b.name}
+      </text>
+    </g>
+  ))}
+  <g class="tone-paper" opacity={still.shown} data-card>
+    <path class="side" d={card.side} />
+    <path class="top" d={card.top} />
+    <path class="front" d={card.front} />
+    <g transform={v.onFront(CX, CY + 10, 6 + CH)}>
+      {REQUESTS.map((r, i) => (
+        <text x={CW / 2} y="34" font-size="23" opacity={still.index === i ? 1 : 0} data-request>
+          {r.text}
+        </text>
+      ))}
+      <path class="line" d="M16 56h132M16 74h132M16 92h96" />
+      <path class="step" d="M16 56h132M16 74h132M16 92h96" opacity={still.filled} data-steps />
+    </g>
+  </g>
+  <circle class="pulse" r="6" cx={v.at(352, 53)[0]} cy={v.at(352, 53)[1]} opacity="0" data-pulse />
+  <Fragment slot="say">
+    <span>
+      置いた手順 <b>{SHELF.names.length}</b>
+    </span>
+    <span>
+      いま読む手順{' '}
+      <b class="key" data-count>
+        {still.count}
+      </b>
+    </span>
+  </Fragment>
+</HeroStage>
+
+<script>
+  import { SHELF, shelfAt, heroView as v } from '../../lib/hero-scenes';
+  import { play } from './play';
+
+  for (const root of document.querySelectorAll('[data-hero-scene="skill-shelf"]')) {
+    const all = (n: string) => [...root.querySelectorAll(`[data-${n}]`)];
+    const [books, lits, requests] = [all('book'), all('lit'), all('request')];
+    const [card, steps, pulse, count] = ['card', 'steps', 'pulse', 'count'].map((n) =>
+      root.querySelector(`[data-${n}]`),
+    );
+    play(root, SHELF.period, (t) => {
+      const now = shelfAt(t);
+      now.books.forEach((up, i) => {
+        books[i]?.setAttribute('transform', v.shift(0, 0, SHELF.lift * up));
+        lits[i]?.setAttribute('opacity', up.toFixed(3));
+      });
+      requests.forEach((r, i) => r.setAttribute('opacity', i === now.index ? '1' : '0'));
+      card?.setAttribute('opacity', now.shown.toFixed(3));
+      steps?.setAttribute('opacity', now.filled.toFixed(3));
+      const [x, y] = v.at(352 + 78 * now.pulse, 53);
+      pulse?.setAttribute('cx', x.toFixed(1));
+      pulse?.setAttribute('cy', y.toFixed(1));
+      pulse?.setAttribute('opacity', now.pulse > 0 && now.pulse < 1 ? '1' : '0');
+      if (count) count.textContent = String(now.count);
+    });
+  }
+</script>
+
+<style>
+  .wire {
+    fill: var(--color-key-on-band);
+    opacity: 0.6;
+  }
+
+  .lit {
+    fill: var(--color-teal-on-band);
+  }
+
+  .line,
+  .step {
+    fill: none;
+    stroke: var(--color-on-band-faint);
+    stroke-width: 6;
+  }
+
+  .step {
+    stroke: var(--color-teal);
+  }
+
+  .pulse {
+    fill: var(--color-town-lamp);
+  }
+</style>

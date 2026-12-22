@@ -132,6 +132,38 @@ export const keepAt = (t: number) => {
   return { chats, count: chats.filter((c) => c.filled > 0.5).length };
 };
 
+// ---- Skill：棚の手順は、合う頼みが来たときだけ1つ持ち上がる。合わない頼みでは、どれも読まれない ----
+export const REQUESTS = [
+  { text: '週報を作って', book: 0 },
+  { text: '今日の天気は', book: -1 },
+  { text: '議事録にして', book: 1 },
+] as const;
+export const SHELF = {
+  names: ['週報', '議事録', '案内文'],
+  each: 4,
+  period: 12,
+  still: 2.8,
+  lift: 34,
+} as const;
+
+export const shelfAt = (t: number) => {
+  const index = Math.min(REQUESTS.length - 1, Math.floor(t / SHELF.each));
+  const u = t - index * SHELF.each;
+  const book = REQUESTS[index]?.book ?? -1;
+  const hit = book >= 0 ? 1 : 0;
+  const up = hit * smooth(0.8, 1.3, u) * (1 - smooth(3.3, 3.8, u));
+  return {
+    index,
+    shown: smooth(0, 0.4, u) * (1 - smooth(3.5, 3.9, u)),
+    books: SHELF.names.map((_, i) => (i === book ? up : 0)),
+    /** 棚から頼みへ走る光の位置（0：棚、1：頼み） */
+    pulse: hit * smooth(1.3, 2, u),
+    /** 手順が頼みに届いた度合い */
+    filled: hit * smooth(2, 2.4, u),
+    count: up > 0.5 ? 1 : 0,
+  };
+};
+
 // ---- 404：線路の終わりまで来た列車が、車止めの前で止まり、明かりで先を照らしてから引き返す ----
 export const LOST = { end: 344, period: 10, still: 4 } as const;
 
