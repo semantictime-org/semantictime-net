@@ -1,0 +1,136 @@
+---
+// 「MCP とは」の記事の冒頭の場面。形の違う道具が同じ形の口につながるたび、AI の窓に灯りがともる。
+import { heroView as v, PORT, portsAt, TOOLS } from '../../lib/hero-scenes';
+import HeroStage from './HeroStage.astro';
+
+const still = portsAt(PORT.still);
+const tower = v.box(14, 4, 0, 92, 62, 152);
+const trunk = v.box(106, 36, 0, 470, 16, 24);
+const tools = TOOLS.map((text, i) => {
+  const x = PORT.first + i * PORT.step;
+  const h = [44, 60, 38, 52][i] ?? 44;
+  return {
+    text,
+    i,
+    x,
+    h,
+    socket: v.box(x - 15, 52, 0, 30, 8, 22),
+    body: v.box(x - 41, 64, 0, 82, 34, h),
+  };
+});
+---
+
+<HeroStage name="port-line">
+  <g class="wall">
+    <path class="side" d={tower.side} />
+    <path class="top" d={tower.top} />
+    <path class="front" d={tower.front} />
+    <g transform={v.onFront(14, 66, 152)}>
+      <text class="name" x="46" y="23" font-size="22">
+        AI
+      </text>
+      {TOOLS.map((text, i) => (
+        <>
+          <rect class="off" x="9" y={30 + i * 29} width="74" height="25" rx="3" />
+          <g opacity={still.tools[i]?.lit} data-lit>
+            <rect class="on" x="9" y={30 + i * 29} width="74" height="25" rx="3" />
+            <text x="46" y={50 + i * 29} font-size="21">
+              {text}
+            </text>
+          </g>
+        </>
+      ))}
+    </g>
+  </g>
+  <g class="tone-blue">
+    <path class="side" d={trunk.side} />
+    <path class="top" d={trunk.top} />
+    <path class="front" d={trunk.front} />
+    <text transform={v.onFront(140, 52, 12)} font-size="20" dy="7">
+      MCP
+    </text>
+  </g>
+  {TOOLS.map(() => (
+    <path class="pulse" d={v.floor(-12, 37, 24, 14, 24)} opacity="0" data-pulse />
+  ))}
+  {tools.toReversed().map((t) => (
+    <>
+      <g class="tone-blue">
+        <path class="side" d={t.socket.side} />
+        <path class="top" d={t.socket.top} />
+        <path class="front" d={t.socket.front} />
+      </g>
+      <g data-tool={t.i} transform={v.shift(0, PORT.away * (1 - (still.tools[t.i]?.docked ?? 0)))}>
+        {['tone-paper', 'tone-teal'].map((tone, k) => (
+          <g class:list={[tone, { joined: k === 1 }]} opacity={k === 1 ? still.tools[t.i]?.lit : 1}>
+            <path class="side" d={t.body.side} />
+            <path class="top" d={t.body.top} />
+            <path class="front" d={t.body.front} />
+          </g>
+        ))}
+        <text transform={v.onFront(t.x, 98, t.h / 2)} font-size="27" dy="10">
+          {t.text}
+        </text>
+      </g>
+    </>
+  ))}
+  <Fragment slot="say">
+    <span>
+      つないだ道具{' '}
+      <b class="key" data-count>
+        {still.count}
+      </b>
+    </span>
+    <span>
+      口の形 <b>1</b>種類
+    </span>
+  </Fragment>
+</HeroStage>
+
+<script>
+  import { heroView as v, PORT, portsAt } from '../../lib/hero-scenes';
+  import { play } from './play';
+
+  for (const root of document.querySelectorAll('[data-hero-scene="port-line"]')) {
+    const [lits, pulses] = ['lit', 'pulse'].map((n) => [...root.querySelectorAll(`[data-${n}]`)]);
+    const tools = [...root.querySelectorAll('[data-tool]')].map((el) => ({
+      el,
+      i: Number(el.getAttribute('data-tool')),
+      joined: el.querySelector('.joined'),
+    }));
+    const count = root.querySelector('[data-count]');
+    play(root, PORT.period, (t) => {
+      const now = portsAt(t);
+      for (const { el, i, joined } of tools) {
+        const tool = now.tools[i];
+        if (!tool) continue;
+        el.setAttribute('transform', v.shift(0, PORT.away * (1 - tool.docked)));
+        joined?.setAttribute('opacity', tool.lit.toFixed(3));
+        lits?.[i]?.setAttribute('opacity', tool.lit.toFixed(3));
+        const from = PORT.first + i * PORT.step;
+        pulses?.[i]?.setAttribute('opacity', tool.running ? '1' : '0');
+        pulses?.[i]?.setAttribute('transform', v.shift(from + (118 - from) * tool.pulse, 0));
+      }
+      if (count) count.textContent = String(now.count);
+    });
+  }
+</script>
+
+<style>
+  .wall {
+    --tone: var(--color-town-glass);
+  }
+
+  .wall .name {
+    fill: var(--color-on-band);
+  }
+
+  .off {
+    fill: var(--color-town-side);
+  }
+
+  .on,
+  .pulse {
+    fill: var(--color-town-lamp);
+  }
+</style>

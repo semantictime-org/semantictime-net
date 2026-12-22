@@ -1,0 +1,112 @@
+---
+// 「コンテキストウィンドウとは」の記事の冒頭の場面。窓の広さは同じまま、紙が 1 枚入るたびに古い紙が外へ出る。
+import { heroView as v, PAGES, pagesAt, WINDOW } from '../../lib/hero-scenes';
+import HeroStage from './HeroStage.astro';
+
+const still = pagesAt(WINDOW.still);
+const W = 66;
+const H = 84;
+const BASE = 12;
+const sheet = v.box(0, 0, BASE, W, 7, H);
+const [L, LONG, TOP] = [WINDOW.left - 14, WINDOW.holds * WINDOW.step + 10, 118];
+const bar = (x: number, z: number, w: number, h: number) => v.box(x, 16, z, w, 9, h);
+const frame = [
+  bar(L + LONG - 8, 0, 8, TOP),
+  bar(L, TOP - 8, LONG, 8),
+  bar(L, 0, LONG, 8),
+  bar(L, 0, 8, TOP),
+];
+const [gx, gy] = v.at(L, 25, TOP);
+const glass = `M${gx} ${gy}l${LONG * 0.97} ${LONG * -0.2}v${TOP}l${LONG * -0.97} ${LONG * 0.2}z`;
+---
+
+<HeroStage name="page-window">
+  <path class="floor" d={v.floor(L, -30, LONG, 84)} />
+  {PAGES.map((text, i) => ({ text, i, page: still.pages[i] }))
+    .toReversed()
+    .map(({ text, i, page }) => (
+      <g data-page={i} transform={v.shift(page?.x ?? 0, 0)} opacity={page?.opacity}>
+        {['tone-dim', i === 0 ? 'tone-lamp' : 'tone-paper'].map((tone, k) => (
+          <g class:list={[tone, { seen: k === 1 }]} opacity={k === 1 ? page?.seen : 1}>
+            <path class="side" d={sheet.side} />
+            <path class="top" d={sheet.top} />
+            <path class="front" d={sheet.front} />
+          </g>
+        ))}
+        <g transform={v.onFront(0, 7, BASE + H)}>
+          <text x={W / 2} y="34" font-size="25">
+            {text}
+          </text>
+          <path class="lines" d="M12 50h42M12 60h42M12 70h26" />
+        </g>
+      </g>
+    ))}
+  <path class="glass" d={glass} />
+  <g class="tone-blue">
+    {frame.map((b) => (
+      <>
+        <path class="side" d={b.side} />
+        <path class="top" d={b.top} />
+        <path class="front" d={b.front} />
+      </>
+    ))}
+  </g>
+  <Fragment slot="say">
+    <span>
+      渡したのは <b data-passed>{still.passed}</b>枚
+    </span>
+    <span>
+      見えるのは{' '}
+      <b class="key" data-seen>
+        {still.seen}
+      </b>
+      枚
+    </span>
+    <small>枚数は例</small>
+  </Fragment>
+</HeroStage>
+
+<script>
+  import { heroView as v, pagesAt, WINDOW } from '../../lib/hero-scenes';
+  import { play } from './play';
+
+  for (const root of document.querySelectorAll('[data-hero-scene="page-window"]')) {
+    const pages = [...root.querySelectorAll('[data-page]')].map((el) => ({
+      el,
+      i: Number(el.getAttribute('data-page')),
+      seen: el.querySelector('.seen'),
+    }));
+    const [passed, seen] = ['passed', 'seen'].map((n) => root.querySelector(`[data-${n}]`));
+    play(root, WINDOW.period, (t) => {
+      const now = pagesAt(t);
+      for (const p of pages) {
+        const page = now.pages[p.i];
+        if (!page) continue;
+        p.el.setAttribute('transform', v.shift(page.x, 0));
+        p.el.setAttribute('opacity', page.opacity.toFixed(3));
+        p.seen?.setAttribute('opacity', page.seen.toFixed(3));
+      }
+      if (passed) passed.textContent = String(now.passed);
+      if (seen) seen.textContent = String(now.seen);
+    });
+  }
+</script>
+
+<style>
+  .floor {
+    fill: var(--color-key-on-band);
+    opacity: 0.3;
+  }
+
+  .glass {
+    fill: var(--color-key-on-band);
+    opacity: 0.12;
+  }
+
+  .lines {
+    fill: none;
+    stroke: var(--color-band);
+    stroke-width: 4;
+    opacity: 0.35;
+  }
+</style>
