@@ -39,6 +39,12 @@ const terms = episodes.every((e) => hasTermScene(e.summary.id))
       s.items.map((i) => ({ ...termOf(i.a.title), a: i.a, level: s.level })),
     )
   : [];
+// 駅の番号は、サイト全体の読む順（ホーム・学ぶ順と同じ）
+const stationNo = new Map(
+  guideRoad((await loadCatalog()).summaryById.values()).flatMap((s) =>
+    s.items.map((i) => [i.a.id, i.no]),
+  ),
+);
 const crumbs = [
   { label: 'ホーム', href: ROUTES.home },
   { label: '連載', href: `${ROUTES.archive}#series` },
@@ -96,7 +102,7 @@ const crumbs = [
           {episodes.map((e) => (
             <li>
               <span class="no">第 {e.no} 回</span>
-              <ArticleRow article={e.summary} route />
+              <ArticleRow article={e.summary} no={stationNo.get(e.summary.id)} route rich />
             </li>
           ))}
         </ol>

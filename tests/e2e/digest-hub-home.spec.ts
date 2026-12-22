@@ -195,21 +195,19 @@ test('ニュースは「今週はこの3つ」→ 本文（要点）→ 製品�
   expect(pickerY).toBeLessThan(tableY);
 });
 
-test('狭い画面の新着：状態の札は題の下（2列目）に置き、日付を途中で折り返さない', async ({
+test('ニュースの記事の冒頭：その週の変更を建物で見せ、題は期間の途中で折らない', async ({
   page,
 }) => {
+  await page.goto('/news/week-46/');
+  await expect(page.locator('header .stage .tower')).toHaveCount(3);
+  await expect(page.locator('header .stage .tower .lit')).toHaveCount(2);
+  await expect(page.locator('header .stage')).toContainText('2 件');
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
-  const item = page.locator('[data-new] li a').first();
-  const [text, pill] = await Promise.all([
-    item.locator('.text').boundingBox(),
-    item.locator('.pill').boundingBox(),
-  ]);
-  expect(Math.round(pill?.x ?? 0)).toBe(Math.round(text?.x ?? -1));
-  const heights = await page
-    .locator('[data-new] .meta .nb')
-    .evaluateAll((spans) => spans.map((s) => s.getClientRects().length));
-  for (const lines of heights) expect(lines).toBe(1);
+  await expect(page.locator('header .stage .tower').first()).toBeHidden();
+  const lines = await page
+    .locator('h1 .part')
+    .evaluateAll((parts) => parts.map((p) => p.getClientRects().length));
+  for (const n of lines) expect(n).toBe(1);
 });
 
 test('ニュースの一覧：号の番号・今週の3つの見出し・製品ごとの建物で、開く前に中身が分かる', async ({
@@ -238,14 +236,11 @@ test('ニュースの一覧：号の番号・今週の3つの見出し・製品�
   expect(overlaps).toBe(false);
 });
 
-test('一覧のタイル：icon のある記事はアイコンを大きく出し、ない記事は記号だけ', async ({
-  page,
-}) => {
-  await page.goto('/');
-  const withIcon = page.locator('a[href="/claude-code/hooks-format/"] .tile');
-  await expect(withIcon.locator('.icon svg')).toBeVisible();
-  await expect(withIcon.locator('.mark')).toBeVisible();
-  await expect(page.locator('.tile:not(.with-icon) .icon')).toHaveCount(0);
+test('製品のハブの行：駅の番号・記事の絵・できるようになることを出す', async ({ page }) => {
+  await page.goto('/claude-code/');
+  const rows = page.locator('main a.row');
+  await expect(rows.locator('.picture svg')).toHaveCount(await rows.count());
+  await expect(rows.first().locator('.station')).toHaveText(/^\d{2}$/);
 });
 
 test('ホームの「レベルの順に学ぶ」：初級・中級・上級の3段で、ニュースは入れず、レベルのページへつなぐ', async ({
@@ -295,33 +290,35 @@ test('ホームの「製品から探す」：記事のある製品だけをハ�
     '開発の作業を任せる',
   );
   await expect(products.getByRole('link', { name: /Gemini/ })).toHaveCount(0);
+  await expect(products.locator('[data-diorama]')).toHaveCount(await products.locator('a').count());
   for (const card of await products.locator('a').all()) {
     await expect(card).toContainText(/記事 [1-9]\d* 本/);
   }
 });
 
-test('ホームの「新しい記事」：ニュースを入れず、検証日と状態を見せ、全件へつなぐ', async ({
+test('ホームのレベルの段：記事の絵のカードを 3 枚まで出し、新しい順はバックナンバーへつなぐ', async ({
   page,
 }) => {
   await page.goto('/');
-  const items = page.locator('[data-new] li');
-  expect(await items.count()).toBeLessThanOrEqual(4);
-  await expect(page.locator('[data-new]')).not.toContainText('第46週');
-  await expect(items.first()).toContainText(/検証|出典確認/);
-  await expect(items.first().locator('.pill')).toBeVisible();
-  await expect(
-    page.locator('[data-new]').getByRole('link', { name: '記事をすべて見る →' }),
-  ).toHaveAttribute('href', '/archive/');
+  const cards = page.locator('[data-road] a.card');
+  await expect(cards.first()).toBeVisible();
+  await expect(cards.locator('.picture svg')).toHaveCount(await cards.count());
+  for (const step of await page.locator('[data-road] > li').all()) {
+    expect(await step.locator('ul > li').count()).toBeLessThanOrEqual(3);
+  }
+  await expect(page.getByRole('link', { name: '新しい順に見る →' })).toHaveAttribute(
+    'href',
+    '/archive/',
+  );
 });
 
 test('ホームのニュース：「レベルの順に学ぶ」のすぐ下に、今週の3つの見出しと製品ごとの建物を出す', async ({
   page,
 }) => {
   await page.goto('/');
-  await expect(page.locator('main .body h2')).toHaveText([
+  await expect(page.locator('main h2')).toHaveText([
     'レベルの順に学ぶ',
     '今週の公式の変更',
-    '新しい記事',
     '製品から探す',
   ]);
   const news = page.locator('[data-news]');
@@ -368,15 +365,17 @@ test('学びの路線図：記事を駅にして読む順につなぎ、最初�
   );
 });
 
-test('狭い画面でも、路線図はページを横にはみ出させない', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
-  const [scroll, inner] = await page.evaluate(() => [
-    document.scrollingElement?.scrollWidth ?? 0,
-    window.innerWidth,
-  ]);
-  expect(scroll).toBeLessThanOrEqual(inner);
-});
+for (const width of [390, 320]) {
+  test(`幅 ${width} でも、ホームは横にはみ出さない`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/');
+    const [scroll, inner] = await page.evaluate(() => [
+      document.scrollingElement?.scrollWidth ?? 0,
+      window.innerWidth,
+    ]);
+    expect(scroll).toBeLessThanOrEqual(inner);
+  });
+}
 
 test('記事の冒頭に学びの路線、最後に次の駅：レベルの一覧と同じ読む順でつなぐ', async ({ page }) => {
   await page.goto('/level/beginner/');

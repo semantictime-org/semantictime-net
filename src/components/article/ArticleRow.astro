@@ -1,10 +1,9 @@
 ---
 // 記事一覧の1行：記事番号、題、製品・難易度・検証日、右に状態の札（DESIGN.md の「記事一覧の行」）。
 // route のときは、左に路線の線と駅の丸を描く（読む順の一覧：レベル・製品のハブ・連載）。
+import ArticlePicture from './ArticlePicture.astro';
 import StatePill from '../status/StatePill.astro';
 import VisitedMarks from '../route/VisitedMarks.astro';
-import Keys from '../mdx/Keys.astro';
-import { iconSvg } from '../../lib/icons';
 import { GAINS } from '../../lib/reading-order';
 import type { ArticleSummary } from '../../queries/catalog';
 
@@ -12,14 +11,12 @@ interface Props {
   article: ArticleSummary;
   route?: boolean;
   /** 学びの路線の駅の番号（読む順）。渡すと左に番号を出し、記事番号は説明の行に移す */
-  no?: string;
+  no?: string | undefined;
   /** 記事の絵と、できるようになることを添える（学ぶ順の一覧） */
   rich?: boolean;
 }
 
 const { article, route = false, no, rich = false } = Astro.props;
-// 記事の要点の 1 枚目の絵。まだ絵のない記事は、記事のアイコンで代わりにする
-const picture = rich ? /<Keys pictures="([\w-]+)/.exec(article.entry.body ?? '')?.[1] : undefined;
 const gain = rich ? GAINS[article.id] : undefined;
 // 日付の前の言葉は確かめ方に合わせる（ホームの一覧と同じ）
 const verifiedLabel = article.entry.data.verification === 'hands-on' ? '検証' : '出典確認';
@@ -42,12 +39,8 @@ const meta = [
     {no ?? article.station ?? '—'}
   </span>
   {rich && (
-    <span class="picture" aria-hidden="true">
-      {picture ? (
-        <Keys pictures={picture} bare />
-      ) : (
-        <span class="plate" set:html={iconSvg(article.entry.data.icon ?? 'file-text')} />
-      )}
+    <span class="art">
+      <ArticlePicture article={article} />
     </span>
   )}
   <span class="body">
@@ -166,24 +159,6 @@ const meta = [
     font-size: 1.125rem;
   }
 
-  .picture {
-    display: block;
-  }
-
-  .plate {
-    display: grid;
-    place-items: center;
-    aspect-ratio: 320 / 170;
-    border-radius: var(--radius-card);
-    background: var(--color-surface-soft);
-    color: var(--lv);
-  }
-
-  .plate :global(svg) {
-    inline-size: 40px;
-    block-size: 40px;
-  }
-
   .gain {
     color: var(--color-ink);
     font-size: var(--text-nav);
@@ -230,7 +205,7 @@ const meta = [
       grid-area: 1 / 2;
     }
 
-    .rich .picture {
+    .rich .art {
       grid-area: 2 / 2;
     }
 
