@@ -100,6 +100,8 @@ const current = route.stops.find((s) => s.offset === 0);
     block-size: 4px;
     background: var(--lv-on-band);
     content: '';
+    /* 線の上でも、下の丸を押せるように */
+    pointer-events: none;
   }
 
   li + li.ahead::before {
@@ -115,6 +117,16 @@ const current = route.stops.find((s) => s.offset === 0);
     gap: var(--space-1);
     color: var(--color-on-band-muted);
     text-decoration: none;
+  }
+
+  /* 丸は小さくても、指で押せる広さを取る（見た目は変えない） */
+  a.stop::after {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    inline-size: 36px;
+    block-size: 36px;
+    transform: translate(-50%, -50%);
+    content: '';
   }
 
   .dot {
