@@ -490,3 +490,41 @@ test('次の駅のカードは、長いカタカナの題でも幅 320px から�
     );
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
+
+test('要点の絵（Keys）：広い画面では横に3つ、狭い画面では絵の横に文を置く', async ({ page }) => {
+  const items = page.locator('.keys li');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/claude-app/plans-compare/');
+  await expect(items).toHaveCount(3);
+  await expect(items.locator('.picture[aria-hidden="true"]')).toHaveCount(3);
+  const [a, c] = [await items.first().boundingBox(), await items.last().boundingBox()];
+  expect(a?.y).toBe(c?.y);
+
+  await page.setViewportSize({ width: 390, height: 800 });
+  const picture = await items.first().locator('.picture').boundingBox();
+  const title = await items.first().locator('strong').boundingBox();
+  expect(title?.x ?? 0).toBeGreaterThan((picture?.x ?? 0) + (picture?.width ?? 0));
+});
+
+test('割合の図（Share）：合計を足して出し、項目の数は言葉でも読める', async ({ page }) => {
+  await page.goto('/claude-app/plans-compare/');
+  const share = page.locator('.share');
+  await expect(share.locator('.sum')).toHaveText(/合計\s*10,000\s*トークン/);
+  await expect(share.locator('svg')).toContainText('90%');
+  await expect(share.getByRole('listitem').last()).toContainText('1,000');
+});
+
+test('理解の確かめ（Quiz）：押すと理由が開き、全部答えると正解の数を出す', async ({ page }) => {
+  await page.goto('/claude-app/plans-compare/');
+  const quiz = page.locator('[data-quiz]');
+  const [first, second] = [quiz.getByRole('listitem').first(), quiz.getByRole('listitem').last()];
+  const reason = first.getByText('数え方が違います');
+  await expect(reason).toBeHidden();
+  await first.getByRole('button', { name: 'いいえ' }).click();
+  await expect(first).toContainText('正解');
+  await expect(reason).toBeVisible();
+  await expect(quiz.getByRole('status')).toBeHidden();
+  await second.getByRole('button', { name: 'いいえ' }).click();
+  await expect(second).toContainText('ちがいます');
+  await expect(quiz.getByRole('status')).toContainText('2問中 1問');
+});

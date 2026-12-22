@@ -1,0 +1,178 @@
+---
+// 理解の確かめ：はい・いいえで答える問い。押すと、合っているかと理由が開く。
+// 中は「1. **問い** いいえ。理由」の番号つきの一覧。JavaScript がなければ、問いと答えの一覧のまま読める。
+---
+
+<div class="quiz" data-quiz>
+  <slot />
+  <p class="score" role="status" data-score hidden></p>
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-quiz]')) {
+    const score = root.querySelector<HTMLElement>('[data-score]');
+    const items = [...root.querySelectorAll('li')];
+    let answered = 0;
+    let right = 0;
+    items.forEach((li, i) => {
+      const question = li.querySelector('strong');
+      if (!question) return;
+      question.id = `quiz-${i + 1}`;
+      const reason = document.createElement('p');
+      reason.append(...[...li.childNodes].filter((n) => n !== question));
+      const yes = (reason.textContent ?? '').trim().startsWith('はい');
+      reason.hidden = true;
+      const choices = document.createElement('div');
+      choices.className = 'choices';
+      choices.setAttribute('role', 'group');
+      choices.setAttribute('aria-labelledby', question.id);
+      const buttons = ['はい', 'いいえ'].map((label) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = label;
+        b.addEventListener('click', () => {
+          const ok = (label === 'はい') === yes;
+          answered += 1;
+          if (ok) right += 1;
+          li.dataset['result'] = ok ? 'ok' : 'ng';
+          for (const other of buttons) other.disabled = true;
+          b.setAttribute('aria-pressed', 'true');
+          const mark = document.createElement('b');
+          mark.textContent = ok ? '✓ 正解' : '✗ ちがいます';
+          reason.prepend(mark, ' ');
+          reason.hidden = false;
+          reason.tabIndex = -1;
+          reason.focus();
+          if (answered === items.length && score) {
+            score.textContent =
+              right === items.length
+                ? `${items.length}問とも正解です。次の駅へ進みましょう。`
+                : `${items.length}問中 ${right}問が正解でした。ちがった所は、上の理由を読めば十分です。`;
+            score.hidden = false;
+          }
+        });
+        return b;
+      });
+      choices.append(...buttons);
+      li.replaceChildren(question, choices, reason);
+    });
+  }
+</script>
+
+<style>
+  .quiz {
+    counter-reset: quiz;
+  }
+
+  .quiz :global(ol) {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .quiz :global(li) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--space-2) var(--space-4);
+    align-items: center;
+    margin: 0;
+    padding: var(--space-4) var(--space-6);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-card);
+    counter-increment: quiz;
+  }
+
+  .quiz :global(li)::before {
+    color: var(--color-key);
+    font: 400 30px / 1 var(--font-display);
+    content: 'Q' counter(quiz);
+  }
+
+  .quiz :global(li strong) {
+    word-break: auto-phrase;
+  }
+
+  .quiz :global(.choices) {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .quiz :global(button) {
+    min-inline-size: 84px;
+    min-block-size: 44px;
+    border: 2px solid var(--color-key);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    color: var(--color-key);
+    font: 700 15px / 1 var(--font-body);
+    cursor: pointer;
+  }
+
+  .quiz :global(button:hover:enabled) {
+    background: var(--color-key);
+    color: var(--color-on-band);
+  }
+
+  .quiz :global(button:focus-visible) {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+
+  .quiz :global(button:disabled) {
+    border-color: var(--color-rule);
+    color: var(--color-ink-muted);
+    cursor: default;
+  }
+
+  .quiz :global(button[aria-pressed='true']) {
+    border-color: var(--color-ink);
+    color: var(--color-ink);
+  }
+
+  .quiz :global(li p) {
+    grid-column: 2 / -1;
+    margin: 0;
+    outline: none;
+  }
+
+  .quiz :global([data-result='ok']) {
+    border-color: var(--color-teal);
+    background: var(--color-teal-bg);
+  }
+
+  .quiz :global([data-result='ok'] b) {
+    color: var(--color-teal);
+  }
+
+  .quiz :global([data-result='ng']) {
+    border-color: var(--color-rose);
+    background: var(--color-rose-bg);
+  }
+
+  .quiz :global([data-result='ng'] b) {
+    color: var(--color-rose);
+  }
+
+  .score {
+    margin: var(--space-4) 0 0;
+    font-weight: 700;
+  }
+
+  @media (max-width: 700px) {
+    .quiz :global(li) {
+      grid-template-columns: auto minmax(0, 1fr);
+      padding: var(--space-4);
+    }
+
+    .quiz :global(.choices),
+    .quiz :global(li p) {
+      grid-column: 1 / -1;
+    }
+
+    .quiz :global(button) {
+      flex: 1;
+    }
+  }
+</style>

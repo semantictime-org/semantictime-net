@@ -1,0 +1,74 @@
+---
+// 言葉の読み替え：画面や料金表で見かける言葉（左）と、その意味（右）を並べる。
+// 中は「- **見かける言葉** 意味」の一覧。.md 版では一覧のまま残る。
+const html = (await Astro.slots.render('default')).replace(
+  /(<li\b[^>]*>\s*<strong>[\s\S]*?<\/strong>)([\s\S]*?)(<\/li>)/g,
+  '$1<span>$2</span>$3',
+);
+---
+
+<div class="decode" set:html={html} />
+
+<style>
+  .decode {
+    container-type: inline-size;
+  }
+
+  .decode :global(ul) {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .decode :global(li) {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    margin: 0;
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    background: var(--color-surface-soft);
+  }
+
+  /* 左は、画面から切り取った札のように見せ、右へ矢印の形で渡す */
+  .decode :global(li > strong) {
+    display: grid;
+    align-items: center;
+    padding: var(--space-4) var(--space-10) var(--space-4) var(--space-6);
+    background: var(--color-ink);
+    color: var(--color-on-band);
+    font-size: 17px;
+    line-height: 1.5;
+    word-break: auto-phrase;
+    clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 50%, calc(100% - 22px) 100%, 0 100%);
+  }
+
+  .decode :global(li > span) {
+    align-self: center;
+    padding: var(--space-4) var(--space-6) var(--space-4) var(--space-4);
+  }
+
+  @container (max-width: 560px) {
+    .decode :global(li) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .decode :global(li > strong) {
+      padding: var(--space-3) var(--space-4) var(--space-6);
+      clip-path: polygon(
+        0 0,
+        100% 0,
+        100% calc(100% - 12px),
+        44px calc(100% - 12px),
+        32px 100%,
+        20px calc(100% - 12px),
+        0 calc(100% - 12px)
+      );
+    }
+
+    .decode :global(li > span) {
+      padding: var(--space-2) var(--space-4) var(--space-4);
+    }
+  }
+</style>

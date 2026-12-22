@@ -1,0 +1,155 @@
+---
+// 要点：3 つの絵と一言。1 枚の絵が 1 つのことだけを見せ、題は結論を言い切る。
+// 中は「1. **結論** 説明」の番号つきの一覧。.md 版では一覧のまま残る（markdown-export）。
+import { keyPicture } from '../../lib/key-pictures';
+
+interface Props {
+  /** 項目ごとの絵（カンマ区切り。src/lib/key-pictures.ts の名前） */
+  pictures: string;
+}
+
+const names = Astro.props.pictures.split(',').map((s) => s.trim());
+let index = 0;
+const html = (await Astro.slots.render('default')).replace(/<li\b[^>]*>/g, (open) => {
+  const name = names[index];
+  index += 1;
+  return name ? `${open}${keyPicture(name)}` : open;
+});
+if (index !== names.length)
+  throw new Error(`Keys の絵（${names.length}）と項目（${index}）の数が違う`);
+---
+
+<div class="keys" set:html={html} />
+
+<style>
+  .keys {
+    container-type: inline-size;
+  }
+
+  .keys :global(ol) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .keys :global(li) {
+    margin: 0;
+    color: var(--color-ink-muted);
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  .keys :global(li strong) {
+    display: block;
+    margin-block: var(--space-3) var(--space-1);
+    color: var(--color-ink);
+    font: 900 21px / 1.4 var(--font-headline);
+    word-break: auto-phrase;
+    text-wrap: balance;
+  }
+
+  .keys :global(.picture) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-card);
+    background: var(--color-surface-soft);
+  }
+
+  .keys :global(text) {
+    fill: var(--color-ink);
+    font-family: var(--font-body);
+    font-weight: 700;
+    text-anchor: middle;
+  }
+
+  .keys :global(.start) {
+    text-anchor: start;
+  }
+
+  .keys :global(.end) {
+    text-anchor: end;
+  }
+
+  .keys :global(.big) {
+    font-family: var(--font-headline);
+    font-weight: 900;
+  }
+
+  .keys :global(.num) {
+    font-family: var(--font-display);
+    font-weight: 400;
+  }
+
+  .keys :global(.teal) {
+    fill: var(--color-teal);
+  }
+
+  .keys :global(.blue) {
+    fill: var(--color-key);
+  }
+
+  .keys :global(.orange) {
+    fill: var(--color-orange);
+  }
+
+  .keys :global(.on-color) {
+    fill: var(--color-on-band);
+  }
+
+  .keys :global(.teal-bg) {
+    fill: color-mix(in srgb, var(--color-teal-on-band) 38%, var(--color-surface));
+  }
+
+  .keys :global(.blue-bg) {
+    fill: color-mix(in srgb, var(--color-key-on-band) 38%, var(--color-surface));
+  }
+
+  .keys :global(.teal-fill) {
+    fill: var(--color-teal);
+  }
+
+  .keys :global(.orange-fill) {
+    fill: var(--color-orange-on-band);
+  }
+
+  .keys :global(.plate) {
+    fill: var(--color-surface);
+  }
+
+  .keys :global(.icon) {
+    color: var(--color-teal);
+  }
+
+  .keys :global(.wire) {
+    fill: none;
+    stroke: var(--color-teal);
+    stroke-width: 3;
+  }
+
+  @container (max-width: 700px) {
+    .keys :global(ol) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-4);
+    }
+
+    .keys :global(li) {
+      display: grid;
+      grid-template-columns: 42% minmax(0, 1fr);
+      column-gap: var(--space-4);
+      align-content: start;
+    }
+
+    .keys :global(.picture) {
+      grid-row: 1 / span 2;
+    }
+
+    .keys :global(li strong) {
+      margin-block-start: 0;
+      font-size: 17px;
+    }
+  }
+</style>
