@@ -32,8 +32,13 @@ const html = withItemIcons(
   }
 
   .good {
-    border-color: var(--color-key);
-    background: var(--color-surface-tint);
+    border-color: var(--color-teal);
+    background: var(--color-teal-bg);
+  }
+
+  .bad {
+    border-color: var(--color-rose);
+    background: var(--color-rose-bg);
   }
 
   .title {
@@ -41,8 +46,9 @@ const html = withItemIcons(
     font-weight: 700;
   }
 
-  .good .title {
-    color: var(--color-key);
+  .good .title,
+  .good :global(.item-icon) {
+    color: var(--color-teal);
   }
 
   .side :global(ul) {
@@ -55,7 +61,8 @@ const html = withItemIcons(
     margin: 0;
   }
 
+  .bad .title,
   .bad :global(.item-icon) {
-    color: var(--color-ink-muted);
+    color: var(--color-rose);
   }
 </style>

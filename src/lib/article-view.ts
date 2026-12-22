@@ -8,6 +8,7 @@ import type {
   Role,
   Verification,
 } from './taxonomy.ts';
+import { LEVELS } from './taxonomy.ts';
 
 export const TYPE_LABEL: Readonly<Record<ContentType, string>> = {
   tutorial: 'チュートリアル',
@@ -71,6 +72,10 @@ export const seriesHref = (id: string): string => `/series/${id}/`;
 
 /** レベルごとの記事の一覧（読む順） */
 export const levelHref = (level: Level): string => `/level/${level}/`;
+
+/** 表示名からレベルへ（色を付けるため） */
+export const levelOfLabel = (label: string): Level | undefined =>
+  LEVELS.find((l) => LEVEL_LABEL[l] === label);
 
 /** このサイトについてのページ（フッターと各ページの末尾に並べる） */
 export const ABOUT_PAGES = [

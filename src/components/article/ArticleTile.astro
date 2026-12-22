@@ -1,8 +1,9 @@
 ---
-// 一覧のサムネイルの代わりに置く記号のタイル（黒地に青の記事番号）。画像を持たない記事でも必ずそろう。
-// 色は DESIGN.md の「青1色」に従い、製品ごとの色は使わない。文字の大きさはタイルの幅に合わせる。
+// 一覧のサムネイルの代わりに置く記号のタイル（レベルの色の面に、白い記事番号）。画像を持たない記事でも必ずそろう。
+// 色はレベルで決め、製品ごとの色は使わない。文字の大きさはタイルの幅に合わせる。
 // 記事に icon があれば、アイコンを大きく出して記号を小さくする（文字だけのタイルにしないため）。
 import { iconSvg } from '../../lib/icons';
+import type { Level } from '../../lib/taxonomy';
 
 interface Props {
   /** 大きく出す記号（CC07、ニュースは NEWS） */
@@ -11,12 +12,14 @@ interface Props {
   sub?: string | undefined;
   /** 大きく出すアイコンの名前（src/lib/icons.ts） */
   icon?: string | undefined;
+  /** レベルの色を付ける（ニュースなど、レベルのないものは付けない） */
+  level?: Level | undefined;
 }
 
-const { mark, sub, icon } = Astro.props;
+const { mark, sub, icon, level } = Astro.props;
 ---
 
-<span class:list={['tile', { 'with-icon': icon }]} aria-hidden="true">
+<span class:list={['tile', { 'with-icon': icon }]} data-level={level} aria-hidden="true">
   {icon && <span class="icon" set:html={iconSvg(icon)} />}
   <span class="mark">{mark}</span>
   {sub && <span class="sub">{sub}</span>}
@@ -37,7 +40,7 @@ const { mark, sub, icon } = Astro.props;
   }
 
   .mark {
-    color: var(--color-key-on-band);
+    color: var(--color-on-band);
     font: 400 26cqi / 1 var(--font-display);
     letter-spacing: var(--tracking-display);
     white-space: nowrap;
@@ -45,7 +48,7 @@ const { mark, sub, icon } = Astro.props;
 
   .icon {
     display: grid;
-    color: var(--color-key-on-band);
+    color: var(--color-on-band);
   }
 
   .icon :global(svg) {
@@ -65,5 +68,14 @@ const { mark, sub, icon } = Astro.props;
     font-variant-numeric: tabular-nums;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  /* レベルのある記事は、面をレベルの色にする */
+  .tile[data-level] {
+    background: var(--lv);
+  }
+
+  .tile[data-level] :is(.mark, .sub) {
+    color: var(--color-on-band);
   }
 </style>

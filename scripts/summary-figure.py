@@ -8,7 +8,7 @@
 import math
 from pathlib import Path
 
-INK, MUTED, KEY, TINT, RULE, WARN, WARN_BG = '#172343', '#59637a', '#1a3cff', '#e3e8ff', '#c9d0e0', '#b45309', '#fff1d6'
+INK, MUTED, KEY, TINT, RULE, WARN, WARN_BG = '#172343', '#59637a', 'var(--color-deco)', 'var(--color-deco-bg)', '#c9d0e0', '#b45309', '#fff1d6'
 
 
 class Pen:

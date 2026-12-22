@@ -2,7 +2,7 @@
 // 記事の冒頭の帯に置く「学びの路線」：ホームの路線図と同じ読む順のうち、今の駅の前後だけを 1 本の線で見せる。
 // 通った駅は塗り、今の駅は大きく光らせ、この先の駅は白抜き。どの駅も、その記事へのリンク。
 import type { ArticlePage } from '../../lib/article-page';
-import { ROUTES } from '../../lib/article-view';
+import { levelOfLabel, ROUTES } from '../../lib/article-view';
 import VisitedMarks from '../route/VisitedMarks.astro';
 
 interface Props {
@@ -24,7 +24,10 @@ const current = route.stops.find((s) => s.offset === 0);
   </p>
   <ol>
     {route.stops.map((s, i) => (
-      <li class={s.offset < 0 ? 'past' : s.offset === 0 ? 'here' : 'ahead'}>
+      <li
+        class={s.offset < 0 ? 'past' : s.offset === 0 ? 'here' : 'ahead'}
+        data-level={levelOfLabel(s.levelLabel)}
+      >
         {s.offset === 0 ? (
           <span class="stop" aria-current="step" title={s.title}>
             <span class="dot" />
@@ -95,16 +98,14 @@ const current = route.stops.find((s) => s.offset === 0);
     inset-block-start: calc(var(--space-4) + 7px - 2px);
     inset-inline: -50% 50%;
     block-size: 4px;
-    background: var(--color-key-on-band);
-    box-shadow: 0 0 8px var(--color-key);
+    background: var(--lv-on-band);
     content: '';
   }
 
   li + li.ahead::before {
     block-size: 0;
-    border-block-start: 2px dashed var(--color-on-band-faint);
+    border-block-start: 2px dashed var(--lv-on-band);
     background: none;
-    box-shadow: none;
   }
 
   .stop {
@@ -119,13 +120,13 @@ const current = route.stops.find((s) => s.offset === 0);
   .dot {
     width: 14px;
     height: 14px;
-    border: 3px solid var(--color-key-on-band);
+    border: 3px solid var(--lv-on-band);
     border-radius: var(--radius-pill);
-    background: var(--color-key-on-band);
+    background: var(--lv-on-band);
   }
 
   .ahead .dot {
-    border-color: var(--color-on-band-faint);
+    border-color: var(--lv-on-band);
     background: var(--color-band);
   }
 
@@ -165,8 +166,8 @@ const current = route.stops.find((s) => s.offset === 0);
 
   /* この先の駅でも、読んだことがあれば塗る */
   .ahead a.visited .dot {
-    border-color: var(--color-key-on-band);
-    background: var(--color-key-on-band);
+    border-color: var(--lv-on-band);
+    background: var(--lv-on-band);
   }
 
   /* 狭い画面では帯を低く保つため、丸を小さくし、駅名は今の駅だけ出す */
@@ -212,7 +213,7 @@ const current = route.stops.find((s) => s.offset === 0);
     inset-block-start: -6px;
     inset-inline-start: 0;
     translate: -50% 0;
-    color: var(--color-on-band-faint);
+    color: var(--lv-on-band);
     font-size: 0.8125rem;
     font-weight: 700;
     white-space: nowrap;
