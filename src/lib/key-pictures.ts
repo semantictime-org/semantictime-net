@@ -243,6 +243,100 @@ const mcpPower = (): string =>
   at('key-round', 22, 56, 56) +
   wire('M84 85h10');
 
+/** 指示だけだと抜ける回があり、Hooks は毎回動く */
+const hooksAlways = (): string => {
+  const row = (y: number, name: string, marks: readonly boolean[]) =>
+    text(16, y + 27, 18, name, 'start') +
+    marks
+      .map(
+        (ok, i) =>
+          rect(118 + i * 48, y, 42, 42, ok ? 'teal-bg' : 'orange-fill') +
+          at(ok ? 'check' : 'x', 127 + i * 48, y + 9, 24, ok ? 'icon' : 'icon ink'),
+      )
+      .join('');
+  return (
+    row(34, '指示だけ', [true, false, true, false]) + row(96, 'Hooks', [true, true, true, true])
+  );
+};
+
+/** 書き換えの直後に、自分のコマンドが走る */
+const hooksAfter = (): string =>
+  (
+    [
+      ['file-pen', '書く', 'plate'],
+      ['zap', 'Hooks', 'orange-fill'],
+      ['sparkles', '整う', 'teal-bg'],
+    ] as const
+  )
+    .map(
+      ([icon, name, cls], i) =>
+        rect(12 + i * 104, 40, 88, 90, cls) +
+        at(icon, 41 + i * 104, 54, 30, i === 1 ? 'icon ink' : 'icon') +
+        text(56 + i * 104, 114, 20, name) +
+        (i > 0 ? wire(`M${-2 + i * 104} 85h12m-6 -6l6 6l-6 6`) : ''),
+    )
+    .join('');
+
+/** 設定は、プロジェクトの中のファイル 1 つ */
+const hooksFile = (): string =>
+  at('folder', 18, 14, 28) +
+  text(54, 35, 18, 'プロジェクト', 'start') +
+  wire('M32 48v30h22M32 78v50h52') +
+  at('folder', 58, 64, 26) +
+  text(92, 84, 18, '.claude', 'start') +
+  rect(86, 106, 216, 46, 'orange-fill') +
+  at('settings', 98, 117, 24, 'icon ink') +
+  text(130, 136, 19, 'settings.json', 'start');
+
+/** 頼むときに入れる 3 つ */
+const askThree = (): string =>
+  (
+    [
+      ['user', '状況', 'だれが、何のために'],
+      ['list-checks', 'タスク', '何をしてほしい'],
+      ['settings', 'ルール', '長さ・形・口調'],
+    ] as const
+  )
+    .map(
+      ([icon, name, note], i) =>
+        rect(12, 10 + i * 52, 296, 46, i === 0 ? 'teal-bg' : i === 1 ? 'blue-bg' : 'orange-fill') +
+        at(icon, 22, 21 + i * 52, 24, 'icon ink') +
+        text(54, 40 + i * 52, 20, name, 'start') +
+        text(300, 40 + i * 52, 17, note, 'end'),
+    )
+    .join('');
+
+/** 出力は草案。場所と直し方を伝えて、近づける */
+const askFix = (): string => {
+  const sheet = (x: number, name: string, cls: string, lines: string) =>
+    rect(x, 24, 84, 104, cls) + `<path class="wire" d="${lines}"/>` + text(x + 42, 152, 18, name);
+  return (
+    sheet(14, '草案', 'plate', 'M28 48h50M28 66h56M28 84h40M28 102h54') +
+    rect(116, 50, 88, 50, 'orange-fill') +
+    text(160, 72, 17, 'ここを') +
+    text(160, 92, 17, 'こう直す') +
+    wire('M102 75h10M208 75h10m-6 -6l6 6l-6 6') +
+    sheet(222, '使える', 'teal-bg', 'M236 48h56M236 72h56v36h-56zM236 90h56M264 72v36')
+  );
+};
+
+/** 毎回の前提はプロジェクトに、決まった手順は Skill に */
+const askKeep = (): string =>
+  (
+    [
+      ['folder', 'プロジェクト', '前提と資料', 'blue-bg'],
+      ['list-checks', 'Skill', '決まった手順', 'teal-bg'],
+    ] as const
+  )
+    .map(
+      ([icon, name, note, cls], i) =>
+        rect(12 + i * 152, 24, 144, 122, cls) +
+        at(icon, 66 + i * 152, 38, 36, 'icon ink') +
+        text(84 + i * 152, 102, 20, name) +
+        text(84 + i * 152, 130, 17, note),
+    )
+    .join('');
+
 const PICTURES: Readonly<Record<string, () => string>> = {
   'token-cut': tokenCut,
   'token-models': tokenModels,
@@ -256,6 +350,12 @@ const PICTURES: Readonly<Record<string, () => string>> = {
   'mcp-port': mcpPort,
   'mcp-reuse': mcpReuse,
   'mcp-power': mcpPower,
+  'hooks-always': hooksAlways,
+  'hooks-after': hooksAfter,
+  'hooks-file': hooksFile,
+  'ask-three': askThree,
+  'ask-fix': askFix,
+  'ask-keep': askKeep,
 };
 
 /** 名前の絵を、読み上げから隠した SVG の文字列にする。知らない名前はビルドを止める */

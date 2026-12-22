@@ -129,33 +129,6 @@ def claude_md(p):
     note(p, 834, 486, 330, 150, '⚠ 注意', ['読ませるだけで、強制しない', '必ず止めたいなら Hooks'])
 
 
-def hooks_format(p):
-    heading(p, 'Hooks で自動整形', '決まった場面で、自分のコマンドを必ず実行させる')
-
-    # 左：動き
-    panel(p, 36, 110, 560, 360, '動き', 'ファイルを書き換えるたびに')
-    steps = [(198, '頼む', '「src/sample.js に1行足して」', False),
-             (290, '書き換える', 'Claude Code が Edit・Write で', False),
-             (392, '整形する', 'Hooks が Prettier を実行', True)]
-    for y, head, sub, key in steps:
-        p.box(60, y, 512, 56, KEY if key else INK, TINT if key else '#ffffff', 2.5)
-        p.text(80, y + 37, head, 'node', color=KEY if key else INK)
-        p.text(220, y + 36, sub, 'small', color=INK if key else MUTED)
-    p.arrow(110, 258, 110, 286, KEY, 3)
-    p.arrow(110, 350, 110, 388, KEY, 3)
-    p.text(134, 377, 'PostToolUse（ツールを使ったあと）', 'small', color=KEY)
-
-    # 右：CLAUDE.md に書くのとの違い
-    panel(p, 614, 110, 550, 360, 'CLAUDE.md に書くのとの違い')
-    card(p, 638, 172, 502, 124, '× CLAUDE.md に「整形して」', ['読ませる指示なので、忘れることがある'], head_color=MUTED)
-    card(p, 638, 316, 502, 124, '✓ Hooks で Prettier を実行', ['頼まなくても、毎回必ず実行される'], key=True)
-
-    # 下：設定・確かめる・注意
-    card(p, 40, 486, 370, 150, '設定', ['.claude\\settings.json に書く', 'PostToolUse・Edit|Write'])
-    card(p, 430, 486, 380, 150, '確かめる', ["'...' が \"...\" に変わる", '/hooks で一覧を見る'])
-    note(p, 834, 486, 330, 150, '⚠ Windows では', ['Git Bash で実行される', 'Git for Windows が要る'])
-
-
 def install_and_first_task(p):
     heading(p, 'Claude Code を始める', 'PowerShell でコマンド1つ（管理者でなくてよい）')
 
@@ -194,44 +167,9 @@ def install_and_first_task(p):
          ['・読むだけの作業は、そのまま進む', '・書き換えやコマンドの実行の前に止まる', '・何をするかを読み、納得してから許可する'])
 
 
-def claude_101_prompts(p):
-    heading(p, 'Claude 101 のプロンプト集', '頼む・直す・試す・残す')
-
-    # 左上：頼む（3つの要素）
-    panel(p, 36, 110, 560, 300, '頼む：3つの要素を入れる')
-    for i, (k, v) in enumerate([('状況', '誰が、何のために頼むのか'), ('タスク', '何をしてほしいのか'), ('ルール', '形式・長さ・トーン')]):
-        y = 168 + i * 58
-        p.box(60, y, 112, 46, KEY, TINT, 2, 10)
-        p.text(116, y + 32, k, 'node', 'middle', KEY)
-        p.text(192, y + 31, v, 'small')
-    p.text(60, 382, '足りない情報は、先に聞き返してもらう', 'small', color=MUTED)
-
-    # 右上：直す（出力は草案）
-    panel(p, 614, 110, 550, 300, '直す：出力は草案')
-    card(p, 638, 166, 502, 100, '平凡なら、情報を足す', ['読者・役割・制約'], muted_lines=True)
-    card(p, 638, 282, 502, 100, '直しは具体的に頼む', ['場所と直し方を書く'], muted_lines=True)
-
-    # 左下：試す（任せてよいか）
-    panel(p, 36, 430, 680, 206, '試す：任せてよいか')
-    for i, s in enumerate(['集める', '作らせる', '並べる', '直す']):
-        x = 60 + i * 168
-        p.box(x, 494, 128, 56, KEY if i == 3 else INK, TINT if i == 3 else '#ffffff', 2.5)
-        p.text(x + 64, 531, s, 'node', 'middle', KEY if i == 3 else INK)
-        if i < 3:
-            p.arrow(x + 134, 522, x + 162, 522, KEY, 3)
-    p.text(60, 604, '正解が分かる過去の仕事と並べて試す', 'small', color=MUTED)
-
-    # 右下：残す（前提と手順）
-    panel(p, 734, 430, 430, 206, '残す：前提と手順')
-    card(p, 758, 486, 186, 126, 'プロジェクト', ['毎回の前提'], key=True)
-    card(p, 958, 486, 182, 126, 'Skill', ['決まった手順'], key=True)
-
-
 FIGURES = {
     'claude-md': claude_md,
-    'hooks-format': hooks_format,
     'install-and-first-task': install_and_first_task,
-    'claude-101-prompts': claude_101_prompts,
 }
 
 if __name__ == '__main__':

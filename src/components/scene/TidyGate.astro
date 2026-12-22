@@ -1,0 +1,111 @@
+---
+// 「Hooks で整形する」の記事の冒頭の場面。書き換えたファイルが門を通るたび、頼まなくても行がそろう。
+import { FILES, heroView as v, TIDY, tidyAt } from '../../lib/hero-scenes';
+import HeroStage from './HeroStage.astro';
+
+const still = tidyAt(TIDY.still);
+const [W, H, BASE] = [TIDY.width, 78, 14];
+const sheet = v.box(0, 8, BASE, W, 8, H);
+const post = (y: number) => v.box(TIDY.gate - 9, y, 0, 18, 10, 122);
+const beam = v.box(TIDY.gate - 52, -24, 112, 104, 72, 26);
+const belt = v.box(-90, -4, 0, 800, 34, 10);
+const ROUGH = 'M14 36h34M26 47h40M8 58h30M20 69h42';
+const NEAT = 'M10 36h34M18 47h40M18 58h30M10 69h42';
+---
+
+<HeroStage name="tidy-gate">
+  <path class="side" d={belt.side} />
+  <path class="belt" d={belt.top} />
+  <path class="front" d={belt.front} />
+  <g class="tone-blue">
+    <path class="side" d={post(-24).side} />
+    <path class="front" d={post(-24).front} />
+  </g>
+  {FILES.map((text, i) => ({ text, i, file: still.files[i] }))
+    .toReversed()
+    .map(({ text, i, file }) => (
+      <g data-file={i} transform={v.shift(file?.x ?? 0, 0)}>
+        {[
+          { tone: 'tone-paper', lines: ROUGH },
+          { tone: 'tone-teal', lines: NEAT },
+        ].map(({ tone, lines }, k) => (
+          <g class:list={[tone, { tidy: k === 1 }]} opacity={k === 1 ? file?.tidy : 1}>
+            <path class="side" d={sheet.side} />
+            <path class="top" d={sheet.top} />
+            <path class="front" d={sheet.front} />
+            <path
+              class:list={['lines', { rough: k === 0 }]}
+              transform={v.onFront(0, 16, BASE + H)}
+              d={lines}
+            />
+          </g>
+        ))}
+        <text transform={v.onFront(W / 2, 16, BASE + H)} y="24" font-size="19">
+          {text}
+        </text>
+      </g>
+    ))}
+  <g class="tone-blue">
+    <path class="side" d={post(38).side} />
+    <path class="front" d={post(38).front} />
+    <path class="side" d={beam.side} />
+    <path class="top" d={beam.top} />
+    <path class="front" d={beam.front} />
+    <text transform={v.onFront(TIDY.gate, 48, 125)} font-size="20" dy="7">
+      整形
+    </text>
+  </g>
+  <Fragment slot="say">
+    <span>
+      頼んだ回数 <b>0</b>
+    </span>
+    <span>
+      整ったファイル{' '}
+      <b class="key" data-count>
+        {still.count}
+      </b>
+    </span>
+  </Fragment>
+</HeroStage>
+
+<script>
+  import { heroView as v, TIDY, tidyAt } from '../../lib/hero-scenes';
+  import { play } from './play';
+
+  for (const root of document.querySelectorAll('[data-hero-scene="tidy-gate"]')) {
+    const files = [...root.querySelectorAll('[data-file]')].map((el) => ({
+      el,
+      i: Number(el.getAttribute('data-file')),
+      tidy: el.querySelector('.tidy'),
+    }));
+    const count = root.querySelector('[data-count]');
+    play(root, TIDY.period, (t) => {
+      const now = tidyAt(t);
+      for (const { el, i, tidy } of files) {
+        const file = now.files[i];
+        if (!file) continue;
+        el.setAttribute('transform', v.shift(file.x, 0));
+        tidy?.setAttribute('opacity', file.tidy.toFixed(3));
+      }
+      if (count) count.textContent = String(now.count);
+    });
+  }
+</script>
+
+<style>
+  .belt {
+    fill: var(--color-town-near);
+  }
+
+  .lines {
+    fill: none;
+    stroke: var(--color-band);
+    stroke-width: 5;
+    opacity: 0.6;
+  }
+
+  .rough {
+    stroke: var(--color-rose);
+    opacity: 1;
+  }
+</style>

@@ -10,7 +10,12 @@ interface Props {
 
 const names = Astro.props.pictures.split(',').map((s) => s.trim());
 let index = 0;
-const html = (await Astro.slots.render('default')).replace(/<li\b[^>]*>/g, (open) => {
+// 説明は 1 つの箱に入れる（文の中のコードが、狭い画面の段組みで別の欄に落ちないように）
+const body = (await Astro.slots.render('default')).replace(
+  /(<\/strong>)([\s\S]*?)(<\/li>)/g,
+  '$1<span>$2</span>$3',
+);
+const html = body.replace(/<li\b[^>]*>/g, (open) => {
   const name = names[index];
   index += 1;
   return name ? `${open}${keyPicture(name)}` : open;

@@ -1,0 +1,124 @@
+---
+// 「Claude 101 のプロンプト集」の記事の冒頭の場面。伝えることを 1 つ積むたび、資料の推測だった所が決まっていく。
+import { ASK, askAt, heroView as v, PARTS } from '../../lib/hero-scenes';
+import HeroStage from './HeroStage.astro';
+
+const still = askAt(ASK.still);
+const base = v.box(62, 20, 0, 176, 70, 10);
+const blocks = PARTS.map((text, i) => ({
+  text,
+  i,
+  z: 10 + i * 42,
+  box: v.box(72, 26, 10 + i * 42, 156, 58, 40),
+}));
+const [PX, PY, PW, PH] = [380, 62, 188, 118];
+const paper = v.box(PX, PY, 8, PW, 9, PH);
+const foot = v.box(PX - 12, PY - 18, 0, PW + 24, 46, 8);
+const wire = v.floor(238, 48, PX - 250, 8, 2);
+// 資料の 3 か所：読む人に合わせた題、まとめた中身、決まった形（表）
+const AREAS = [
+  { d: 'M14 20h108', width: 13 },
+  { d: 'M14 42h158M14 54h126', width: 6 },
+  { d: 'M14 68h160v39h-160zM14 81h160M14 94h160M67 68v39M121 68v39', width: 4 },
+];
+---
+
+<HeroStage name="prompt-blocks">
+  <path class="wire" d={wire} />
+  <g class="tone-dim">
+    <path class="side" d={foot.side} />
+    <path class="top" d={foot.top} />
+    <path class="front" d={foot.front} />
+  </g>
+  <g class="tone-paper">
+    <path class="side" d={paper.side} />
+    <path class="top" d={paper.top} />
+    <path class="front" d={paper.front} />
+  </g>
+  <g transform={v.onFront(PX, PY + 9, 8 + PH)}>
+    {AREAS.map((a, i) => (
+      <>
+        <path class="guess" d={a.d} stroke-width={a.width} />
+        <path
+          class="clear"
+          d={a.d}
+          stroke-width={a.width}
+          opacity={still.parts[i]?.clear}
+          data-area
+        />
+      </>
+    ))}
+  </g>
+  <g class="tone-dim">
+    <path class="side" d={base.side} />
+    <path class="top" d={base.top} />
+    <path class="front" d={base.front} />
+  </g>
+  {blocks.map((b) => (
+    <g
+      class={['tone-teal', 'tone-blue', 'tone-lamp'][b.i]}
+      transform={v.shift(0, 0, 90 * (1 - (still.parts[b.i]?.placed ?? 0)))}
+      opacity={still.parts[b.i]?.placed}
+      data-block
+    >
+      <path class="side" d={b.box.side} />
+      <path class="top" d={b.box.top} />
+      <path class="front" d={b.box.front} />
+      <text transform={v.onFront(150, 84, b.z + 20)} font-size="28" dy="10">
+        {b.text}
+      </text>
+    </g>
+  ))}
+  <Fragment slot="say">
+    <span>
+      伝えたこと{' '}
+      <b class="key" data-told>
+        {still.told}
+      </b>
+    </span>
+    <span>
+      推測に任せる所 <b data-guessed>{still.guessed}</b>
+    </span>
+  </Fragment>
+</HeroStage>
+
+<script>
+  import { ASK, askAt, heroView as v } from '../../lib/hero-scenes';
+  import { play } from './play';
+
+  for (const root of document.querySelectorAll('[data-hero-scene="prompt-blocks"]')) {
+    const [blocks, areas] = ['block', 'area'].map((n) => [...root.querySelectorAll(`[data-${n}]`)]);
+    const [told, guessed] = ['told', 'guessed'].map((n) => root.querySelector(`[data-${n}]`));
+    play(root, ASK.period, (t) => {
+      const now = askAt(t);
+      now.parts.forEach((part, i) => {
+        blocks?.[i]?.setAttribute('transform', v.shift(0, 0, 90 * (1 - part.placed)));
+        blocks?.[i]?.setAttribute('opacity', part.placed.toFixed(3));
+        areas?.[i]?.setAttribute('opacity', part.clear.toFixed(3));
+      });
+      if (told) told.textContent = String(now.told);
+      if (guessed) guessed.textContent = String(now.guessed);
+    });
+  }
+</script>
+
+<style>
+  .wire {
+    fill: var(--color-key-on-band);
+    opacity: 0.6;
+  }
+
+  .guess,
+  .clear {
+    fill: none;
+  }
+
+  .guess {
+    stroke: var(--color-on-band-faint);
+    stroke-dasharray: 5 6;
+  }
+
+  .clear {
+    stroke: var(--color-key);
+  }
+</style>

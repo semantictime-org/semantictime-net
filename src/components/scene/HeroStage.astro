@@ -172,12 +172,12 @@ const rows = [-150, -96].map((y, row) =>
     font-size: inherit;
   }
 
-  /* 狭い画面では、絵の下に置く */
+  /* 狭い画面では、絵の下の端（右下は空いている）に重ねて置く */
   @media (max-width: 700px) {
     .say {
       position: static;
       justify-content: end;
-      margin-block-start: calc(-1 * var(--space-2));
+      margin-block-start: calc(-1 * var(--space-6));
     }
   }
 </style>
