@@ -2,3 +2,4 @@
 # 記事の slug を変えたら、ここに古い URL を残す（記事番号 stationNo は変えない）。
 /about/editorial-policy/ /about/method/ 301
 /about/authors/ /about/ 301
+/series/ /archive/ 301

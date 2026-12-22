@@ -36,3 +36,13 @@ test('一覧の日付は確かめ方に合わせる（出典で確かめた記�
   await expect(page.locator('[data-month-list] li').first()).toContainText('出典確認 2026-11-14');
   await expect(page.locator('[data-month-list]')).toContainText('検証 2026-11-13');
 });
+
+test('バックナンバーは週ごとに、新しい週から並び、その週に建った建物が灯る', async ({ page }) => {
+  await page.goto('/archive/');
+  const weeks = page.locator('[data-weeks] > li');
+  await expect(weeks.first().locator('h3')).toHaveText(/11\.9\s*〜\s*11\.15/);
+  for (const week of await weeks.all())
+    await expect(week.locator('.fresh')).toHaveCount(await week.locator('.items > li').count());
+  // いちばん古い週には、まだほかの建物がない
+  await expect(weeks.last().locator('.old')).toHaveCount(0);
+});

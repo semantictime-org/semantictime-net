@@ -11,6 +11,7 @@ type Catalog = Awaited<ReturnType<typeof loadCatalog>>;
 const ALL_ARTICLES = '記事';
 
 export interface HubView {
+  readonly productId: string;
   readonly crumbs: readonly Crumb[];
   readonly en: string;
   readonly title: string;
@@ -46,6 +47,7 @@ export const buildHub = (productId: string, catalog: Catalog): HubView => {
   const productFeatures = catalog.features.filter((f) => f.data.product === product.id);
 
   return {
+    productId: product.id,
     crumbs: [
       ...breadcrumbsOf(undefined, product.data.name).slice(0, 1),
       ...(vendor ? [{ label: vendor.data.name }] : []),

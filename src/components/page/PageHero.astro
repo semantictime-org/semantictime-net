@@ -2,6 +2,7 @@
 // ページ冒頭の黒い帯（DESIGN.md の Layout）：パンくず → 英字 → 題 → 説明。右下に巨大な薄い透かし。
 // 右の欄（検証票など）は slot="side" で渡す。
 import Breadcrumbs from '../nav/Breadcrumbs.astro';
+import PauseButton from '../scene/PauseButton.astro';
 import Skyline, { type Tower } from './Skyline.astro';
 import type { Crumb } from '../../lib/article-view';
 
@@ -36,12 +37,14 @@ const {
 const hasSide = Astro.slots.has('side');
 // 記事の冒頭の場面（slot="scene"）。題の右に場面、その下に横長の検証票を置く
 const hasStage = Astro.slots.has('scene');
+// 製品のハブ（slot="art"）。街並みの代わりに、その製品の街区を大きく置く
+const hasArt = Astro.slots.has('art');
 ---
 
 <header
-  class:list={['hero', { compact, split, 'has-scene': towers.length > 0 }]}
-  data-scenes={hasStage ? '' : undefined}
-  data-watermark={compact || towers.length > 0 ? undefined : watermark}
+  class:list={['hero', { compact, split, 'has-scene': towers.length > 0 || hasArt }]}
+  data-scenes={hasStage || hasArt ? '' : undefined}
+  data-watermark={compact || hasArt || towers.length > 0 ? undefined : watermark}
 >
   <div class:list={['inner', { 'with-side': hasSide, 'with-stage': hasStage }]}>
     <div class="main">
@@ -63,9 +66,9 @@ const hasStage = Astro.slots.has('scene');
         {hasStage && (
           <div class="stage">
             <slot name="scene" />
-            <button type="button" class="pause" data-scene-pause hidden>
-              動きを止める
-            </button>
+            <div class="pause">
+              <PauseButton />
+            </div>
           </div>
         )}
         <slot name="side" />
@@ -75,6 +78,14 @@ const hasStage = Astro.slots.has('scene');
   {towers.length > 0 && (
     <div class="scene">
       <Skyline towers={towers} />
+    </div>
+  )}
+  {hasArt && (
+    <div class="scene art">
+      <slot name="art" />
+      <div class="pause">
+        <PauseButton />
+      </div>
     </div>
   )}
 </header>
@@ -138,18 +149,6 @@ const hasStage = Astro.slots.has('scene');
   .pause {
     position: absolute;
     inset: 0 auto auto 0;
-    padding: var(--space-1) var(--space-3);
-    border: 1px solid var(--color-on-band-faint);
-    border-radius: var(--radius-pill);
-    background: var(--color-band);
-    color: var(--color-on-band-muted);
-    font: 400 var(--text-small) / 1.6 var(--font-body);
-    cursor: pointer;
-  }
-
-  .pause:focus-visible {
-    outline: 2px solid var(--color-key-on-band);
-    outline-offset: 2px;
   }
 
   /* 街並みは題の右、帯の下の端に立てる。題と重なる幅では出さない */
@@ -158,6 +157,17 @@ const hasStage = Astro.slots.has('scene');
     inset: auto max(0px, calc((100% - var(--page-max)) / 2 - var(--gutter-wide))) 0 auto;
     z-index: -1;
     width: min(54%, 660px);
+  }
+
+  /* 街区は、ボタンを押せるように帯の前に出す */
+  .art {
+    inset: var(--space-4) max(var(--gutter-wide), calc((100% - var(--page-max)) / 2)) auto auto;
+    z-index: 0;
+    width: min(38%, 440px);
+  }
+
+  .art .pause {
+    inset: 0 0 auto auto;
   }
 
   @media (min-width: 861px) {

@@ -1,0 +1,324 @@
+---
+// 用語の一覧に置く場面：その言葉の仕組みを、夜の台の上で 1 つだけ動かす。中身は横の一言にあるので読み上げない。
+import { SLAB_VIEWBOX, slabView as v } from '../../lib/slab';
+import Slab from './Slab.astro';
+
+interface Props {
+  /** 記事の slug（TERMS にある用語だけ） */
+  name: string;
+}
+
+const { name } = Astro.props;
+
+const PIECES = [
+  { text: '今日', x: 23, w: 42 },
+  { text: 'の', x: 75, w: 24 },
+  { text: '天気', x: 109, w: 42 },
+  { text: 'を', x: 161, w: 24 },
+].map((p) => ({ ...p, box: v.box(p.x, 84, 0, p.w - 1, 34, 34) }));
+
+const SHEETS = [0, 1, 2, 3, 4].map((i) => ({ i, box: v.box(52, 32, 0, 96, 26, 9) }));
+
+const STOPS = [
+  { text: '調べる', x: 128, y: 24 },
+  { text: '直す', x: 128, y: 128 },
+  { text: '試す', x: 20, y: 128 },
+];
+const robot = { body: v.box(82, 82, 8, 40, 36, 34), head: v.box(87, 86, 44, 30, 28, 22) };
+
+const TOOLS = [
+  { text: '予定', y: 18 },
+  { text: '資料', y: 78 },
+  { text: '表', y: 138 },
+].map((t) => ({ ...t, box: v.box(126, t.y, 0, 46, 40, 30) }));
+const app = v.box(18, 74, 0, 44, 50, 52);
+const rail = v.box(94, 12, 0, 16, 172, 14);
+---
+
+<svg viewBox={SLAB_VIEWBOX} aria-hidden="true" data-term={name} data-pagefind-ignore>
+  <Slab />
+
+  {name === 'what-is-token' &&
+    PIECES.map((p) => (
+      <g data-move>
+        <g class="plain">
+          <path class="side" d={p.box.side} />
+          <path class="front" d={p.box.front} />
+          <path class="top" d={p.box.top} />
+        </g>
+        <g class="lit" data-lit>
+          <path class="side" d={p.box.side} />
+          <path class="front" d={p.box.front} />
+          <path class="top" d={p.box.top} />
+        </g>
+        <text class="ink" font-size="18" transform={v.onFront(p.x + p.w / 2, 118, 17)} dy="7">
+          {p.text}
+        </text>
+      </g>
+    ))}
+
+  {name === 'what-is-context-window' && (
+    <>
+      <path class="frame" d={v.floor(44, 24, 112, 140, 1)} />
+      {SHEETS.map((s) => (
+        <g class={s.i === 0 ? 'first' : 'plain'} data-move opacity={s.i === 0 ? 0 : 1}>
+          <path class="side" d={s.box.side} />
+          <path class="front" d={s.box.front} />
+          <path class="top" d={s.box.top} />
+          <g transform={v.onTop(52, 32, 9)}>
+            <rect class="line" x="10" y="7" width="58" height="4" />
+            <rect class="line" x="10" y="15" width="40" height="4" />
+          </g>
+        </g>
+      ))}
+    </>
+  )}
+
+  {name === 'what-is-agent' && (
+    <>
+      <g transform={v.onTop(100, 100, 1)}>
+        <circle class="ring" r="72" />
+      </g>
+      {STOPS.map((s) => {
+        const box = v.box(s.x, s.y, 0, 52, 40, 24);
+        return (
+          <g>
+            <g class="stop">
+              <path class="side" d={box.side} />
+              <path class="front" d={box.front} />
+              <path class="top" d={box.top} />
+            </g>
+            <g class="lit" data-lit>
+              <path class="side" d={box.side} />
+              <path class="front" d={box.front} />
+              <path class="top" d={box.top} />
+            </g>
+            <text class="ink" font-size="15" transform={v.onFront(s.x + 26, s.y + 40, 12)} dy="5">
+              {s.text}
+            </text>
+          </g>
+        );
+      })}
+      <g class="plain" data-robot>
+        {[robot.body, robot.head].map((b) => (
+          <>
+            <path class="side" d={b.side} />
+            <path class="front" d={b.front} />
+            <path class="top" d={b.top} />
+          </>
+        ))}
+        <g transform={v.onFront(87, 114, 66)}>
+          <circle class="eye" cx="10" cy="11" r="3" />
+          <circle class="eye" cx="21" cy="11" r="3" />
+        </g>
+      </g>
+      <circle class="ball" r="6" data-ball />
+    </>
+  )}
+
+  {name === 'what-is-mcp' && (
+    <>
+      <g class="plain">
+        <path class="side" d={app.side} />
+        <path class="front" d={app.front} />
+        <path class="top" d={app.top} />
+        <text class="ink" font-size="24" transform={v.onFront(40, 124, 26)} dy="9">
+          AI
+        </text>
+      </g>
+      <path class="cable" d={v.floor(62, 96, 34, 6, 3)} />
+      <g class="port">
+        <path class="side" d={rail.side} />
+        <path class="front" d={rail.front} />
+        <path class="top" d={rail.top} />
+      </g>
+      {TOOLS.map((t) => (
+        <g data-move>
+          <g class="stop">
+            <path class="side" d={t.box.side} />
+            <path class="front" d={t.box.front} />
+            <path class="top" d={t.box.top} />
+          </g>
+          <g class="lit" data-lit>
+            <path class="cable" d={v.floor(110, t.y + 17, 17, 6, 8)} />
+            <path class="side" d={t.box.side} />
+            <path class="front" d={t.box.front} />
+            <path class="top" d={t.box.top} />
+          </g>
+          <text class="ink" font-size="16" transform={v.onTop(149, t.y + 20, 30)} dy="6">
+            {t.text}
+          </text>
+        </g>
+      ))}
+    </>
+  )}
+</svg>
+
+<script>
+  import { smooth } from '../../lib/iso';
+  import { slabView as v } from '../../lib/slab';
+  import { play } from './play';
+
+  const set = (el: Element | undefined, name: string, value: string | number) =>
+    el?.setAttribute(name, typeof value === 'number' ? value.toFixed(3) : value);
+
+  const SCENES: Record<string, (root: Element) => readonly [number, (t: number) => void]> = {
+    // つながった文が、切り離されて色がつく
+    'what-is-token': (root) => {
+      const [moves, lits] = ['move', 'lit'].map((n) => [...root.querySelectorAll(`[data-${n}]`)]);
+      return [
+        6,
+        (t) => {
+          const back = smooth(5.1, 5.8, t);
+          moves?.forEach((el, i) => {
+            const k = smooth(1 + i * 0.35, 1.7 + i * 0.35, t) * (1 - back);
+            const hop = Math.sin(smooth(1 + i * 0.35, 1.7 + i * 0.35, t) * Math.PI) * 12;
+            set(el, 'transform', v.shift((15 - i * 10) * (1 - k), 0, hop));
+            set(lits?.[i], 'opacity', k);
+          });
+        },
+      ];
+    },
+    // 新しい紙が入るたびに奥から押され、いちばん古い紙が枠から出る
+    'what-is-context-window': (root) => {
+      const sheets = [...root.querySelectorAll('[data-move]')];
+      const arrive = (i: number) => 0.3 + i * 1.05;
+      return [
+        7.4,
+        (t) => {
+          const out = smooth(6.6, 7.2, t);
+          sheets.forEach((el, i) => {
+            const slot = sheets
+              .slice(i + 1)
+              .reduce(
+                (sum, _, k) => sum + smooth(arrive(i + 1 + k) - 0.35, arrive(i + 1 + k), t),
+                0,
+              );
+            const down = smooth(arrive(i), arrive(i) + 0.6, t);
+            set(el, 'transform', v.shift(0, slot * 32, 60 * (1 - down)));
+            set(el, 'opacity', down * (1 - smooth(3.3, 4, slot)) * (1 - out));
+          });
+        },
+      ];
+    },
+    // 調べる → 直す → 試す を、自分で回る
+    'what-is-agent': (root) => {
+      const lits = [...root.querySelectorAll('[data-lit]')];
+      const ball = root.querySelector('[data-ball]') ?? undefined;
+      const body = root.querySelector('[data-robot]') ?? undefined;
+      return [
+        6,
+        (t) => {
+          const turn = t / 6;
+          const angle = (turn * 2 - 0.25) * Math.PI;
+          const [x, y] = v.at(100 + 72 * Math.cos(angle), 100 + 72 * Math.sin(angle), 6);
+          set(ball, 'cx', x);
+          set(ball, 'cy', y);
+          lits.forEach((el, i) => {
+            const near = Math.abs(((turn - i * 0.25 + 1.5) % 1) - 0.5);
+            set(el, 'opacity', smooth(0.17, 0.06, near));
+          });
+          set(body, 'transform', v.shift(0, 0, Math.sin(turn * Math.PI * 6) * 2 + 2));
+        },
+      ];
+    },
+    // 道具が、同じ形の口に次々につながる
+    'what-is-mcp': (root) => {
+      const [moves, lits] = ['move', 'lit'].map((n) => [...root.querySelectorAll(`[data-${n}]`)]);
+      return [
+        7,
+        (t) => {
+          const back = smooth(6, 6.7, t);
+          moves?.forEach((el, i) => {
+            const k = smooth(0.5 + i * 1.2, 1.3 + i * 1.2, t) * (1 - back);
+            set(el, 'transform', v.shift(20 * (1 - k), 0));
+            set(lits?.[i], 'opacity', smooth(0.8, 1, k));
+          });
+        },
+      ];
+    },
+  };
+
+  for (const root of document.querySelectorAll('[data-term]')) {
+    const scene = SCENES[root.getAttribute('data-term') ?? '']?.(root);
+    if (scene) play(root, ...scene);
+  }
+</script>
+
+<style>
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .front {
+    fill: var(--tone);
+  }
+
+  .side {
+    fill: color-mix(in srgb, var(--tone) 62%, var(--color-band));
+  }
+
+  .top {
+    fill: color-mix(in srgb, var(--tone) 60%, var(--color-on-band));
+  }
+
+  .plain {
+    --tone: var(--color-on-band-muted);
+  }
+
+  .stop {
+    --tone: var(--color-town-glass-near);
+  }
+
+  .lit {
+    --tone: var(--color-teal-on-band);
+  }
+
+  .first {
+    --tone: var(--color-town-lamp);
+  }
+
+  .port {
+    --tone: var(--color-key-on-band);
+  }
+
+  .cable {
+    fill: var(--color-key-on-band);
+  }
+
+  .ink {
+    fill: var(--color-band);
+    font-family: var(--font-headline);
+    font-weight: 900;
+    text-anchor: middle;
+  }
+
+  .line {
+    fill: var(--color-on-band-faint);
+  }
+
+  .frame {
+    fill: var(--color-key);
+    fill-opacity: 0.22;
+    stroke: var(--color-key-on-band);
+    stroke-width: 2;
+  }
+
+  .ring {
+    fill: none;
+    stroke: var(--color-key-on-band);
+    stroke-width: 4;
+    stroke-dasharray: 8 7;
+  }
+
+  .eye {
+    fill: var(--color-key);
+  }
+
+  .ball {
+    fill: var(--color-town-lamp);
+  }
+</style>

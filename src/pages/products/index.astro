@@ -5,6 +5,7 @@
 import PageHero from '../../components/page/PageHero.astro';
 import VisitedMarks from '../../components/route/VisitedMarks.astro';
 import Diorama from '../../components/scene/Diorama.astro';
+import PauseButton from '../../components/scene/PauseButton.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { ROUTES } from '../../lib/article-view';
 import { buildFrontPage, weekLots } from '../../lib/home';
@@ -81,9 +82,9 @@ const crumbs = [{ label: 'ホーム', href: ROUTES.home }, { label: '製品' }];
           </li>
         ))}
       </ol>
-      <button type="button" class="pause" data-scene-pause hidden>
-        動きを止める
-      </button>
+      <div class="pause">
+        <PauseButton />
+      </div>
     </div>
   </div>
 
@@ -245,8 +246,7 @@ const crumbs = [{ label: 'ホーム', href: ROUTES.home }, { label: '製品' }];
     word-break: auto-phrase;
   }
 
-  .city a:focus-visible,
-  .pause:focus-visible {
+  .city a:focus-visible {
     outline: 2px solid var(--color-key-on-band);
     outline-offset: 2px;
   }
@@ -254,13 +254,6 @@ const crumbs = [{ label: 'ホーム', href: ROUTES.home }, { label: '製品' }];
   .pause {
     position: absolute;
     inset: 0 max(var(--gutter-wide), calc((100% - var(--page-max)) / 2)) auto auto;
-    padding: var(--space-1) var(--space-3);
-    border: 1px solid var(--color-on-band-faint);
-    border-radius: var(--radius-pill);
-    background: var(--color-band);
-    color: var(--color-on-band-muted);
-    font: 400 var(--text-small) / 1.6 var(--font-body);
-    cursor: pointer;
   }
 
   .waiting {

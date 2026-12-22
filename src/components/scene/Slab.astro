@@ -1,0 +1,39 @@
+---
+// 夜の台。製品の街区（Diorama）と用語の場面（Term）が、この上に物を置く。
+import { SLAB, slabView as v } from '../../lib/slab';
+
+const slab = v.box(0, 0, -14, SLAB, SLAB, 14);
+---
+
+<path class="halo" d={v.floor(-22, -22, SLAB + 44, SLAB + 44, -14)}></path>
+<path class="side" d={slab.side}></path>
+<path class="front" d={slab.front}></path>
+<path class="top" d={slab.top}></path>
+<path class="edge" d={v.floor(4, 4, SLAB - 8, SLAB - 8)}></path>
+
+<style>
+  .halo {
+    fill: var(--color-key);
+    opacity: 0.16;
+    filter: blur(14px);
+  }
+
+  .top {
+    fill: var(--color-town-side);
+  }
+
+  .front {
+    fill: var(--color-town-roof);
+  }
+
+  .side {
+    fill: var(--color-town-wall);
+  }
+
+  .edge {
+    fill: none;
+    stroke: var(--color-town-glass-near);
+    stroke-width: 1;
+    opacity: 0.6;
+  }
+</style>

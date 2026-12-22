@@ -1,90 +1,339 @@
 ---
-// バックナンバー（/archive/）。月ごとの本数を新しい月から並べる。
+// バックナンバー（/archive/）。公開した記事を週ごとに並べ、週を追うごとに街が育つ様子を見せる。
+// 上に連載（テーマごとのまとまり）、下に月ごとの一覧への入口を置く。
 import PageHero from '../../components/page/PageHero.astro';
+import VisitedMarks from '../../components/route/VisitedMarks.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { ROUTES } from '../../lib/article-view';
+import { groupByWeek } from '../../lib/weeks';
 import { loadArchive, monthLabel } from '../../queries/archive';
+import { loadCatalog } from '../../queries/catalog';
+import { loadSeriesDirectory } from '../../queries/directory';
 import { towersOf } from '../../queries/towers';
 
 const TITLE = 'バックナンバー';
-const LEAD = '公開した記事を、月ごとにまとめています。';
+const LEAD =
+  '公開した記事を、新しい週から並べています。1本書くたびに、街に建物が1棟ふえていきます。';
+/** 街に並べる建物の数の上限（新しいものを残す） */
+const MAX_CITY = 30;
 
+const catalog = await loadCatalog();
 const months = await loadArchive();
-const towers = towersOf(months.flatMap((m) => m.items.map((i) => i.summary)));
+const items = months.flatMap((m) => m.items);
+const weeks = groupByWeek(items);
+const series = (await loadSeriesDirectory(catalog)).filter((s) => s.href);
+const oldest = items.toSorted((a, b) => a.publishedAt.getTime() - b.publishedAt.getTime());
+const md = (d: string) => `${Number(d.slice(5, 7))}.${Number(d.slice(8))}`;
+
+// 建物の高さは、記事ごとに決まった値（並びに変化を付けるだけで、意味はない）
+const heightOf = (id: string) => 20 + ([...id].reduce((n, c) => n + c.charCodeAt(0), 0) % 5) * 7;
 const crumbs = [{ label: 'ホーム', href: ROUTES.home }, { label: TITLE }];
 ---
 
 <BaseLayout title={TITLE} description={LEAD}>
-  <PageHero crumbs={crumbs} en="ARCHIVE" title={TITLE} lead={LEAD} towers={towers} />
+  <PageHero
+    crumbs={crumbs}
+    en="ARCHIVE"
+    title={TITLE}
+    lead={LEAD}
+    towers={towersOf(items.map((i) => i.summary))}
+  />
   <div class="body">
-    {months.length === 0 ? (
-      <p class="empty">記事は準備中です。</p>
-    ) : (
+    {series.length > 0 && (
+      <section id="series" aria-labelledby="series-title">
+        <h2 id="series-title">連載</h2>
+        <ul class="series">
+          {series.map((s) => (
+            <li data-series={s.id}>
+              <a href={s.href}>
+                <span class="name">{s.name}</span>
+                <span class="desc">{s.description}</span>
+                <span class="line" aria-hidden="true">
+                  {Array.from({ length: s.count }, () => (
+                    <i />
+                  ))}
+                </span>
+                <span class="count">{s.count} 回</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+    <section aria-labelledby="weeks-title">
+      <h2 id="weeks-title">週ごとの記事</h2>
+      {weeks.length === 0 && <p class="empty">記事は準備中です。</p>}
+      <ol class="weeks" data-weeks>
+        {weeks.map((w) => {
+          const city = oldest.slice(0, w.before + w.items.length).slice(-MAX_CITY);
+          return (
+            <li>
+              <div class="when">
+                <h3>
+                  <b>{md(w.from)}</b>〜{md(w.to)}
+                </h3>
+              </div>
+              <ul class="items">
+                {w.items.map((i) => (
+                  <li data-level={i.summary.entry.data.level}>
+                    <a href={i.summary.href}>
+                      <span class:list={['mark', { news: i.summary.entry.data.type === 'news' }]}>
+                        {i.summary.station ?? 'NEWS'}
+                      </span>
+                      <span class="title">{i.summary.title}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <svg
+                class="city"
+                viewBox={`0 0 ${MAX_CITY * 14} 56`}
+                preserveAspectRatio="xMaxYMax meet"
+                aria-hidden="true"
+              >
+                {city.map((c, k) => {
+                  const h = heightOf(c.id);
+                  const x = (MAX_CITY - city.length + k) * 14;
+                  const fresh = w.items.includes(c);
+                  return (
+                    <g class={fresh ? 'fresh' : 'old'} data-level={c.summary.entry.data.level}>
+                      <path class="wall" d={`M${x} ${56 - h}h12V56h-12z`} />
+                      <path class="roof" d={`M${x} ${56 - h}h12v3h-12z`} />
+                      <path
+                        class="window"
+                        d={[0, 1, 2]
+                          .filter((n) => 12 + n * 9 < h)
+                          .map(
+                            (n) =>
+                              `M${x + 3} ${64 - h + n * 9}h2v4h-2zM${x + 7} ${64 - h + n * 9}h2v4h-2z`,
+                          )
+                          .join('')}
+                      />
+                    </g>
+                  );
+                })}
+              </svg>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+    <section aria-labelledby="months-title">
+      <h2 id="months-title">月ごとに見る</h2>
       <ul class="months" data-months>
         {months.map((m) => (
           <li>
             <a href={`${ROUTES.archive}${m.year}/${m.month}/`}>
-              <span class="label">{monthLabel(m)}</span>
-              <span class="count">{m.items.length} 本</span>
+              {monthLabel(m)} <span>{m.items.length} 本</span>
             </a>
           </li>
         ))}
       </ul>
-    )}
+    </section>
   </div>
+  <VisitedMarks />
 </BaseLayout>
 
 <style>
   .body {
+    display: grid;
+    gap: var(--space-section);
     width: calc(100% - 2 * var(--gutter-wide));
     max-width: var(--page-max);
     margin-inline: auto;
     padding-block: var(--space-10) var(--space-section);
   }
 
-  .months {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
-    gap: var(--space-3);
+  h2 {
+    margin: 0 0 var(--space-4);
+    font-size: var(--text-section-ja);
+  }
+
+  ul,
+  ol {
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .months a {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--space-3);
-    padding: var(--space-4);
-    border: 1px solid var(--color-rule);
-    border-radius: var(--radius-control);
+  a {
     color: var(--color-ink);
     text-decoration: none;
   }
 
-  .months a:hover {
-    border-color: var(--color-key);
-    color: var(--color-key);
+  .series {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: var(--space-4);
   }
 
-  .label {
-    font-weight: 700;
+  .series a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2) var(--space-4);
+    align-items: center;
+    block-size: 100%;
+    box-sizing: border-box;
+    padding: var(--space-6);
+    border-radius: var(--radius-card);
+    background: var(--color-surface-soft);
+  }
+
+  .series a:hover .name,
+  .items a:hover .title,
+  .months a:hover {
+    color: var(--color-key);
+    text-decoration: underline;
+  }
+
+  .name {
+    grid-column: 1 / -1;
+    font: 900 20px / 1.4 var(--font-headline);
+  }
+
+  .desc {
+    grid-column: 1 / -1;
+    color: var(--color-ink-muted);
+    font-size: var(--text-nav);
+    word-break: auto-phrase;
+  }
+
+  /* 回の数だけ駅を並べる */
+  .line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-inline-size: 260px;
+    block-size: 14px;
+    background: linear-gradient(var(--color-key), var(--color-key)) center / 100% 3px no-repeat;
+  }
+
+  .line i {
+    inline-size: 14px;
+    block-size: 14px;
+    box-sizing: border-box;
+    border: 3px solid var(--color-key);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
   }
 
   .count {
     color: var(--color-ink-muted);
-    font: var(--text-small) var(--font-body);
-    font-variant-numeric: tabular-nums;
+    font-size: var(--text-small);
   }
 
-  .empty {
+  .weeks > li {
+    display: grid;
+    grid-template-columns: 8.5rem minmax(0, 1fr) minmax(0, 340px);
+    gap: var(--space-6);
+    padding-block: var(--space-6);
+    border-block-start: 1px solid var(--color-rule);
+  }
+
+  h3 {
     margin: 0;
     color: var(--color-ink-muted);
+    font: 400 var(--text-small) / 1 var(--font-data);
+  }
+
+  h3 b {
+    margin-inline-end: var(--space-1);
+    color: var(--color-ink);
+    font: 400 40px / 1 var(--font-display);
+  }
+
+  .items {
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+  }
+
+  .items a {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: baseline;
+    line-height: 1.6;
+  }
+
+  .mark {
+    color: var(--lv);
+    font: 400 17px / 1 var(--font-display);
+    letter-spacing: var(--tracking-display);
+  }
+
+  .mark.news {
+    color: var(--color-ink-muted);
+  }
+
+  .title {
+    font-weight: 700;
+    word-break: auto-phrase;
+  }
+
+  .city {
+    align-self: end;
+    inline-size: 100%;
+    block-size: auto;
+    border-block-end: 3px solid var(--color-ink);
+  }
+
+  /* 前からある建物は影に、その週に建った建物は灯りつきに */
+  .old {
+    opacity: 0.25;
+  }
+
+  .wall {
+    fill: var(--color-ink);
+  }
+
+  .roof {
+    fill: var(--lv);
+  }
+
+  .window {
+    fill: var(--color-town-lamp);
+  }
+
+  .months {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .months a {
+    display: block;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-pill);
+    font-weight: 700;
+  }
+
+  .months span,
+  .empty {
+    color: var(--color-ink-muted);
+    font-weight: 400;
+    font-size: var(--text-small);
+  }
+
+  @media (max-width: 860px) {
+    .weeks > li {
+      grid-template-columns: 8.5rem minmax(0, 1fr);
+    }
+
+    .city {
+      grid-column: 1 / -1;
+    }
   }
 
   @media (max-width: 700px) {
     .body {
       width: calc(100% - 2 * var(--gutter-narrow));
+    }
+
+    .weeks > li {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-3);
     }
   }
 </style>
