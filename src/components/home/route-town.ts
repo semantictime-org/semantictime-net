@@ -39,6 +39,7 @@ const WARM = ['#ffd68a', '#ffc15e', '#ffe7b8'];
 const DARK_GLASS = '#3a4675';
 const LAMP = '#ffc66b';
 const FRAME_MS = 1000 / 62; // 速い画面でも 60 コマまで
+const NARROW_VIEW = 24; // 狭い画面に映す街の幅
 const TRIP = 26; // 電車が端まで行く秒数
 
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
@@ -416,10 +417,14 @@ export function start(root: HTMLElement, hero: HTMLElement) {
     camera.updateProjectionMatrix();
   };
   const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
-  let follow = firstX + 4;
+  // 狭い画面で見ている所。指かボタンで動かしたら、電車を追うのをやめて選んだ所（chosen）に留まる
+  const minX = firstX + 4;
+  const maxX = Math.max(minX, (stops.at(-1)?.pos.x ?? firstX) - 10);
+  let follow = minX;
+  let chosen: number | undefined;
   const view = (k: number) => {
     // 広い画面は街の全体、狭い画面は電車を追う
-    const wide = narrow ? 24 : Math.max(layout.width + 8, 41 * camera.aspect);
+    const wide = narrow ? NARROW_VIEW : Math.max(layout.width + 8, 41 * camera.aspect);
     const x = narrow ? follow + 3 : 0;
     const y = narrow ? 1.2 : lerp(2, 9.2, k);
     const dist = wide / camera.aspect / 2 / Math.tan((camera.fov * Math.PI) / 360);
@@ -457,7 +462,8 @@ export function start(root: HTMLElement, hero: HTMLElement) {
       k.g.scale.setScalar(Math.max(0.001, ease(clamp((t - 0.2 - i * 0.09) / 0.4)))),
     );
     drive(Math.max(0, t - 2.4));
-    follow += (Math.max(firstX + 4, trainX) - follow) * 0.04;
+    follow +=
+      chosen === undefined ? (Math.max(minX, trainX) - follow) * 0.04 : (chosen - follow) * 0.16;
     pointer.sx += (pointer.x - pointer.sx) * 0.05;
     pointer.sy += (pointer.y - pointer.sy) * 0.05;
     view(ease(clamp((t - 0.7) / 1.7)));
@@ -494,6 +500,52 @@ export function start(root: HTMLElement, hero: HTMLElement) {
         pointer.y = ((e.clientY - hero.getBoundingClientRect().top) / H) * 2 - 1;
       });
   }
+
+  // ---- 狭い画面で、街を横に動かす（縦の動きはページの送りに残す。CSS の touch-action） ----
+  const [back, next] = root.querySelectorAll<HTMLButtonElement>('[data-town-move]');
+  const move = (x: number, now = false) => {
+    chosen = Math.min(maxX, Math.max(minX, x));
+    if (back) back.disabled = chosen <= minX;
+    if (next) next.disabled = chosen >= maxX;
+    if (now || paused) follow = chosen;
+    if (paused) draw();
+  };
+  back?.addEventListener('click', () => move((chosen ?? follow) - NARROW_VIEW / 2));
+  next?.addEventListener('click', () => move((chosen ?? follow) + NARROW_VIEW / 2));
+  let drag: { id: number; x: number; from: number; last: number; speed: number } | undefined;
+  let dragged = false;
+  root.addEventListener('pointerdown', (e) => {
+    dragged = false;
+    if (narrow && e.isPrimary)
+      drag = { id: e.pointerId, x: e.clientX, from: follow, last: e.clientX, speed: 0 };
+  });
+  root.addEventListener('pointermove', (e) => {
+    if (drag?.id !== e.pointerId) return;
+    if (!dragged && Math.abs(e.clientX - drag.x) < 8) return;
+    if (!dragged) root.setPointerCapture(e.pointerId);
+    dragged = true;
+    drag.speed = lerp(drag.speed, e.clientX - drag.last, 0.5);
+    drag.last = e.clientX;
+    move(drag.from - ((e.clientX - drag.x) / W) * NARROW_VIEW, true);
+  });
+  const drop = (e: PointerEvent) => {
+    if (drag?.id !== e.pointerId) return;
+    if (dragged) move(follow - ((drag.speed * 2) / W) * NARROW_VIEW); // はじいた勢いで少し進む
+    drag = undefined;
+  };
+  root.addEventListener('pointerup', drop);
+  root.addEventListener('pointercancel', drop);
+  root.addEventListener('dragstart', (e) => e.preventDefault());
+  // 動かし終わりに指の下の駅が開かないようにする
+  root.addEventListener(
+    'click',
+    (e) => {
+      if (dragged && e.detail > 0) e.preventDefault();
+      dragged = false;
+    },
+    true,
+  );
+
   resize();
   new ResizeObserver(() => {
     resize();

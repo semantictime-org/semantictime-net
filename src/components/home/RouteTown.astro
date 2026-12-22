@@ -61,6 +61,14 @@ const laneOf = (lane: string) => Math.max(lanes.indexOf(lane), 0);
   <button class="pause" type="button" data-town-pause hidden>
     動きを止める
   </button>
+  <div class="move">
+    <button type="button" data-town-move aria-label="前の駅を見る" disabled>
+      ‹
+    </button>
+    <button type="button" data-town-move aria-label="先の駅を見る">
+      ›
+    </button>
+  </div>
 </div>
 
 <script>
@@ -141,11 +149,17 @@ const laneOf = (lane: string) => Math.max(lanes.indexOf(lane), 0);
     cursor: pointer;
   }
 
-  /* 狭い画面では、街を文字の下に置く */
+  .move {
+    display: none;
+  }
+
+  /* 狭い画面では、街を文字の下に置く。駅が入りきらないので、横に動かせるようにする */
   @media (max-width: 700px) {
     .town {
       inset: auto 0 0;
       height: 330px;
+      touch-action: pan-y;
+      user-select: none;
     }
 
     .town::after {
@@ -159,6 +173,30 @@ const laneOf = (lane: string) => Math.max(lanes.indexOf(lane), 0);
 
     .pause {
       inset: auto auto var(--space-4) var(--gutter-narrow);
+    }
+
+    .move {
+      position: absolute;
+      inset: var(--space-4) var(--gutter-narrow) auto auto;
+      display: flex;
+      gap: var(--space-2);
+    }
+
+    .move button {
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--color-on-band-faint);
+      border-radius: var(--radius-pill);
+      background: var(--color-band);
+      color: var(--color-on-band);
+      font: 700 24px / 1 var(--font-body);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .move button:disabled {
+      opacity: 0.4;
+      cursor: default;
     }
 
     .count span,
