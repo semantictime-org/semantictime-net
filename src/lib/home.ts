@@ -138,6 +138,21 @@ export const changeFlow = (input: {
   };
 };
 
+/** 1 週間の変更を製品ごとに数える（WeekTown の建物）。products の順に、変更のある製品だけ */
+export const weekLots = (
+  changes: readonly {
+    readonly product: { readonly id: string };
+    readonly action?: string | undefined;
+  }[],
+  products: readonly { readonly id: string; readonly name: string }[],
+) =>
+  products.flatMap(({ id, name }) => {
+    const own = changes.filter((c) => c.product.id === id);
+    return own.length === 0
+      ? []
+      : [{ id, name, count: own.length, actions: own.filter((c) => c.action).length }];
+  });
+
 export interface LevelStep<T extends Dated> {
   readonly level: Level;
   /** 読む順（reading-order.ts の順。ない記事はその後に公開日の古い順、同じ日は駅名の順） */
