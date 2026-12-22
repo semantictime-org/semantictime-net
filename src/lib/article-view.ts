@@ -60,7 +60,6 @@ export const ROUTES = {
   products: '/products/',
   levels: '/level/',
   glossary: '/series/ai-glossary/',
-  series: '/series/',
   about: '/about/',
   method: '/about/method/',
   report: '/about/report/',

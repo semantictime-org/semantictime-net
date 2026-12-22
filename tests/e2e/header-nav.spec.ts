@@ -18,8 +18,7 @@ test('ヘッダーのナビは、学ぶ順・製品・用語・ニュース・�
 test('連載とバックナンバーへは、フッターから行ける', async ({ page }) => {
   await page.goto('/');
   const find = page.getByRole('navigation', { name: '探す' });
-  await expect(find.getByRole('link', { name: '連載' })).toHaveAttribute('href', '/series/');
-  await expect(find.getByRole('link', { name: 'バックナンバー' })).toHaveAttribute(
+  await expect(find.getByRole('link', { name: '連載とバックナンバー' })).toHaveAttribute(
     'href',
     '/archive/',
   );

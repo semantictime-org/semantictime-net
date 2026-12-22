@@ -41,12 +41,12 @@ test('製品の街区は勝手に動き、「動きを止める」で止まる�
   expect(await frame()).toBeNull();
 });
 
-test('連載の一覧は説明と回数を出し、公開済みの回がある連載だけリンクする', async ({ page }) => {
-  await page.goto('/series/');
-  await expect(page.locator('h1')).toHaveText('連載');
-  await expect(page.getByRole('link', { name: /はじめての Claude Code/ })).toHaveAttribute(
-    'href',
-    '/series/claude-code-first-steps/',
-  );
-  await expect(page.locator('[data-series="ai-glossary"]')).toContainText('準備中');
+test('連載は、バックナンバーの上に説明と回数を出す（公開済みの回がある連載だけ）', async ({
+  page,
+}) => {
+  await page.goto('/archive/');
+  const first = page.locator('[data-series="claude-code-first-steps"]');
+  await expect(first.getByRole('link')).toHaveAttribute('href', '/series/claude-code-first-steps/');
+  await expect(first).toContainText('2 回');
+  await expect(page.locator('[data-series="ai-glossary"]')).toHaveCount(0);
 });

@@ -1,0 +1,24 @@
+---
+// 場面の「動きを止める」。同じ [data-scenes] の中の場面をまとめて止める（play.ts）。置き場所は呼び出し側で決める。
+---
+
+<button type="button" class="pause" data-scene-pause hidden>
+  動きを止める
+</button>
+
+<style>
+  .pause {
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--color-on-band-faint);
+    border-radius: var(--radius-pill);
+    background: var(--color-band);
+    color: var(--color-on-band-muted);
+    font: 400 var(--text-small) / 1.6 var(--font-body);
+    cursor: pointer;
+  }
+
+  .pause:focus-visible {
+    outline: 2px solid var(--color-key-on-band);
+    outline-offset: 2px;
+  }
+</style>

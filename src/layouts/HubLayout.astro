@@ -3,12 +3,16 @@
 import ArticleRow from '../components/article/ArticleRow.astro';
 import PageHero from '../components/page/PageHero.astro';
 import BaseLayout from './BaseLayout.astro';
-import type { Crumb } from '../lib/article-view';
+import { LEVEL_LABEL, type Crumb } from '../lib/article-view';
 import type { SeoArticle } from '../lib/seo';
-import type { ArticleSummary } from '../queries/catalog';
-import { towersOf } from '../queries/towers';
+import { loadCatalog, type ArticleSummary } from '../queries/catalog';
+import { loadPlanned } from '../queries/planned';
+import Diorama from '../components/scene/Diorama.astro';
+import { guideRoad } from '../queries/road';
 
 interface Props {
+  /** 製品の ID。冒頭に、その製品の街区を置く */
+  productId: string;
   crumbs: readonly Crumb[];
   en: string;
   title: string;
@@ -23,6 +27,7 @@ interface Props {
 }
 
 const {
+  productId,
   crumbs,
   en,
   title,
@@ -35,18 +40,20 @@ const {
   gaFeatureCount,
   article,
 } = Astro.props;
+const catalog = await loadCatalog();
+const name = catalog.productById.get(productId)?.data.name;
+const planned = (await loadPlanned(catalog)).filter((p) => p.productName === name);
 ---
 
 <BaseLayout title={title} description={lead} article={article} crumbs={crumbs}>
-  <PageHero
-    crumbs={crumbs}
-    en={en}
-    title={title}
-    lead={lead}
-    watermark={watermark}
-    indexed
-    towers={towersOf(sections.flatMap((s) => s.articles))}
-  >
+  <PageHero crumbs={crumbs} en={en} title={title} lead={lead} watermark={watermark} indexed>
+    <Diorama
+      slot="art"
+      product={productId}
+      articles={guideRoad(sections.flatMap((s) => s.articles)).flatMap((s) =>
+        s.items.map((i) => ({ href: i.a.href, level: s.level })),
+      )}
+    />
     <ul class="stats" slot="facts">
       {stats.map((s) => (
         <li>
@@ -87,6 +94,19 @@ const {
             ))
           )}
         </section>
+        {planned.length > 0 && (
+          <section aria-labelledby="planned-title" data-pagefind-ignore>
+            <h2 id="planned-title">これから書く記事</h2>
+            <ul class="planned">
+              {planned.map((p) => (
+                <li data-level={p.level}>
+                  <span class="level">{LEVEL_LABEL[p.level]}</span>
+                  {p.title}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
       {features.length + gaFeatureCount > 0 && (
         <aside class="features" aria-labelledby="features-title">
@@ -165,6 +185,32 @@ const {
     padding-block-end: var(--space-2);
     border-block-end: 2px solid var(--color-ink);
     font-size: var(--text-nav);
+  }
+
+  /* 予定の駅：点線の丸（路線図の「予定の駅」と同じ） */
+  .planned {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--color-ink-muted);
+  }
+
+  .planned li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: baseline;
+  }
+
+  .level {
+    padding: 0 var(--space-3);
+    border: 2px dashed var(--lv);
+    border-radius: var(--radius-pill);
+    color: var(--lv);
+    font-size: var(--text-small);
+    font-weight: 700;
   }
 
   .notes {

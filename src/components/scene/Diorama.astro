@@ -1,8 +1,9 @@
 ---
 // 製品の街区：夜の台の上で、その製品を使うと起きることが動く。奥の建物は 1 棟が記事 1 本で、読むと灯りがともる。
 // 場面を描いていない製品は、建物だけを見せる。中身は横の文にあるので、読み上げからは隠す。
-import { isoView } from '../../lib/iso';
+import { SLAB_VIEWBOX, slabView as v } from '../../lib/slab';
 import type { Level } from '../../lib/taxonomy';
+import Slab from './Slab.astro';
 
 interface Props {
   product: string;
@@ -10,9 +11,6 @@ interface Props {
 }
 
 const { product, articles } = Astro.props;
-const v = isoView([0.866, 0.44], [-0.866, 0.44], [210, 96]);
-const SIZE = 200;
-const slab = v.box(0, 0, -14, SIZE, SIZE, 14);
 
 // 記事の建物は、左奥の辺に沿って奥から並べる
 const HEIGHTS = [96, 66, 82, 54, 74, 60];
@@ -48,16 +46,12 @@ const TREES = [
 
 <svg
   class="diorama"
-  viewBox="22 2 376 304"
+  viewBox={SLAB_VIEWBOX}
   aria-hidden="true"
   data-diorama={product}
   data-pagefind-ignore
 >
-  <path class="halo" d={v.floor(-22, -22, SIZE + 44, SIZE + 44, -14)} />
-  <path class="slab-side" d={slab.side} />
-  <path class="slab-front" d={slab.front} />
-  <path class="slab-top" d={slab.top} />
-  <path class="edge" d={v.floor(4, 4, SIZE - 8, SIZE - 8)} />
+  <Slab />
 
   {towers.map((t) => (
     <g class="tower" data-level={t.level} data-stop-href={t.href}>
@@ -292,31 +286,6 @@ const TREES = [
     width: 100%;
     height: auto;
     overflow: visible;
-  }
-
-  .halo {
-    fill: var(--color-key);
-    opacity: 0.16;
-    filter: blur(14px);
-  }
-
-  .slab-top {
-    fill: var(--color-town-side);
-  }
-
-  .slab-front {
-    fill: var(--color-town-roof);
-  }
-
-  .slab-side {
-    fill: var(--color-town-wall);
-  }
-
-  .edge {
-    fill: none;
-    stroke: var(--color-town-glass-near);
-    stroke-width: 1;
-    opacity: 0.6;
   }
 
   .tower {

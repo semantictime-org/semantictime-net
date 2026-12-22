@@ -4,9 +4,14 @@ import type { GetStaticPaths } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import ArticleRow from '../../components/article/ArticleRow.astro';
 import PageHero from '../../components/page/PageHero.astro';
+import VisitedMarks from '../../components/route/VisitedMarks.astro';
+import PauseButton from '../../components/scene/PauseButton.astro';
+import Term from '../../components/scene/Term.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { ROUTES } from '../../lib/article-view';
+import { hasTermScene, termOf } from '../../lib/terms';
 import { loadCatalog, type ArticleSummary } from '../../queries/catalog';
+import { guideRoad } from '../../queries/road';
 
 export const getStaticPaths = (async () => {
   const [series, catalog] = await Promise.all([getCollection('series'), loadCatalog()]);
@@ -28,34 +33,157 @@ interface Props {
 }
 
 const { series, episodes } = Astro.props;
+// 用語の連載は、言葉ごとの動く場面で見せる。並びは学ぶ順（回の番号は、書いた順なので出さない）
+const terms = episodes.every((e) => hasTermScene(e.summary.id))
+  ? guideRoad(episodes.map((e) => e.summary)).flatMap((s) =>
+      s.items.map((i) => ({ ...termOf(i.a.title), a: i.a, level: s.level })),
+    )
+  : [];
 const crumbs = [
   { label: 'ホーム', href: ROUTES.home },
-  { label: '連載' },
+  { label: '連載', href: `${ROUTES.archive}#series` },
   { label: series.data.name },
 ];
 ---
 
 <BaseLayout title={series.data.name} description={series.data.description}>
-  <PageHero
-    crumbs={crumbs}
-    en="SERIES"
-    title={series.data.name}
-    lead={series.data.description}
-    towers={episodes.map((e) => ({ href: e.summary.href, level: e.summary.entry.data.level }))}
-  />
-  <div class="body">
-    <ol class="list" data-series-list>
-      {episodes.map((e) => (
-        <li>
-          <span class="no">第 {e.no} 回</span>
-          <ArticleRow article={e.summary} route />
-        </li>
-      ))}
-    </ol>
-  </div>
+  {terms.length > 0 ? (
+    <div data-scenes>
+      <PageHero
+        crumbs={crumbs}
+        en="WORDS"
+        title={series.data.name}
+        lead={series.data.description}
+        split
+      />
+      <div class="night">
+        <ol class="terms" data-terms>
+          {terms.map((t) => (
+            <li>
+              <a href={t.a.href} data-level={t.level} data-stop-href={t.a.href}>
+                <Term name={t.a.id.split('/')[1] ?? ''} />
+                <h2>
+                  {/* 長いカタカナ語は、語の切れ目でだけ折る */}
+                  {t.word.split(/(?=ウィンドウ)/).map((part) => (
+                    <>
+                      {part}
+                      <wbr />
+                    </>
+                  ))}
+                </h2>
+                <p>{t.meaning}</p>
+              </a>
+            </li>
+          ))}
+        </ol>
+        <div class="pause">
+          <PauseButton />
+        </div>
+      </div>
+      <VisitedMarks />
+    </div>
+  ) : (
+    <>
+      <PageHero
+        crumbs={crumbs}
+        en="SERIES"
+        title={series.data.name}
+        lead={series.data.description}
+        towers={episodes.map((e) => ({ href: e.summary.href, level: e.summary.entry.data.level }))}
+      />
+      <div class="body">
+        <ol class="list" data-series-list>
+          {episodes.map((e) => (
+            <li>
+              <span class="no">第 {e.no} 回</span>
+              <ArticleRow article={e.summary} route />
+            </li>
+          ))}
+        </ol>
+      </div>
+    </>
+  )}
 </BaseLayout>
 
 <style>
+  .night {
+    position: relative;
+    overflow: hidden;
+    padding-block-end: var(--space-section);
+    background: var(--color-band);
+    color: var(--color-on-band);
+  }
+
+  .pause {
+    position: absolute;
+    inset: 0 max(var(--gutter-wide), calc((100% - var(--page-max)) / 2)) auto auto;
+  }
+
+  .terms {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+    gap: var(--space-10) var(--space-section);
+    width: calc(100% - 2 * var(--gutter-wide));
+    max-width: var(--page-max);
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+  }
+
+  .terms a {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
+    column-gap: var(--space-4);
+    align-content: center;
+    color: var(--color-on-band);
+    text-decoration: none;
+  }
+
+  .terms :global(svg) {
+    grid-row: 1 / span 2;
+  }
+
+  .terms h2 {
+    align-self: end;
+    margin: 0;
+    font-size: 26px;
+    line-height: 1.35;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  .terms h2::after {
+    margin-inline-start: var(--space-2);
+    color: var(--color-key-on-band);
+    content: '→';
+  }
+
+  .terms p {
+    margin: var(--space-2) 0 0;
+    color: var(--color-on-band-muted);
+    word-break: auto-phrase;
+  }
+
+  .terms a:hover h2 {
+    color: var(--color-key-on-band);
+  }
+
+  .terms a:focus-visible {
+    outline: 2px solid var(--color-key-on-band);
+    outline-offset: 2px;
+  }
+
+  /* 読んだ言葉は、題の前に灯りをともす */
+  .terms a:global(.visited) h2::before {
+    display: inline-block;
+    inline-size: 12px;
+    block-size: 12px;
+    margin-inline-end: var(--space-2);
+    border-radius: var(--radius-pill);
+    background: var(--color-town-lamp);
+    content: '';
+  }
+
   .body {
     width: calc(100% - 2 * var(--gutter-wide));
     max-width: var(--page-max);
@@ -83,6 +211,19 @@ const crumbs = [
   }
 
   @media (max-width: 700px) {
+    .terms {
+      width: calc(100% - 2 * var(--gutter-narrow));
+      padding-block-start: var(--space-10);
+    }
+
+    .terms h2 {
+      font-size: 21px;
+    }
+
+    .pause {
+      inset-inline-end: var(--gutter-narrow);
+    }
+
     .body {
       width: calc(100% - 2 * var(--gutter-narrow));
     }
