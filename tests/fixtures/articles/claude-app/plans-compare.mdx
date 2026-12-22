@@ -17,7 +17,11 @@ owner: shizukukai
 aiAssisted: draft
 ---
 
+import Decode from '../../../../src/components/mdx/Decode.astro';
+import Keys from '../../../../src/components/mdx/Keys.astro';
 import Model from '../../../../src/components/mdx/Model.astro';
+import Quiz from '../../../../src/components/mdx/Quiz.astro';
+import Share from '../../../../src/components/mdx/Share.astro';
 import Summary from '../../../../src/components/mdx/Summary.astro';
 
 ## 要点
@@ -61,3 +65,35 @@ import Summary from '../../../../src/components/mdx/Summary.astro';
 3. **対象の外** Bash のコマンドで書き換えたファイルは、この設定の対象（matcher）に合わないので、整わないまま通ります。
 
 </Model>
+
+## 絵の要点
+
+<Keys pictures="token-cut, token-models, token-decides">
+
+1. **まとまりで数える** 1つめの説明です。
+2. **モデルで変わる** 2つめの説明です。
+3. **この数で決まる** 3つめの説明です。
+
+</Keys>
+
+<Share unit="トークン" total="合計" caption="テスト用の値">
+
+- **大きいもの** 9,000 ほとんどを占める
+- **小さいもの** 1,000 少しだけ
+
+</Share>
+
+<Decode>
+
+- **「上限に達しました」** 一度に扱える量を超えました。
+
+</Decode>
+
+## 確かめる
+
+<Quiz>
+
+1. **同じ数になりますか。** いいえ。数え方が違います。
+2. **もう使われていますか。** はい。はじめから入っています。
+
+</Quiz>

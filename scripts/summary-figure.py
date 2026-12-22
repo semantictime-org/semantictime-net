@@ -242,36 +242,6 @@ def what_is_mcp(p):
     note(p, 834, 486, 330, 150, '⚠ 入れる前に', ['作った人と、与える権限を', '確かめる'])
 
 
-def what_is_token(p):
-    heading(p, 'トークンとは？', 'AI が文章を読み書きするときの数え方の単位')
-
-    # 左：文字数とは一致しない（区切った数がトークン数）
-    panel(p, 36, 110, 540, 360, '文字数とは一致しない', '区切り方は会社・モデルごとに違う')
-    p.box(64, 204, 484, 56, INK, '#ffffff', 2.5)
-    p.text(306, 241, '文章（送った文字の並び）', 'node', 'middle')
-    p.arrow(110, 266, 110, 318, KEY, 3)
-    p.text(132, 300, 'トークナイザーが細かく区切る', 'small', color=MUTED)
-    x = 64
-    for w in [58, 42, 74, 50, 38, 66, 54, 46]:
-        p.box(x, 326, w, 46, KEY, TINT, 2, 8)
-        x += w + 8
-    p.text(306, 426, 'この区切りの数 ＝ トークン数', 'node', 'middle', KEY)
-
-    # 右：トークンで決まるもの
-    panel(p, 604, 110, 560, 360, 'トークンで決まるもの')
-    rows = [('料金', '入力と出力のトークン数（API）'),
-            ('一度に扱える量', 'コンテキストウィンドウの広さ'),
-            ('使える速さ', '1分あたりに使える量')]
-    for i, (a, b) in enumerate(rows):
-        card(p, 628, 168 + i * 96, 512, 88, a, [b], muted_lines=True)
-
-    # 下：日本語は数えて確かめる・文章以外も数える
-    p.text(40, 530, '日本語は？', 'head')
-    p.text(40, 566, '公式の目安なし', 'small', color=MUTED)
-    card(p, 230, 486, 560, 150, '実際の文章で数えて確かめる', ['Anthropic：トークンを数える API', 'Google：count_tokens'], key=True)
-    card(p, 814, 486, 350, 150, '文章以外も数える', ['画像・音声・動画も', 'トークンに換算する'])
-
-
 def claude_md(p):
     heading(p, 'CLAUDE.md とは？', 'Claude Code が作業を始めるたびに読む指示')
 
@@ -408,7 +378,6 @@ FIGURES = {
     'what-is-agent': what_is_agent,
     'what-is-context-window': what_is_context_window,
     'what-is-mcp': what_is_mcp,
-    'what-is-token': what_is_token,
     'claude-md': claude_md,
     'hooks-format': hooks_format,
     'install-and-first-task': install_and_first_task,

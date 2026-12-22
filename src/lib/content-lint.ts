@@ -23,6 +23,10 @@ export const ALLOWED_COMPONENTS: readonly string[] = [
   'File',
   'Model',
   'Screen',
+  'Keys',
+  'Share',
+  'Decode',
+  'Quiz',
 ];
 
 export interface LintTarget {
