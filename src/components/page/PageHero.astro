@@ -2,6 +2,7 @@
 // ページ冒頭の黒い帯（DESIGN.md の Layout）：パンくず → 英字 → 題 → 説明。右下に巨大な薄い透かし。
 // 右の欄（検証票など）は slot="side" で渡す。
 import Breadcrumbs from '../nav/Breadcrumbs.astro';
+import Skyline, { type Tower } from './Skyline.astro';
 import type { Crumb } from '../../lib/article-view';
 
 interface Props {
@@ -15,13 +16,27 @@ interface Props {
   indexed?: boolean;
   /** 記事の冒頭：英字を小さくし、題と検証票を早く見せる */
   compact?: boolean;
+  /** 右に置く夜の街並み。1 棟が記事 1 本（一覧のページだけ） */
+  towers?: readonly Tower[] | undefined;
 }
 
-const { crumbs, en, title, lead, watermark, indexed = false, compact = false } = Astro.props;
+const {
+  crumbs,
+  en,
+  title,
+  lead,
+  watermark,
+  indexed = false,
+  compact = false,
+  towers = [],
+} = Astro.props;
 const hasSide = Astro.slots.has('side');
 ---
 
-<header class:list={['hero', { compact }]} data-watermark={compact ? undefined : watermark}>
+<header
+  class:list={['hero', { compact, 'has-scene': towers.length > 0 }]}
+  data-watermark={compact || towers.length > 0 ? undefined : watermark}
+>
   <div class:list={['inner', { 'with-side': hasSide }]}>
     <div class="main">
       <Breadcrumbs items={crumbs} />
@@ -43,6 +58,11 @@ const hasSide = Astro.slots.has('side');
       </div>
     )}
   </div>
+  {towers.length > 0 && (
+    <div class="scene">
+      <Skyline towers={towers} />
+    </div>
+  )}
 </header>
 
 <style>
@@ -84,6 +104,26 @@ const hasSide = Astro.slots.has('side');
 
   .main {
     min-width: 0;
+  }
+
+  /* 街並みは題の右、帯の下の端に立てる。題と重なる幅では出さない */
+  .scene {
+    position: absolute;
+    inset: auto max(0px, calc((100% - var(--page-max)) / 2 - var(--gutter-wide))) 0 auto;
+    z-index: -1;
+    width: min(54%, 660px);
+  }
+
+  @media (min-width: 861px) {
+    .has-scene .main {
+      max-width: 46%;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .scene {
+      display: none;
+    }
   }
 
   .en {

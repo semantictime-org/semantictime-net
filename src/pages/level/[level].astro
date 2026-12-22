@@ -43,7 +43,13 @@ const crumbs = [{ label: 'ホーム', href: ROUTES.home }, { label: LEVEL_LABEL[
 ---
 
 <BaseLayout title={title} description={lead}>
-  <PageHero crumbs={crumbs} en="LEVEL" title={title} lead={lead} />
+  <PageHero
+    crumbs={crumbs}
+    en="LEVEL"
+    title={title}
+    lead={lead}
+    towers={articles.map((a) => ({ href: a.href, level }))}
+  />
   <div class="body">
     <ol class="list" data-level-list>
       {articles.map((a) => (

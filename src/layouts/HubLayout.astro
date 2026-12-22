@@ -6,6 +6,7 @@ import BaseLayout from './BaseLayout.astro';
 import type { Crumb } from '../lib/article-view';
 import type { SeoArticle } from '../lib/seo';
 import type { ArticleSummary } from '../queries/catalog';
+import { towersOf } from '../queries/towers';
 
 interface Props {
   crumbs: readonly Crumb[];
@@ -37,7 +38,15 @@ const {
 ---
 
 <BaseLayout title={title} description={lead} article={article} crumbs={crumbs}>
-  <PageHero crumbs={crumbs} en={en} title={title} lead={lead} watermark={watermark} indexed>
+  <PageHero
+    crumbs={crumbs}
+    en={en}
+    title={title}
+    lead={lead}
+    watermark={watermark}
+    indexed
+    towers={towersOf(sections.flatMap((s) => s.articles))}
+  >
     <ul class="stats" slot="facts">
       {stats.map((s) => (
         <li>

@@ -6,17 +6,20 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { ROUTES } from '../../lib/article-view';
 import { loadCatalog } from '../../queries/catalog';
 import { productDirectory } from '../../queries/directory';
+import { towersOf } from '../../queries/towers';
 
 const TITLE = '製品から探す';
 const LEAD =
   '各社の AI 製品を、同じ扱いで並べています。記事のある製品から、使い方と現行仕様をたどれます。';
 
-const groups = productDirectory(await loadCatalog());
+const catalog = await loadCatalog();
+const groups = productDirectory(catalog);
+const towers = towersOf(catalog.summaryById.values());
 const crumbs = [{ label: 'ホーム', href: ROUTES.home }, { label: '製品' }];
 ---
 
 <BaseLayout title={TITLE} description={LEAD}>
-  <PageHero crumbs={crumbs} en="PRODUCTS" title={TITLE} lead={LEAD} />
+  <PageHero crumbs={crumbs} en="PRODUCTS" title={TITLE} lead={LEAD} towers={towers} />
   <div class="body">
     {groups.map((g) => (
       <section
