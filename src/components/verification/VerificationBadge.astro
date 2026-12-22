@@ -39,8 +39,7 @@ const { record, versions, aiAssisted, historyHref, wide = false } = Astro.props;
   )}
   {record.upstream && (
     <p class="upstream">
-      公式の変更 <span class="mono">{record.upstream.checkedAt}</span> に確認
-      <br />
+      公式の変更 <span class="mono">{record.upstream.checkedAt}</span> に確認 <br />
       <strong class={record.upstream.tone}>{record.upstream.summary}</strong>
     </p>
   )}
@@ -137,12 +136,12 @@ const { record, versions, aiAssisted, historyHref, wide = false } = Astro.props;
     margin-block-start: var(--space-1);
   }
 
-  /* 横長の票：左に日付、右に版・AI の使用・次の見直し・履歴を積む */
+  /* 横長の票：左に日付と AI の使用、右に版・公式の変更・次の見直しと履歴を積む */
   @media (min-width: 861px) {
     .wide {
       display: grid;
       grid-template-columns: auto minmax(0, 1fr);
-      gap: 0 var(--space-6);
+      gap: 0 var(--space-4);
       margin-block-start: var(--space-3);
       padding: var(--space-3) var(--space-6);
     }
@@ -150,20 +149,33 @@ const { record, versions, aiAssisted, historyHref, wide = false } = Astro.props;
     .wide .head {
       grid-column: 1;
       justify-content: start;
+      align-self: end;
     }
 
     .wide .date {
-      grid-row: 2 / span 3;
+      grid-row: 2;
       margin-block: var(--space-2) 0;
     }
 
-    .wide > p:not(.date) {
+    .wide .ai {
+      grid-area: 3 / 1;
+    }
+
+    .wide > p:not(.date, .ai) {
       grid-column: 2;
       margin: 0;
-      padding: 0 0 0 var(--space-6);
+      padding: 0 0 0 var(--space-4);
       border-block-start: 0;
       border-inline-start: 1px dashed var(--color-rule);
       line-height: 1.7;
+    }
+
+    /* 場面のぶん帯が高くなるので、版と環境、次の見直しと履歴は、それぞれ 1 行に並べる */
+    .wide .versions,
+    .wide .details {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 var(--space-3);
     }
   }
 
@@ -186,6 +198,43 @@ const { record, versions, aiAssisted, historyHref, wide = false } = Astro.props;
     /* 次回の見直しと履歴へのリンクは、狭い画面では出さない（同じものが本文の最後の「検証の履歴」にある） */
     .details {
       display: none;
+    }
+
+    /* 冒頭に場面のある記事は、AI の使用を日付の横に置いて、1 行減らす（入らなければ折り返す） */
+    .wide {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 var(--space-3);
+      align-items: end;
+    }
+
+    .wide .head,
+    .wide .versions,
+    .wide .upstream {
+      inline-size: 100%;
+    }
+
+    .wide .upstream br {
+      display: none;
+    }
+
+    .wide .ai {
+      order: -1;
+      margin-block-end: var(--space-1);
+    }
+
+    .wide .head {
+      order: -3;
+    }
+
+    .wide .date {
+      order: -2;
+    }
+
+    .wide .ai + p {
+      margin-block-start: var(--space-1);
+      padding-block-start: var(--space-1);
+      line-height: 1.7;
     }
 
     /* 版と環境は、入るなら1行に並べる（入らなければ折り返す） */

@@ -109,3 +109,34 @@ export const portsAt = (t: number) => {
   });
   return { tools, count: tools.filter((d) => d.docked > 0.95).length };
 };
+
+// ---- Hooks：書き換えたファイルが門を通るたび、頼まなくても行がそろう ----
+export const FILES = ['Edit', 'Write', 'Edit', 'Edit'] as const;
+export const TIDY = { gate: 330, step: 128, width: 78, period: 10.4, still: 7.2 } as const;
+
+export const tidyAt = (t: number) => {
+  const files = FILES.map((_, i) => {
+    const x = 640 + i * TIDY.step - t * 118;
+    return { x, tidy: smooth(8, -8, x + TIDY.width / 2 - TIDY.gate) };
+  });
+  return { files, count: files.filter((f) => f.tidy > 0.5).length };
+};
+
+// ---- Claude 101：伝えることが 1 つ増えるたび、できあがる資料の、推測だった所が決まっていく ----
+export const PARTS = ['状況', 'タスク', 'ルール'] as const;
+export const ASK = { period: 9.5, still: 6.5 } as const;
+
+export const askAt = (t: number) => {
+  const back = smooth(ASK.period - 1, ASK.period - 0.2, t);
+  const parts = PARTS.map((_, i) => {
+    const start = 0.7 + i * 1.6;
+    return {
+      /** 載った度合い（0：上に浮いている、1：積み重なった） */
+      placed: smooth(start, start + 0.6, t) * (1 - back),
+      /** 資料の側が決まった度合い */
+      clear: smooth(start + 0.7, start + 1.2, t) * (1 - back),
+    };
+  });
+  const told = parts.filter((k) => k.clear > 0.5).length;
+  return { parts, told, guessed: PARTS.length - told };
+};

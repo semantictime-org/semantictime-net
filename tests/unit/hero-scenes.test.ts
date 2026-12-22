@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ASK,
+  askAt,
   PAGES,
   pagesAt,
   PORT,
@@ -7,6 +9,9 @@ import {
   ROAM,
   roamAt,
   ROUTE,
+  PARTS,
+  TIDY,
+  tidyAt,
   TOOLS,
   WINDOW,
 } from '../../src/lib/hero-scenes';
@@ -59,5 +64,26 @@ describe('portsAt（同じ口につながる道具）', () => {
     const { tools, count } = portsAt(PORT.still);
     expect(count).toBe(TOOLS.length);
     expect(tools.every((d) => d.lit === 1)).toBe(true);
+  });
+});
+
+describe('tidyAt（門を通ると整うファイル）', () => {
+  it('門の手前では乱れたまま、通ったあとは必ず整う', () => {
+    for (const t of times(TIDY.period))
+      for (const f of tidyAt(t).files) {
+        const middle = f.x + TIDY.width / 2;
+        if (middle > TIDY.gate + 8) expect(f.tidy).toBe(0);
+        if (middle < TIDY.gate - 8) expect(f.tidy).toBe(1);
+      }
+  });
+});
+
+describe('askAt（伝えるたびに、推測が減る）', () => {
+  it('伝えたことと推測に任せる所は、合わせていつも3つ', () => {
+    for (const t of times(ASK.period)) {
+      const { told, guessed } = askAt(t);
+      expect(told + guessed).toBe(PARTS.length);
+    }
+    expect(askAt(ASK.still).told).toBe(PARTS.length);
   });
 });

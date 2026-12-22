@@ -249,6 +249,14 @@ const hasArt = Astro.slots.has('art');
       padding-block: var(--space-6);
     }
 
+    .hero.compact {
+      padding-block-end: var(--space-4);
+    }
+
+    .hero.compact .with-stage {
+      gap: var(--space-3);
+    }
+
     .hero::after {
       font-size: var(--text-watermark-narrow);
     }

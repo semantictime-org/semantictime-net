@@ -18,7 +18,7 @@ verifiedWith:
   version: Windows 11 Pro 26300
 history:
   - date: 2026-12-22
-    note: Claude Code 2.1.355 で手順を動かし直し、Bash で書き換えたファイルが整形されないことも確かめた。立体の模型を載せた。
+    note: Claude Code 2.1.355 で手順を動かし直し、Bash で書き換えたファイルが整形されないことも確かめた。説明の順を組み直した。
   - date: 2026-12-21
     note: Claude Code 2.1.352 で手順をもう一度動かし、実際の出力と、ファイルの前後を載せた。
 sources:
@@ -32,26 +32,23 @@ import Callout from '../../../components/mdx/Callout.astro';
 import Facts from '../../../components/mdx/Facts.astro';
 import File from '../../../components/mdx/File.astro';
 import Files from '../../../components/mdx/Files.astro';
+import Keys from '../../../components/mdx/Keys.astro';
 import Model from '../../../components/mdx/Model.astro';
 import Points from '../../../components/mdx/Points.astro';
-import Summary from '../../../components/mdx/Summary.astro';
+import Quiz from '../../../components/mdx/Quiz.astro';
 import Terminal from '../../../components/mdx/Terminal.astro';
 
 ## 要点
 
-<Summary name="hooks-format">
+<Keys pictures="hooks-always, hooks-after, hooks-file">
 
-- Hooks は、決まった場面で自分のコマンドを必ず実行させる仕組みです。
-- 「ファイルを書き換えたあと」に Prettier を実行させ、整形の頼み忘れをなくします。
-- 設定はプロジェクトの `.claude\settings.json` に書きます。
+1. **頼み忘れが、なくなる** Hooks は、決まった場面で自分のコマンドを必ず実行させる仕組みです。
+2. **書き換えた直後に、整える** Claude Code がファイルを書き換えるたびに、Prettier を走らせます。
+3. **設定は、ファイル1つ** プロジェクトの `.claude\settings.json` に書きます。
 
-</Summary>
+</Keys>
 
-## たとえば
-
-1. **頼む** 「`src/sample.js` に1行足して」
-2. **書き換える** Claude Code がファイルを編集
-3. **整形する** Hooks が Prettier を実行
+## 「整形して」と頼むのを、やめられる
 
 <Model name="hooks" caption="ファイルを4回書き換えたときの例。赤い行は字下げが乱れたまま、緑の行は整形済み">
 
@@ -101,7 +98,7 @@ import Terminal from '../../../components/mdx/Terminal.astro';
 | `matcher`                       | ファイルを書き換えるツール（Edit・Write）のときだけ          |
 | `jq -r '.tool_input.file_path'` | Hooks に渡される情報から、書き換えたファイルの名前を取り出す |
 
-## 2. 試す
+## 2. 1行足してもらって、試す
 
 Claude Code に、シングルクォートの文字列を足してもらいます。Prettier の初期設定ではダブルクォートにそろえるので、整形が動けばクォートが変わります。
 
@@ -131,7 +128,7 @@ export const farewell = "さようなら";
 
 Claude Code 自身も、書き換えたあとにフックがファイルを直したことに気付いています。
 
-## 3. 動いたか確かめる
+## 3. クォートが変われば、動いている
 
 <Files>
 <File name="src/sample.js" label="頼む前">
@@ -178,3 +175,13 @@ export const farewell = "さようなら";
 | Windows で何も変わらない     | `git --version` で、Git for Windows が入っているか確かめます |
 | 一部のファイルだけ変わらない | Prettier が扱えない種類のファイルではないかを見ます          |
 | 設定が読まれていない         | `/hooks` で、登録されている Hooks の一覧に出ているかを見ます |
+
+## 3問で確かめる
+
+<Quiz>
+
+1. **CLAUDE.md に「整形して」と書けば、毎回必ず整形されますか。** いいえ。読ませる指示なので、忘れることがあります。必ず動かしたいものは Hooks に書きます。
+2. **この設定で、Bash のコマンドが書き換えたファイルも整いますか。** いいえ。対象は Edit・Write のツールで書き換えたときだけです。
+3. **登録できたかどうかは、Claude Code の中で確かめられますか。** はい。`/hooks` で、登録されている Hooks の一覧を見られます。
+
+</Quiz>

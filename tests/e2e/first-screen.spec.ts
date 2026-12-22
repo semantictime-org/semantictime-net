@@ -8,7 +8,8 @@ import { expect, test } from '@playwright/test';
 const CASES = [
   // トップは 2026-12-22 から、冒頭に立体の街を置く（画面の高さから少し引いた大きさ。描けない環境では低く戻る）
   { path: '/', target: 'main .body', desktop: 690, mobile: 790 },
-  { path: '/claude-code/hooks-format/', target: '.prose', desktop: 480, mobile: 680 },
+  // 記事は 2026-12-22 から、冒頭に題材の場面を置く。その高さの分だけ下がる（要点の頭は 1 画面目に残す）
+  { path: '/claude-code/hooks-format/', target: '.prose', desktop: 510, mobile: 770 },
   { path: '/claude-code/', target: 'main .body', desktop: 460, mobile: 520 },
   { path: '/news/', target: 'main .body', desktop: 420, mobile: 420 },
 ] as const;

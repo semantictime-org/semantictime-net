@@ -6,7 +6,9 @@ import ArticleNext from '../article/ArticleNext.astro';
 import RouteStrip from '../article/RouteStrip.astro';
 import PageWindow from '../scene/PageWindow.astro';
 import PortLine from '../scene/PortLine.astro';
+import PromptBlocks from '../scene/PromptBlocks.astro';
 import RoamRobot from '../scene/RoamRobot.astro';
+import TidyGate from '../scene/TidyGate.astro';
 import TokenTrain from '../scene/TokenTrain.astro';
 import StatusBanner from '../status/StatusBanner.astro';
 import VerificationBadge from '../verification/VerificationBadge.astro';
@@ -23,6 +25,8 @@ interface Props {
 
 // 記事の冒頭に置く、その題材だけの場面。場面のない記事は、検証票だけを右に置く
 const SCENES: Record<string, typeof TokenTrain> = {
+  '/claude-app/claude-101-prompts/': PromptBlocks,
+  '/claude-code/hooks-format/': TidyGate,
   '/ai-basics/what-is-mcp/': PortLine,
   '/ai-basics/what-is-agent/': RoamRobot,
   '/ai-basics/what-is-context-window/': PageWindow,
