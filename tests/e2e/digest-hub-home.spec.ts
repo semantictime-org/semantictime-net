@@ -33,15 +33,22 @@ test('ニュースの冒頭「今週はこの3つ」：pick の変更を 3 枚�
   await expect(cards.nth(1)).toContainText('Codex');
 });
 
-test('使っているものを選ぶ：札で絞り込み、選んだ製品は再読み込みしても残る', async ({ page }) => {
+test('使っているものを選ぶ：建物で絞り込み、選んだ製品は再読み込みしても残る', async ({ page }) => {
   await page.goto('/news/week-46/');
   const picker = page.locator('[data-change-picker]');
   const cards = picker.locator('li:visible');
   await expect(cards).toHaveCount(3);
   await expect(picker.getByRole('button', { name: /Claude API/ })).toContainText('要対応 1');
-  // すること（action）のある変更は「こうする」と赤茶の線、ないものは「対応は不要」
+  // 窓 1 つが変更 1 件
+  await expect(picker.locator('.tower i')).toHaveCount(3);
+  await expect(picker.locator('.tower i.lit')).toHaveCount(2);
+  // すること（action）のある変更は、押すと「こうする」と公式の発表が開く
   await expect(picker.locator('li.urgent')).toHaveCount(2);
-  await expect(picker.locator('li.urgent').first()).toContainText('こうする：');
+  const urgent = picker.locator('li.urgent').first();
+  await expect(urgent.getByText('こうする：')).toBeHidden();
+  await urgent.locator('summary').click();
+  await expect(urgent.getByText('こうする：')).toBeVisible();
+  await expect(urgent.getByRole('link', { name: '公式の発表を読む →' })).toBeVisible();
   await expect(picker.locator('li.urgent code')).toHaveText(['statusLine']);
 
   const codex = picker.getByRole('button', { name: /Codex/ });
@@ -49,7 +56,6 @@ test('使っているものを選ぶ：札で絞り込み、選んだ製品は�
   await codex.click();
   await expect(codex).toHaveAttribute('aria-pressed', 'true');
   await expect(cards).toHaveCount(1);
-  await expect(cards.first()).toContainText('知っておくと便利（対応は不要）');
   await expect(cards.first().getByRole('link')).toHaveAttribute(
     'href',
     'https://developers.openai.com/api/docs/changelog',
@@ -63,7 +69,12 @@ test('使っているものを選ぶ：札で絞り込み、選んだ製品は�
   await expect(cards).toHaveCount(3);
   await expect(more).toBeHidden();
 
-  // 選んだ札を外すと、全製品に戻る
+  // すること のある製品を選ぶと、「こうする」まで開いて見せる
+  await picker.getByRole('button', { name: /Claude API/ }).click();
+  await expect(picker.locator('[data-group="claude-api"]').getByText('こうする：')).toBeVisible();
+  await picker.getByRole('button', { name: /Claude API/ }).click();
+
+  // 選んだ建物を外すと、全製品に戻る
   await codex.click();
   await expect(codex).toHaveAttribute('aria-pressed', 'false');
   await expect(cards).toHaveCount(3);
@@ -89,7 +100,7 @@ for (const width of [320, 390]) {
 test.describe('JS が無効のとき', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('製品の札は出さず、全製品の変更のカードが製品ごとに見える', async ({ page }) => {
+  test('製品の建物は出さず、全製品の変更が製品ごとに見える', async ({ page }) => {
     await page.goto('/news/week-46/');
     const picker = page.locator('[data-change-picker]');
     await expect(picker.locator('li:visible')).toHaveCount(3);
@@ -175,38 +186,30 @@ test('狭い画面の新着：状態の札は題の下（2列目）に置き、�
   for (const lines of heights) expect(lines).toBe(1);
 });
 
-test('ニュースの一覧はカード：変わった製品を札で並べ、狭い画面では 1 列', async ({ page }) => {
+test('ニュースの一覧：号の番号・今週の3つの見出し・製品ごとの建物で、開く前に中身が分かる', async ({
+  page,
+}) => {
   await page.goto('/news/');
-  const card = page.getByRole('link', { name: /第46週の公式の変更/ });
-  await expect(card.locator('.chip').first()).toBeVisible();
-  const names = await card.locator('.chip').allTextContents();
-  expect(new Set(names).size).toBe(names.length);
-  // 札は会社の順 → 分野の順（ID の順なら Claude API が先になる）
-  expect(names).toEqual(['Claude Code', 'Claude API', 'Codex']);
+  const issue = page.getByRole('link', { name: /第46週の公式の変更/ });
+  await expect(issue.locator('.no')).toHaveText('46');
+  await expect(issue.locator('.pick')).toHaveText([
+    '旧セッション API が削除された',
+    'Codex CLI に新しいコマンドが加わった',
+  ]);
+  await expect(issue).toContainText('変更 3 件');
+  await expect(issue).toContainText('要対応 2 件');
+  await expect(issue.locator('.tower')).toHaveCount(3);
+  await expect(issue.locator('.tower i')).toHaveCount(3);
 
   await page.setViewportSize({ width: 390, height: 844 });
-  const columns = await page
-    .locator('.list')
-    .evaluate((ol) => getComputedStyle(ol).gridTemplateColumns.split(' ').length);
-  expect(columns).toBe(1);
-});
-
-test('ニュースのカードは面の色で、要対応と知っておくを見分けられる', async ({ page }) => {
-  await page.goto('/news/week-46/');
-  const bg = (sel: string) =>
-    page
-      .locator(sel)
-      .first()
-      .evaluate((el) => getComputedStyle(el).backgroundColor);
-  const [urgent, info, body] = await Promise.all([
-    bg('[data-change-picker] li.urgent'),
-    bg('[data-change-picker] li.card:not(.urgent)'),
-    page.locator('body').evaluate((el) => getComputedStyle(el).backgroundColor),
+  const [no, chart] = await Promise.all([
+    issue.locator('.no').boundingBox(),
+    issue.locator('.town').boundingBox(),
   ]);
-  expect(urgent).not.toBe(info);
-  expect(urgent).not.toBe(body);
-  expect(info).not.toBe(body);
-  await expect(page.locator('[data-change-picker] li.urgent .badge').first()).toHaveText('要対応');
+  const overlaps =
+    (chart?.y ?? 0) < (no?.y ?? 0) + (no?.height ?? 0) &&
+    (chart?.x ?? 0) < (no?.x ?? 0) + (no?.width ?? 0);
+  expect(overlaps).toBe(false);
 });
 
 test('一覧のタイル：icon のある記事はアイコンを大きく出し、ない記事は記号だけ', async ({

@@ -1,7 +1,8 @@
 ---
 // ニュースの一覧（/news/）。新しい順。同じ日なら ID の逆順（新しい週が先）。
-// 1 本ずつカードにし、変わった製品を札で並べる（どの製品の話かを、題を読む前に見せる）。
+// 1 週を 1 号とし、「今週はこの3つ」の見出しと、製品ごとの変更の建物を見せる（開く前に中身が分かるように）。最新の号は大きく置く。
 // 一覧の下に「変更の記録」の帯（2026-12-21 にホームから移した。ホームは学ぶ記事を主役にする）。
+import WeekTown from '../../components/changes/WeekTown.astro';
 import ChangelogBand from '../../components/home/ChangelogBand.astro';
 import PageHero from '../../components/page/PageHero.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -31,16 +32,35 @@ const news = (await publishedArticles())
     (a, b) =>
       b.data.publishedAt.getTime() - a.data.publishedAt.getTime() || b.id.localeCompare(a.id),
   )
-  .map((a) => ({
-    href: articleHref(a.id),
-    title: a.data.title,
-    date: toJstDate(a.data.publishedAt),
-    count: a.data.changes?.length ?? 0,
-    breaking: a.data.changes?.some((c) => c.breaking) ?? false,
-    products: products
-      .filter((p) => a.data.changes?.some((c) => c.product.id === p.id))
-      .map((p) => p.name),
-  }));
+  .map((a) => {
+    const changes = a.data.changes ?? [];
+    // 題（第51週（12月14日〜20日）の公式の変更）から、号の番号と期間を取り出す
+    const [, no = '', range = ''] = /^第(\d+)週(?:（(.+?)）)?/.exec(a.data.title) ?? [];
+    return {
+      href: articleHref(a.id),
+      title: a.data.title,
+      no,
+      range,
+      date: toJstDate(a.data.publishedAt),
+      count: changes.length,
+      actions: changes.filter((c) => c.action).length,
+      breaking: changes.some((c) => c.breaking),
+      picks: changes.filter((c) => c.pick).map((c) => c.title),
+      products: products.flatMap((p) => {
+        const own = changes.filter((c) => c.product.id === p.id);
+        return own.length === 0
+          ? []
+          : [
+              {
+                id: p.id,
+                name: p.name,
+                count: own.length,
+                actions: own.filter((c) => c.action).length,
+              },
+            ];
+      }),
+    };
+  });
 
 // 冒頭の街並みは 1 棟が 1 週で、高さが変更の件数。古い週から並べる
 const most = Math.max(1, ...news.map((n) => n.count));
@@ -91,19 +111,28 @@ const crumbs = [{ label: 'ホーム', href: ROUTES.home }, { label: TITLE }];
         {news.map((n) => (
           <li>
             <a href={n.href}>
-              <span class="head">
-                <time datetime={n.date}>{n.date}</time>
-                <span class="meta">変更 {n.count} 件</span>
-              </span>
-              <span class="title">{n.title}</span>
-              {n.products.length > 0 && (
-                <span class="products">
-                  {n.products.map((name) => (
-                    <span class="chip">{name}</span>
-                  ))}
+              <span class="visually-hidden">{n.title}</span>
+              <span class="issue">
+                <span class="week" aria-hidden="true">
+                  WEEK
                 </span>
-              )}
-              {n.breaking && <strong class="breaking">破壊的な変更を含む</strong>}
+                <span class="no">{n.no || n.date}</span>
+                <span class="range">{n.range || n.date}</span>
+              </span>
+              <span class="story">
+                {n.picks.length > 0 ? (
+                  n.picks.map((t) => <span class="pick">{t}</span>)
+                ) : (
+                  <span class="pick">{n.title}</span>
+                )}
+                <span class="meta">
+                  変更 {n.count} 件{n.actions > 0 && <strong>要対応 {n.actions} 件</strong>}
+                  {n.breaking && <span>破壊的な変更を含む</span>}
+                </span>
+              </span>
+              <span class="chart">
+                <WeekTown products={n.products} />
+              </span>
             </a>
           </li>
         ))}
@@ -122,78 +151,143 @@ const crumbs = [{ label: 'ホーム', href: ROUTES.home }, { label: TITLE }];
   }
 
   .list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-4);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
+  /* 号の番号｜今週の3つ｜製品ごとの変更の建物 */
   .list a {
     display: grid;
-    align-content: start;
-    gap: var(--space-2);
-    block-size: 100%;
-    padding: var(--space-4) var(--space-6);
-    border: 1px solid var(--color-rule);
-    border-radius: var(--radius-card);
-    background: var(--color-surface);
+    grid-template-columns: 8rem minmax(0, 1fr) 17rem;
+    gap: var(--space-4) var(--space-8);
+    align-items: stretch;
+    padding-block: var(--space-6);
+    border-block-end: 1px solid var(--color-rule);
     color: var(--color-ink);
     text-decoration: none;
   }
 
-  .list a:hover {
-    border-color: var(--color-key);
-  }
-
-  .list a:hover .title {
-    color: var(--color-key);
-  }
-
-  .head {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--space-4);
-  }
-
-  time {
-    color: var(--color-key);
-    font-family: var(--font-data);
-  }
-
-  .title {
-    font-family: var(--font-headline);
-    font-size: var(--text-lead);
-    font-weight: var(--weight-headline);
-    overflow-wrap: anywhere;
-    word-break: auto-phrase;
-  }
-
-  .meta {
-    color: var(--color-ink-muted);
-    font-size: var(--text-small);
+  /* 題は番号と期間で見せているので、読み上げにだけ伝える */
+  .visually-hidden {
+    position: absolute;
+    overflow: hidden;
+    inline-size: 1px;
+    block-size: 1px;
+    clip-path: inset(50%);
     white-space: nowrap;
   }
 
-  .products {
+  .issue {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+  }
+
+  .no {
+    font: 400 64px / 0.95 var(--font-display);
+  }
+
+  .week {
+    font: 400 var(--text-lead) / 1 var(--font-display);
+    letter-spacing: 0.08em;
+  }
+
+  .range {
+    color: var(--color-ink-muted);
+    font-size: var(--text-small);
+  }
+
+  .story {
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+  }
+
+  .pick {
+    word-break: auto-phrase;
+  }
+
+  .pick:first-child {
+    font-family: var(--font-headline);
+    font-size: 20px;
+    font-weight: var(--weight-headline);
+    line-height: 1.45;
+  }
+
+  .pick:not(:first-child) {
+    padding-inline-start: 1.1em;
+    text-indent: -1.1em;
+  }
+
+  .pick:not(:first-child)::before {
+    display: inline-block;
+    inline-size: 1.1em;
+    color: var(--color-ink-muted);
+    text-indent: 0;
+    content: '・';
+  }
+
+  .meta {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-1) var(--space-2);
-  }
-
-  .chip {
-    padding: 0 var(--space-2);
-    border-radius: var(--radius-pill);
-    background: var(--color-surface-tint);
-    color: var(--color-ink);
+    gap: var(--space-1) var(--space-4);
+    color: var(--color-ink-muted);
     font-size: var(--text-small);
-    line-height: 1.8;
   }
 
-  .breaking {
+  .meta strong {
     color: var(--color-status-stale);
-    font-size: var(--text-small);
+  }
+
+  .chart {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+  }
+
+  .list a:hover .pick:first-child {
+    color: var(--color-key);
+    text-decoration: underline;
+  }
+
+  /* 最新の号は、黒い一面にして大きく */
+  .list li:first-child a {
+    grid-template-columns: 13rem minmax(0, 1fr) 20rem;
+    padding: var(--space-8);
+    border: 0;
+    border-radius: var(--radius-ticket);
+    background: var(--color-band);
+    color: var(--color-on-band);
+  }
+
+  .list li:first-child .no {
+    color: var(--color-key-on-band);
+    font-size: 176px;
+  }
+
+  .list li:first-child :is(.range, .meta) {
+    color: var(--color-on-band-muted);
+  }
+
+  .list li:first-child .range {
+    font-size: var(--text-lead);
+  }
+
+  .list li:first-child .meta strong {
+    color: var(--color-town-lamp);
+  }
+
+  .list li:first-child .pick:first-child {
+    font-size: 28px;
+  }
+
+  .list li:first-child a:hover .pick:first-child {
+    color: var(--color-key-on-band);
+  }
+
+  .list li:first-child .chart {
+    --window: 5px;
   }
 
   .empty {
@@ -205,12 +299,42 @@ const crumbs = [{ label: 'ホーム', href: ROUTES.home }, { label: TITLE }];
       width: calc(100% - 2 * var(--gutter-narrow));
     }
 
-    .list {
-      grid-template-columns: minmax(0, 1fr);
+    .list a,
+    .list li:first-child a {
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--space-4);
     }
 
-    .list a {
+    .list li:first-child a {
       padding: var(--space-4);
+    }
+
+    .story {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+
+    .list li:first-child .no {
+      font-size: 88px;
+    }
+
+    .list li:first-child .pick:first-child {
+      font-size: 22px;
+    }
+
+    .chart {
+      --window: 3px;
+    }
+
+    /* 最新の号は、建物を番号の下に広く置く */
+    .list li:first-child .chart {
+      --window: 4px;
+
+      grid-column: 1 / -1;
+    }
+
+    .list li:first-child .story {
+      grid-row: auto;
     }
   }
 </style>

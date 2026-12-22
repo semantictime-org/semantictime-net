@@ -19,6 +19,7 @@ interface Props {
 
 const { page, variant } = Astro.props;
 const hasAside = Astro.slots.has('aside');
+const SOURCES_OPEN = 8;
 ---
 
 <BaseLayout
@@ -97,8 +98,9 @@ const hasAside = Astro.slots.has('aside');
                 </li>
               ))}
             </ol>
-            <div class="sources">
-              <p class="sources-title">一次情報</p>
+            {/* 出典が多い記事（ニュース）では、たたんで置く */}
+            <details class="sources" open={page.sources.length <= SOURCES_OPEN}>
+              <summary>一次情報（{page.sources.length} 件）</summary>
               <ul>
                 {page.sources.map((url) => {
                   const { site, path } = sourceParts(url);
@@ -112,7 +114,7 @@ const hasAside = Astro.slots.has('aside');
                   );
                 })}
               </ul>
-            </div>
+            </details>
           </section>
           <ArticleNext nav={page.nav} series={page.series} route={page.route} />
         </article>
@@ -267,9 +269,18 @@ const hasAside = Astro.slots.has('aside');
     overflow-wrap: anywhere;
   }
 
-  .sources-title {
-    margin: 0 0 var(--space-2);
+  .sources summary {
     font-weight: 700;
+    cursor: pointer;
+  }
+
+  .sources[open] summary {
+    margin-block-end: var(--space-3);
+  }
+
+  .sources summary:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
   }
 
   @container (max-width: 860px) {

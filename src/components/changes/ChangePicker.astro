@@ -1,8 +1,11 @@
 ---
-// ニュースの「使っているものを選ぶ」。製品の札で選ぶと、その製品の変更をカードで見せる（複数選べる）。
+// ニュースの「使っているものを選ぶ」。製品の建物（WeekTown）を押すと、その製品の変更だけを見せる（複数選べる）。
+// 変更は見出しの行にし、すること（こうする）は押すと開く。選んで件数が絞れたら、はじめから開いておく。
 // 選んだ製品は localStorage に1つのキーで残し、次の週のページでも同じ製品を選んだまま開く。
-// 札と「ほかの製品」のボタンは JS が動いたときだけ出す。JS がなければ、全製品のカードが製品ごとに見える。
+// 建物と「ほかの製品」のボタンは JS が動いたときだけ出す。JS がなければ、全製品の変更が製品ごとに見える。
 import ActionText from './ActionText.astro';
+import InfoList from './InfoList.astro';
+import WeekTown from './WeekTown.astro';
 import { toJstDate } from '../../lib/dates';
 
 interface Change {
@@ -22,65 +25,95 @@ interface Props {
 }
 
 const { changes, products } = Astro.props;
-// 製品ごとに、すること（action）のある変更を先に置く
+// 知っておく変更は、はじめの 3 件だけ見せて残りをたたむ（たたむのが 1 件だけなら、そのまま見せる）
+const HEAD = 3;
 const groups = products.map((p) => {
-  const items = changes
-    .filter((c) => c.product === p.id)
-    .toSorted((a, b) => Number(Boolean(b.action)) - Number(Boolean(a.action)));
-  return { ...p, items, actions: items.filter((c) => c.action).length };
+  const items = changes.filter((c) => c.product === p.id);
+  const urgent = items.filter((c) => c.action);
+  const info = items.filter((c) => !c.action);
+  return {
+    ...p,
+    head: info.length <= HEAD + 1 ? info.length : HEAD,
+    count: items.length,
+    actions: urgent.length,
+    urgent,
+    info,
+  };
 });
+const shortDate = (d: Date) => toJstDate(d).slice(5).replace('-', '/');
 ---
 
 {groups.length > 0 && (
   <section class="picker" aria-labelledby="picker-title" data-change-picker>
     <h2 id="picker-title">使っているものを選ぶ</h2>
-    <div class="chips" role="group" aria-label="製品" hidden data-picker-chips>
-      {groups.map((g) => (
-        <button type="button" class="chip" aria-pressed="false" data-product={g.id}>
-          {g.name}
-          {g.actions > 0 && <span class="chip-count">要対応 {g.actions}</span>}
-        </button>
-      ))}
+    <div class="panel" hidden data-picker-chips>
+      <WeekTown products={groups} pick />
+      <p class="legend">
+        <span>
+          <i class="lit" aria-hidden="true" />
+          要対応
+        </span>
+        <span>
+          <i aria-hidden="true" />
+          知っておく
+        </span>
+        <span>窓1つが、変更1件。製品を押すと、その製品だけになります（次の週も覚えています）</span>
+      </p>
     </div>
-    <p class="hint" hidden data-picker-hint>
-      選んだ製品はこのブラウザに残り、次の週のページでも選んだまま開きます。
-    </p>
     <p class="status" aria-live="polite" data-picker-status></p>
     <div class="groups" data-picker-groups>
       {groups.map((g) => (
         <section class="group" aria-labelledby={`group-${g.id}`} data-group={g.id}>
           <h3 id={`group-${g.id}`}>
             {g.name}
-            <span class="group-count">
-              変更 {g.items.length} 件{g.actions > 0 && `・要対応 ${g.actions} 件`}
-            </span>
+            <span class="group-count">変更 {g.count} 件</span>
           </h3>
-          <ul>
-            {g.items.map((c) => (
-              <li class:list={['card', { urgent: Boolean(c.action) }]}>
-                <span class="badge">{c.action ? '要対応' : '知っておく'}</span>
-                <a class="title" href={c.url} rel="noopener noreferrer">
-                  {c.title}
-                </a>
-                {c.action ? (
-                  <p class="line">
-                    <strong>こうする：</strong>
-                    <ActionText text={c.action} />
-                  </p>
-                ) : (
-                  <p class="line">知っておくと便利（対応は不要）</p>
+          <div class="lists">
+            {g.urgent.length > 0 && (
+              <>
+                <p class="label urgent-label">要対応 {g.urgent.length}</p>
+                <ul>
+                  {g.urgent.map((c) => (
+                    <li class="urgent">
+                      <details>
+                        <summary>{c.title}</summary>
+                        <p class="line">
+                          <strong>こうする：</strong>
+                          <ActionText text={c.action ?? ''} />
+                        </p>
+                        <p class="source">
+                          <a href={c.url} rel="noopener noreferrer">
+                            公式の発表を読む →
+                          </a>
+                          <time datetime={toJstDate(c.date)}>{shortDate(c.date)}</time>
+                          <span>{c.categoryLabel}</span>
+                        </p>
+                      </details>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            {g.info.length > 0 && (
+              <>
+                <p class="label">知っておく {g.info.length}</p>
+                <InfoList items={g.info.slice(0, g.head)} />
+                {g.info.length > g.head && (
+                  <details class="rest">
+                    <summary>ほか {g.info.length - g.head} 件</summary>
+                    <InfoList items={g.info.slice(g.head)} />
+                  </details>
                 )}
-                <p class="meta">
-                  <time datetime={toJstDate(c.date)}>{toJstDate(c.date)}</time>
-                  {c.categoryLabel}
-                </p>
-              </li>
-            ))}
-          </ul>
+              </>
+            )}
+          </div>
         </section>
       ))}
       <button type="button" class="more" hidden data-picker-more />
     </div>
+    <p class="note">
+      日付は各社の発表に書かれた日付です。多くは米国時間なので、日本時間では翌日のことがあります。
+    </p>
   </section>
 )}
 
@@ -89,7 +122,6 @@ const groups = products.map((p) => {
 
   for (const root of document.querySelectorAll<HTMLElement>('[data-change-picker]')) {
     const chips = root.querySelector<HTMLElement>('[data-picker-chips]');
-    const hint = root.querySelector<HTMLElement>('[data-picker-hint]');
     const status = root.querySelector<HTMLElement>('[data-picker-status]');
     const container = root.querySelector<HTMLElement>('[data-picker-groups]');
     const more = root.querySelector<HTMLButtonElement>('[data-picker-more]');
@@ -116,7 +148,6 @@ const groups = products.map((p) => {
     let picks = load();
     let expanded = false;
     chips.hidden = false;
-    if (hint) hint.hidden = false;
 
     const render = () => {
       const selected = groups.filter((g) => picks.includes(g.dataset['group'] ?? ''));
@@ -129,6 +160,9 @@ const groups = products.map((p) => {
       const filtering = selected.length > 0;
       for (const g of others) g.hidden = filtering && !expanded;
       const rest = others.reduce((n, g) => n + g.querySelectorAll('li').length, 0);
+      // 選んだ製品は、すること（こうする）まで開いて見せる
+      for (const g of groups)
+        for (const d of g.querySelectorAll('details')) d.open = selected.includes(g);
       more.hidden = !filtering || expanded;
       more.textContent = `ほかの製品の変更 ${rest} 件も見る`;
       if (status) {
@@ -155,7 +189,7 @@ const groups = products.map((p) => {
       // ボタンは消えるので、開いた先の最初のリンクへ移る
       groups
         .find((g) => !picks.includes(g.dataset['group'] ?? ''))
-        ?.querySelector('a')
+        ?.querySelector<HTMLElement>('summary, a')
         ?.focus();
     });
     render();
@@ -173,68 +207,42 @@ const groups = products.map((p) => {
     font-size: var(--text-section-ja);
   }
 
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
+  .panel {
+    padding: var(--space-6);
+    border-radius: var(--radius-ticket);
+    background: var(--color-band);
   }
 
-  .chips[hidden],
-  .hint[hidden],
+  .panel[hidden],
   .group[hidden],
   .more[hidden] {
     display: none;
   }
 
-  /* 札は押しやすい高さにし、選んだ札を青で塗る（変更表の絞り込みと同じ見た目） */
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    min-height: var(--target-min);
-    padding-inline: var(--space-3);
-    border: 1px solid var(--color-rule);
-    border-radius: var(--radius-pill);
-    background: var(--color-surface);
-    color: var(--color-ink);
-    font: inherit;
-    font-size: var(--text-nav);
-    cursor: pointer;
-    transition:
-      background var(--duration-fast),
-      border-color var(--duration-fast);
-  }
-
-  .chip:hover {
-    border-color: var(--color-key);
-  }
-
-  .chip:focus-visible,
-  .more:focus-visible {
-    outline: var(--focus-ring);
-    outline-offset: 2px;
-  }
-
-  .chip[aria-pressed='true'] {
-    border-color: var(--color-key);
-    background: var(--color-key);
-    color: var(--color-on-band);
-  }
-
-  .chip-count {
-    color: var(--color-status-stale);
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    margin: var(--space-4) 0 0;
+    color: var(--color-on-band-muted);
     font-size: var(--text-small);
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
   }
 
-  .chip[aria-pressed='true'] .chip-count {
-    color: inherit;
+  .legend i {
+    display: inline-block;
+    inline-size: 9px;
+    block-size: 11px;
+    margin-inline-end: var(--space-1);
+    background: var(--color-town-glass-near);
   }
 
-  .hint,
-  .status {
-    margin: var(--space-2) 0 0;
+  .legend .lit {
+    background: var(--color-town-lamp);
+  }
+
+  .status,
+  .note {
+    margin: var(--space-3) 0 0;
     color: var(--color-ink-muted);
     font-size: var(--text-small);
   }
@@ -246,20 +254,29 @@ const groups = products.map((p) => {
   .groups {
     display: flex;
     flex-direction: column;
-    gap: var(--space-6);
-    margin-block-start: var(--space-6);
+    margin-block-start: var(--space-4);
+  }
+
+  /* 左に製品の名前、右に見出しの行。読み進めても、どの製品の話かが左に残る */
+  .group {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: var(--space-2) var(--space-8);
+    padding-block: var(--space-6);
+    border-block-start: 3px solid var(--color-ink);
   }
 
   .group h3 {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-1) var(--space-3);
-    margin: 0 0 var(--space-3);
-    font-size: 1.25em;
+    position: sticky;
+    inset-block-start: var(--space-4);
+    align-self: start;
+    margin: 0;
+    font-size: 1.35em;
+    line-height: 1.4;
   }
 
   .group-count {
+    display: block;
     color: var(--color-ink-muted);
     font-family: var(--font-body);
     font-size: var(--text-small);
@@ -267,69 +284,69 @@ const groups = products.map((p) => {
     font-variant-numeric: tabular-nums;
   }
 
+  .label {
+    margin: 0;
+    padding-block-end: var(--space-1);
+    color: var(--color-ink-muted);
+    font-size: var(--text-small);
+    font-weight: 700;
+  }
+
+  .urgent-label {
+    color: var(--color-status-stale);
+  }
+
   .group ul {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-3);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  /* 面を薄く塗って、すること（こうする）のある変更を赤茶、ないものを青で分ける（DESIGN.md の例外） */
-  .card {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    padding: var(--space-4);
-    border: 1px solid var(--color-card-info-rule);
-    border-radius: var(--radius-card);
-    background: var(--color-surface-tint);
+  .group ul:not(:last-child) {
+    margin-block-end: var(--space-6);
   }
 
-  .card.urgent {
-    border-color: var(--color-card-action-rule);
-    background: var(--color-card-action);
+  .group li {
+    margin: 0;
+    border-block-start: 1px solid var(--color-rule);
   }
 
-  .badge {
-    color: var(--color-key);
-    font-size: var(--text-small);
+  summary {
+    padding: var(--space-3) 0;
     font-weight: 700;
+    word-break: auto-phrase;
+    cursor: pointer;
   }
 
-  .urgent .badge {
+  summary::marker {
     color: var(--color-status-stale);
   }
 
-  .title {
-    color: var(--color-ink);
-    font-size: var(--text-lead);
-    font-weight: 700;
-    text-decoration: none;
-    word-break: auto-phrase;
-    text-wrap: pretty;
+  summary:hover {
+    color: var(--color-key);
   }
 
-  .title:hover {
+  summary:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .rest > summary {
+    border-block-start: 1px solid var(--color-rule);
     color: var(--color-key);
-    text-decoration: underline;
+    font-size: var(--text-nav);
+  }
+
+  .rest > summary::marker {
+    color: inherit;
   }
 
   .line {
     margin: 0;
-    font-size: var(--text-nav);
-    overflow-wrap: anywhere;
-  }
-
-  .urgent .line {
-    padding: var(--space-2) var(--space-3);
+    padding: var(--space-3) var(--space-4);
     border-radius: var(--radius-control);
-    background: var(--color-surface);
-  }
-
-  .card:not(.urgent) .line {
-    color: var(--color-ink-muted);
+    background: var(--color-card-action);
+    overflow-wrap: anywhere;
   }
 
   .line :global(code) {
@@ -343,16 +360,14 @@ const groups = products.map((p) => {
     font-size: 0.9em;
   }
 
-  .meta {
+  .source {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2);
-    margin: auto 0 0;
+    gap: var(--space-1) var(--space-4);
+    margin: var(--space-2) 0 var(--space-4);
     color: var(--color-ink-muted);
     font-size: var(--text-small);
-    font-variant-numeric: tabular-nums;
   }
-
 
   .more {
     align-self: flex-start;
@@ -372,9 +387,27 @@ const groups = products.map((p) => {
     background: var(--color-surface-tint);
   }
 
+  .more:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+
   @container picker (max-width: 700px) {
-    .group ul {
-      grid-template-columns: 1fr;
+    .panel {
+      padding: var(--space-4) var(--space-3);
+    }
+
+    .group {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .group h3 {
+      position: static;
+    }
+
+    .group-count {
+      display: inline;
+      margin-inline-start: var(--space-2);
     }
   }
 </style>
