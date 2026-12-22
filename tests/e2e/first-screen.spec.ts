@@ -6,7 +6,8 @@ import { expect, test } from '@playwright/test';
 // トップの本文の頭は「レベルの順に学ぶ」（2026-12-21 から。それまでは「目的から探す」のカード）。
 // 変える前（2026-12-20）は、トップ 614px／991px、記事 513px／710px、一覧 581px／493px だった
 const CASES = [
-  { path: '/', target: 'main .body', desktop: 340, mobile: 480 },
+  // トップは 2026-12-22 から、冒頭に立体の街を置く（画面の高さから少し引いた大きさ。描けない環境では低く戻る）
+  { path: '/', target: 'main .body', desktop: 690, mobile: 790 },
   { path: '/claude-code/hooks-format/', target: '.prose', desktop: 480, mobile: 680 },
   { path: '/claude-code/', target: 'main .body', desktop: 460, mobile: 520 },
   { path: '/news/', target: 'main .body', desktop: 420, mobile: 420 },
@@ -20,7 +21,10 @@ for (const { path, target, desktop, mobile } of CASES) {
     test(`${path} は ${label} で、本文の頭が上から ${limit}px 以内に来る`, async ({ page }) => {
       await page.setViewportSize(size);
       await page.goto(path);
-      const top = await page.locator(target).first().evaluate((el) => el.getBoundingClientRect().top);
+      const top = await page
+        .locator(target)
+        .first()
+        .evaluate((el) => el.getBoundingClientRect().top);
       expect(top).toBeLessThanOrEqual(limit);
     });
   }

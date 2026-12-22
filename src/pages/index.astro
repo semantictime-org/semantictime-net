@@ -1,11 +1,12 @@
 ---
 // ホーム。学習サイトの型（2026-12-21 に人気の学習サイト 17 個を調べて決めた。.tmp/home-structure-research.md）。
-// 入口を絞り、上から 帯（主ボタン 1 つ）→ レベルの順に学ぶ → 製品から探す → 新しい記事 → 今週の公式の変更 1 行 の順に置く。
+// 入口を絞り、上から 街（題・主ボタン 1 つ・学びの路線）→ レベルの順に学ぶ → 製品から探す → 新しい記事 → 今週の公式の変更 1 行 の順に置く。
 // 連載・バックナンバー・記事検索はヘッダーとフッターから。公式の変更の帯はニュースの一覧（/news/）に置く。
 import { SITE } from '../../site.config';
 import ArticleTile from '../components/article/ArticleTile.astro';
 import StatePill from '../components/status/StatePill.astro';
 import RouteMap from '../components/home/RouteMap.astro';
+import RouteTown from '../components/home/RouteTown.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { LEVEL_GOAL, LEVEL_LABEL, levelHref, ROUTES, TYPE_LABEL } from '../lib/article-view';
 import { buildFrontPage, EMPTY_VENDOR, levelRoad } from '../lib/home';
@@ -13,6 +14,8 @@ import { loadCatalog, type ArticleSummary } from '../queries/catalog';
 import { productDirectory } from '../queries/directory';
 import { loadPlanned } from '../queries/planned';
 
+// 行の折り返しは「、」の後。狭い画面では「はじめてから」の後でも折る
+const TITLE = 'AI の使い方を、<br>はじめてから<wbr>使いこなしまで。';
 const NEW_COUNT = 4;
 const ROAD_COUNT = 3;
 
@@ -91,7 +94,7 @@ const metaOf = (a: ArticleSummary) =>
 <BaseLayout title={SITE.tagline} description={SITE.description}>
   <section class="hero" aria-labelledby="home-title">
     <div class="inner">
-      <h1 id="home-title">AI の使い方を、はじめてから使いこなしまで。</h1>
+      <h1 id="home-title" set:html={TITLE} />
       <p class="lead">
         Claude・ChatGPT・Gemini などのノウハウと TIPS
         を、初級・中級・上級の順に体系的にまとめています。手順には、手元で確かめた日と版を載せています。
@@ -107,6 +110,7 @@ const metaOf = (a: ArticleSummary) =>
         </p>
       )}
     </div>
+    <RouteTown steps={routeSteps} lanes={lanes} />
   </section>
 
   <div class="body">
@@ -229,6 +233,9 @@ const metaOf = (a: ArticleSummary) =>
 
 <style>
   .hero {
+    position: relative;
+    overflow: hidden;
+    min-height: min(640px, calc(100svh - var(--header-height) - 40px));
     container-type: inline-size;
     padding-block: var(--space-6) var(--space-8);
     background: var(--color-band);
@@ -242,14 +249,52 @@ const metaOf = (a: ArticleSummary) =>
     margin-inline: auto;
   }
 
+  .inner {
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .inner a {
+    pointer-events: auto;
+  }
+
+  /* 街が出るときは、同じ内容の横の路線図をしまう（狭い画面の縦の路線は、題まで読めるので残す） */
+  @media (min-width: 701px) and (scripting: enabled) {
+    :global(html:not([data-town='off']) [data-route-map]) {
+      display: none;
+    }
+  }
+
+  @media (max-width: 700px) {
+    .hero {
+      padding-block-end: 320px;
+    }
+  }
+
+  /* 街を描けない環境では、冒頭を低く戻す */
+  :global([data-town='off']) .hero {
+    min-height: 0;
+    padding-block-end: var(--space-8);
+  }
+
+  @media (scripting: none) {
+    .hero {
+      min-height: 0;
+      padding-block-end: var(--space-8);
+    }
+  }
+
   h1 {
     margin: 0;
     color: var(--color-on-band);
-    font-size: var(--text-section-ja);
+    font: 900 clamp(32px, 4.6cqi, 60px) / 1.25 var(--font-headline);
+    letter-spacing: -0.02em;
   }
 
   .lead {
-    margin: var(--space-2) 0 0;
+    max-width: 30em;
+    margin: var(--space-3) 0 0;
     color: var(--color-on-band-muted);
     font-size: var(--text-nav);
   }
