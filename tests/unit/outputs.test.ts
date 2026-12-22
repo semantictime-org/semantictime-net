@@ -94,6 +94,21 @@ describe('toMarkdownExport（T053 .md 版）', () => {
     expect(out).not.toMatch(/<\/?(Terminal|Files|File)\b/);
   });
 
+  test('実際の画面（Screen）は、撮った日の1行と、画面の中身を書いた alt に戻す', () => {
+    const out = toMarkdownExport({
+      title: 't',
+      description: 'd',
+      url: 'u',
+      verified: 'v',
+      sources: [],
+      body: '前の文。\n\n<Screen name="x" caption="2026-12-22 に撮影" alt="質問が6つ返ってきた画面。" />\n\n後の文。',
+    });
+    expect(out).toContain(
+      '前の文。\n\n実際の画面（2026-12-22 に撮影）：質問が6つ返ってきた画面。\n\n後の文。',
+    );
+    expect(out).not.toMatch(/<Screen\b/);
+  });
+
   test('積み重ね（Stack）と入れ子（Nest）の図も、図の説明の1行と一覧に戻す', () => {
     const out = toMarkdownExport({
       title: 't',

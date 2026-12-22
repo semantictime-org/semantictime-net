@@ -1,0 +1,79 @@
+---
+// 実際のアプリの画面（Claude アプリなど）。頼んだ文と返事だけを切り抜いた画像を出す。
+// スマホでは字が読めなくなるので、狭い幅で撮った <name>-narrow.png があれば、700px 以下ではそちらを出す。
+// caption に、いつ・どのアプリで撮ったかを書く。alt には画面の中身を文で書き、.md 版にも残す。
+// 名前・左の欄・モデル名・メモリーから入った個人の情報を写さない（DESIGN.md「実物を見せる」）。
+import { getImage, Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  /** src/assets/screens/<name>.png */
+  name: string;
+  alt: string;
+  caption: string;
+}
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/screens/*.png', {
+  eager: true,
+});
+const src = files[`../../assets/screens/${Astro.props.name}.png`]?.default;
+if (!src) throw new Error(`画面の画像がない: src/assets/screens/${Astro.props.name}.png`);
+const narrowSrc = files[`../../assets/screens/${Astro.props.name}-narrow.png`]?.default;
+const narrow = narrowSrc && (await getImage({ src: narrowSrc, format: 'webp' }));
+---
+
+<figure class="screen" data-screen>
+  <div class="frame">
+    <picture>
+      {narrow && <source media="(max-width: 700px)" srcset={narrow.src} type="image/webp" />}
+      <Image
+        src={src}
+        alt={Astro.props.alt}
+        widths={[768, 1536]}
+        sizes="(max-width: 800px) 100vw, 768px"
+      />
+    </picture>
+  </div>
+  <figcaption>
+    <span class="real">実際の画面</span>
+    {Astro.props.caption}
+  </figcaption>
+</figure>
+
+<style>
+  .screen {
+    margin: var(--space-6) 0;
+  }
+
+  .frame {
+    overflow: hidden;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    box-shadow: 0 12px 32px color-mix(in srgb, var(--color-band) 12%, transparent);
+  }
+
+  .frame :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-block-start: var(--space-2);
+    color: var(--color-ink-muted);
+    font-size: var(--text-small);
+  }
+
+  .real {
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-pill);
+    background: var(--color-key);
+    color: var(--color-on-band);
+    font-weight: 700;
+  }
+</style>
