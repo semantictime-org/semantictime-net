@@ -3,50 +3,37 @@
 import {
   CatmullRomCurve3,
   CylinderGeometry,
-  Group,
   Mesh,
-  MeshLambertMaterial,
   SphereGeometry,
   TubeGeometry,
   Vector3,
-  type BufferGeometry,
+  type MeshLambertMaterial,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { MAX, rowZ, ROW, SCENES } from '../../lib/mcp-model';
-import { createStage } from './stage';
+import { joints, MAX, rowZ, ROW } from '../../lib/mcp-model';
+import { createStage, type Start } from './stage';
 
 const HALF = 2.4; // 箱の幅の半分
 const LINE_Y = 0.55;
 
-export const startMcp = (root: HTMLElement, canvas: HTMLCanvasElement) => {
+const PACE = 2300;
+
+export const start: Start = (root, canvas, tell) => {
   const s = createStage(root, canvas);
-  const all = (name: string) => [...root.querySelectorAll<HTMLElement>(`[data-${name}]`)];
+  const { paint, group, add } = s;
   const labels = {
-    app: all('app'),
-    tool: all('tool'),
-    client: all('client'),
-    hub: all('hub')[0],
-    host: all('host')[0],
-    server: all('server')[0],
+    app: ['Claude', 'ChatGPT', 'VS Code'].map((t) => s.label(t)),
+    tool: ['ファイル', 'Sentry', 'データベース'].map((t) => s.label(t)),
+    client: Array.from({ length: MAX }, () => s.label('クライアント', 'on-color')),
+    hub: s.label('MCP', 'on-color'),
+    host: s.label('ホスト（Claude）', 'tag'),
+    server: s.label('サーバー', 'tag'),
   };
-  const paint = (color: string) => new MeshLambertMaterial({ color });
   const navy = paint(s.color('ink'));
   const white = paint('#ffffff');
   const teal = paint(s.color('teal'));
   const tealSoft = paint('#8fd8d2');
   const rose = paint(s.color('rose'));
-  const add = (geometry: BufferGeometry, material: MeshLambertMaterial, parent: Group) => {
-    const m = new Mesh(geometry, material);
-    m.castShadow = true;
-    m.receiveShadow = true;
-    parent.add(m);
-    return m;
-  };
-  const group = () => {
-    const g = new Group();
-    s.scene.add(g);
-    return g;
-  };
 
   // ---- 箱：アプリは窓のある画面、道具は重なった機械 ----
   const apps = Array.from({ length: MAX }, () => {
@@ -213,28 +200,43 @@ export const startMcp = (root: HTMLElement, canvas: HTMLCanvasElement) => {
     labels.client.forEach((el, i) =>
       s.pin(el, -side, 1.45, row[i] ?? 0, Math.max(0, inside * 2 - 1)),
     );
-    if (labels.hub) s.pin(labels.hub, 0, 1.35 * thick, 0, Math.max(0, mcp * 2 - 1));
+    s.pin(labels.hub, 0, 1.35 * thick, 0, Math.max(0, mcp * 2 - 1));
     const back = -(deep / 2) - 1;
-    if (labels.host) s.pin(labels.host, -side + 0.7, 0.9, back, Math.max(0, inside * 2 - 1));
-    if (labels.server) s.pin(labels.server, side, 1.6, back, Math.max(0, inside * 2 - 1));
+    s.pin(labels.host, -side + 0.7, 0.9, back, Math.max(0, inside * 2 - 1));
+    s.pin(labels.server, side, 1.6, back, Math.max(0, inside * 2 - 1));
   });
 
   return {
     still: s.still,
-    show: (next: number) => {
+    settle: 2600,
+    pace: PACE,
+    rest: 0,
+    beats: () => 3,
+    show: (next) => {
       scene = next;
       s.set('ball', 0);
       s.to('mcp', scene > 0 ? 1 : 0, 1500);
       s.to('inside', scene === 2 ? 1 : 0, 1300);
+      tell(
+        scene === 2
+          ? { what: 'クライアント', total: MAX, unit: '＝ 道具の数' }
+          : {
+              what: '作るつなぎ',
+              total: joints(MAX, MAX, scene > 0),
+              unit: `${MAX} ${scene > 0 ? '＋' : '×'} ${MAX}`,
+              bad: scene === 0,
+            },
+      );
     },
-    /** 平らな図から起き上がる */
     rise: () => s.to('tilt', 1, 1700, 350),
-    /** app 番目のアプリから tool 番目の道具へ、頼みごとが行って返る */
-    ask: (app: number, tool: number) => {
+    /** アプリから道具へ、頼みごとが行って返る */
+    beat: (n) => {
+      const app = n % MAX;
+      const tool = (n * 2 + 1) % MAX;
       const pick = (...l: (Line | undefined)[]) => l.flatMap((x) => (x ? [x.curve] : []));
-      const start = scene === 2 ? tool : app;
+      const from = scene === 2 ? tool : app;
       const middle = new CatmullRomCurve3([
-        new Vector3(0, 1.5, rowZ(start, MAX)),
+        new Vector3(0, 1.5, rowZ(from, MAX)),
         new Vector3(0, 1.5, rowZ(tool, MAX) + 0.01),
       ]);
       route =
@@ -246,7 +248,7 @@ export const startMcp = (root: HTMLElement, canvas: HTMLCanvasElement) => {
               ...pick(toolLines[tool]),
             ];
       s.set('ball', 0);
-      s.to('ball', 1, SCENES.ask - 200);
+      s.to('ball', 1, PACE - 200);
     },
   };
 };

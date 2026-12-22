@@ -3,7 +3,9 @@
 import {
   DirectionalLight,
   HemisphereLight,
+  Group,
   Mesh,
+  MeshLambertMaterial,
   PCFShadowMap,
   PerspectiveCamera,
   PlaneGeometry,
@@ -11,6 +13,7 @@ import {
   ShadowMaterial,
   Vector3,
   WebGLRenderer,
+  type BufferGeometry,
 } from 'three';
 
 const ease = (k: number) => (k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2);
@@ -23,6 +26,35 @@ export interface View {
   /** 画面の縦に入れる、床の奥行き */
   depth: number;
 }
+
+/** 模型の上に大きく見せる数 */
+export interface Score {
+  what: string;
+  total: number;
+  unit: string;
+  /** 困った状態の数（赤で見せる） */
+  bad?: boolean;
+}
+
+/** 模型1つの決まり。場面を show で組み、beat を順に呼ぶと場面の中の動きが進む */
+export interface Model {
+  still: boolean;
+  /** 場面を組んでから最初の動きまで・動きの間隔・最後の動きのあとに足す時間（ミリ秒） */
+  settle: number;
+  pace: number;
+  rest: number;
+  beats: (scene: number) => number;
+  show: (scene: number) => void;
+  beat: (n: number) => void;
+  /** 平らな図から起き上がる */
+  rise: () => void;
+}
+
+export type Start = (
+  root: HTMLElement,
+  canvas: HTMLCanvasElement,
+  tell: (score: Score) => void,
+) => Model;
 
 interface Tween {
   from: number;
@@ -113,6 +145,30 @@ export const createStage = (root: HTMLElement, canvas: HTMLCanvasElement) => {
     el.style.visibility = shown < 0.05 ? 'hidden' : 'visible';
   };
 
+  // ---- 部品 ----
+  const labels = root.querySelector<HTMLElement>('[data-labels]');
+  /** 立体に重ねる文字（on-color：濃い面の上、tag：札、big：大きく） */
+  const label = (text: string, look = '') => {
+    const el = document.createElement('b');
+    el.className = look;
+    el.textContent = text;
+    labels?.append(el);
+    return el;
+  };
+  const paint = (hex: string) => new MeshLambertMaterial({ color: hex });
+  const group = () => {
+    const g = new Group();
+    scene.add(g);
+    return g;
+  };
+  const add = (geometry: BufferGeometry, material: MeshLambertMaterial, parent: Group) => {
+    const m = new Mesh(geometry, material);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    parent.add(m);
+    return m;
+  };
+
   // ---- 描く（動いている間だけ） ----
   let draw = () => {};
   let running = false;
@@ -167,6 +223,10 @@ export const createStage = (root: HTMLElement, canvas: HTMLCanvasElement) => {
     look,
     pin,
     wake,
+    label,
+    paint,
+    group,
+    add,
     narrow: () => W < 520,
     color: (name: string) => css.getPropertyValue(`--color-${name}`).trim(),
     onDraw: (f: () => void) => {

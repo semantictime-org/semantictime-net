@@ -21,9 +21,7 @@ export const ALLOWED_COMPONENTS: readonly string[] = [
   'Terminal',
   'Files',
   'File',
-  'ContextSim',
-  'LoopSim',
-  'McpModel',
+  'Model',
   'Screen',
 ];
 

@@ -22,7 +22,7 @@ aiAssisted: draft
 
 import Callout from '../../../components/mdx/Callout.astro';
 import Compare from '../../../components/mdx/Compare.astro';
-import LoopSim from '../../../components/mdx/LoopSim.astro';
+import Model from '../../../components/mdx/Model.astro';
 import Points from '../../../components/mdx/Points.astro';
 import Side from '../../../components/mdx/Side.astro';
 import Summary from '../../../components/mdx/Summary.astro';
@@ -56,20 +56,13 @@ import Summary from '../../../components/mdx/Summary.astro';
 
 ## エージェントの基本の動き
 
-<LoopSim nodes="考える, ツールを使う, 結果を見る" caption="「テストが落ちているので直して」と頼んだときの流れの例。考える、ツールを使う、結果を見る、を終わったと判断するまで繰り返す">
+<Model name="agent" caption="「テストが落ちているので直して」と頼んだときの例。何周するかは、AI が結果を見て決める">
 
-1. **考える** まずテストを実行して、何が落ちているかを見る
-2. **ツールを使う** テストを実行する
-3. **結果を見る** 1件失敗。税込みの合計が 1 円ずれている
-4. **考える** 合計の計算を読み、丸め方を確かめる
-5. **ツールを使う** 合計を計算するファイルを開いて読む
-6. **結果を見る** 四捨五入ではなく、切り捨てになっている
-7. **考える** 四捨五入に直し、もう一度テストする
-8. **ツールを使う** ファイルを書き換え、テストを実行する
-9. **結果を見る** すべて通った
-10. **報告する** 直したところと理由を伝えて終わる
+1. **1周目** 考えて、テストを実行し、結果を見ます。1件失敗していて、税込みの合計が1円ずれています。
+2. **2周目** 合計の計算を確かめるため、ファイルを読みます。四捨五入ではなく、切り捨てになっていました。
+3. **3周目** 四捨五入に直して、もう一度テストします。すべて通ったので輪を抜け、直したところと理由を報告します。
 
-</LoopSim>
+</Model>
 
 <Points icons="circle-check, user, gauge">
 

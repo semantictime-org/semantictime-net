@@ -1,18 +1,17 @@
 ---
-// 触れる模型：MCP があると、つなぎの数がどう変わるか（DESIGN.md「触れる模型」）。
+// 触れる模型：仕組みを、勝手に場面が進む立体の模型で見せる（DESIGN.md「触れる模型」）。
 // 中身は「**題** 説明」の3項目の一覧で書き、題が場面の札、説明が模型の下の文になる。
 // 見えている間は、場面が順に勝手に進む。札を押すとその場面に留まり、「止める」で動きを止められる。
-// 立体を描けない環境と .md 版では、一覧のまま見せる。描くのは components/model/mcp.ts。
+// 立体を描けない環境と .md 版では、一覧のまま見せる。描くのは components/model/ の name と同じ名前のファイル。
 interface Props {
+  name: 'mcp' | 'agent' | 'context' | 'token' | 'hooks';
   caption: string;
 }
 
-const { caption } = Astro.props;
-const APPS = ['Claude', 'ChatGPT', 'VS Code'];
-const TOOLS = ['ファイル', 'Sentry', 'データベース'];
+const { name, caption } = Astro.props;
 ---
 
-<figure class="model" data-mcp-model>
+<figure class="model" data-model={name}>
   <div data-source>
     <slot />
   </div>
@@ -20,28 +19,7 @@ const TOOLS = ['ファイル', 'Sentry', 'データベース'];
     <div class="steps" role="group" aria-label="見る場面" data-steps></div>
     <div class="stage">
       <canvas aria-hidden="true"></canvas>
-      <div class="labels" aria-hidden="true">
-        {APPS.map((a) => (
-          <b data-app>{a}</b>
-        ))}
-        {TOOLS.map((t) => (
-          <b data-tool>{t}</b>
-        ))}
-        {TOOLS.map(() => (
-          <b class="on-color" data-client>
-            クライアント
-          </b>
-        ))}
-        <b class="on-color" data-hub>
-          MCP
-        </b>
-        <b class="tag" data-host>
-          ホスト（Claude）
-        </b>
-        <b class="tag" data-server>
-          サーバー
-        </b>
-      </div>
+      <div class="labels" aria-hidden="true" data-labels></div>
       <button type="button" class="pause" data-pause>
         止める
       </button>
@@ -60,11 +38,18 @@ const TOOLS = ['ファイル', 'Sentry', 'データベース'];
 </figure>
 
 <script>
-  import { joints, SCENES } from '../../lib/mcp-model';
+  import type { Model, Score, Start } from '../model/stage';
 
-  const COUNT = 3; // 模型に置くアプリと道具の数
+  const MODELS: Record<string, () => Promise<{ start: Start }>> = {
+    mcp: () => import('../model/mcp'),
+    agent: () => import('../model/agent'),
+    context: () => import('../model/context'),
+    token: () => import('../model/token'),
+    hooks: () => import('../model/hooks'),
+  };
 
-  for (const root of document.querySelectorAll<HTMLElement>('[data-mcp-model]')) {
+  for (const root of document.querySelectorAll<HTMLElement>('[data-model]')) {
+    const load = MODELS[root.dataset['model'] ?? ''];
     const q = <T extends HTMLElement>(s: string) => root.querySelector<T>(s) as T;
     const source = q('[data-source]');
     const box = q('[data-box]');
@@ -72,21 +57,28 @@ const TOOLS = ['ファイル', 'Sentry', 'データベース'];
       const title = li.querySelector('strong')?.textContent?.trim() ?? '';
       return { title, text: li.textContent?.replace(title, '').trim() ?? '' };
     });
+    const tell = (score: Score) => {
+      q('[data-what]').textContent = score.what;
+      q('[data-total]').textContent = String(score.total);
+      q('[data-formula]').textContent = score.unit;
+      root.toggleAttribute('data-bad', score.bad ?? false);
+    };
 
     const build = async () => {
-      const { startMcp } = await import('../model/mcp');
+      if (!load) return;
+      const { start } = await load();
       box.hidden = false;
-      let model: ReturnType<typeof startMcp>;
+      let model: Model;
       try {
-        model = startMcp(root, q('canvas'));
+        model = start(root, q('canvas'), tell);
       } catch {
         box.hidden = true;
         return;
       }
       source.hidden = true;
       let scene = 0;
-      let asked = 0;
-      let playing = !model.still; // 頼みごとの玉と場面を動かす
+      let beat = 0;
+      let playing = !model.still;
       let held = false; // 札で選んだ場面に留まる
       let visible = false;
       let timer = 0;
@@ -96,31 +88,26 @@ const TOOLS = ['ファイル', 'Sentry', 'データベース'];
       pause.hidden = model.still;
       const show = (next: number) => {
         scene = next;
-        asked = 0;
-        const inside = scene === 2;
+        beat = 0;
         root.dataset['step'] = String(scene);
         tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === scene)));
-        q('[data-what]').textContent = inside ? 'クライアント' : '作るつなぎ';
-        q('[data-total]').textContent = String(inside ? COUNT : joints(COUNT, COUNT, scene > 0));
-        q('[data-formula]').textContent = inside
-          ? '＝ 道具の数'
-          : `${COUNT} ${scene > 0 ? '＋' : '×'} ${COUNT}`;
         say.textContent = steps[scene]?.text ?? '';
         model.show(scene);
+        // 止めているときは、その場面の終わりの形をすぐに見せる
+        if (!playing) while (beat < model.beats(scene)) model.beat(beat++);
       };
-      // 場面が組み上がったら頼みごとを何度か行き来させ、次の場面へ進む
+      // 場面の動きを順に見せ、終わったら次の場面へ進む（札で選んだ場面は、同じ場面をくり返す）
       const plan = (wait: number) => {
         clearTimeout(timer);
         if (!playing || !visible) return;
         timer = window.setTimeout(() => {
-          if (asked >= SCENES.asks && !held) {
-            show((scene + 1) % steps.length);
-            plan(SCENES.settle);
+          if (beat >= model.beats(scene)) {
+            show(held ? scene : (scene + 1) % steps.length);
+            plan(model.settle);
             return;
           }
-          model.ask(scene === 2 ? 0 : asked % COUNT, (asked * 2 + 1) % COUNT);
-          asked += 1;
-          plan(SCENES.ask);
+          model.beat(beat++);
+          plan(model.pace + (beat === model.beats(scene) ? model.rest : 0));
         }, wait);
       };
       const tabs = steps.map((s, i) => {
@@ -131,7 +118,7 @@ const TOOLS = ['ファイル', 'Sentry', 'データベース'];
           held = true;
           say.setAttribute('aria-live', 'polite'); // 自分で選んだときだけ読み上げる
           show(i);
-          plan(SCENES.settle);
+          plan(model.settle);
         });
         q('[data-steps]').append(b);
         return b;
@@ -147,7 +134,7 @@ const TOOLS = ['ファイル', 'Sentry', 'データベース'];
         (entries) => {
           visible = entries.at(-1)?.isIntersecting ?? false;
           if (visible) model.rise();
-          plan(SCENES.settle);
+          plan(model.settle);
         },
         { threshold: 0.4 },
       ).observe(q('canvas'));
@@ -245,7 +232,7 @@ const TOOLS = ['ファイル', 'Sentry', 'データベース'];
     pointer-events: none;
   }
 
-  .labels b {
+  .labels :global(b) {
     position: absolute;
     inset: 0 auto auto 0;
     visibility: hidden;
@@ -255,11 +242,15 @@ const TOOLS = ['ファイル', 'Sentry', 'データベース'];
     white-space: nowrap;
   }
 
-  .labels .on-color {
+  .labels :global(.on-color) {
     color: var(--color-on-band);
   }
 
-  .labels .tag {
+  .labels :global(.big) {
+    font-size: 26px;
+  }
+
+  .labels :global(.tag) {
     padding: 2px 10px;
     border-radius: var(--radius-pill);
     background: var(--color-ink);
@@ -287,12 +278,12 @@ const TOOLS = ['ファイル', 'Sentry', 'データベース'];
     font: 400 52px / 1 var(--font-display);
   }
 
-  .model[data-step='0'] .score strong {
+  .model[data-bad] .score strong {
     color: var(--color-rose);
   }
 
   .say {
-    min-block-size: 5.4em;
+    min-block-size: 6.8em;
     margin: 0;
     padding: var(--space-4) var(--space-6);
     border-block-start: 1px solid var(--color-rule);
@@ -319,8 +310,12 @@ const TOOLS = ['ファイル', 'Sentry', 'データベース'];
       height: 340px;
     }
 
-    .labels b {
+    .labels :global(b) {
       font-size: var(--text-small);
+    }
+
+    .labels :global(.big) {
+      font-size: 18px;
     }
 
     .score strong {
