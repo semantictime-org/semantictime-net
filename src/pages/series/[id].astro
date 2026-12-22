@@ -36,7 +36,13 @@ const crumbs = [
 ---
 
 <BaseLayout title={series.data.name} description={series.data.description}>
-  <PageHero crumbs={crumbs} en="SERIES" title={series.data.name} lead={series.data.description} />
+  <PageHero
+    crumbs={crumbs}
+    en="SERIES"
+    title={series.data.name}
+    lead={series.data.description}
+    towers={episodes.map((e) => ({ href: e.summary.href, level: e.summary.entry.data.level }))}
+  />
   <div class="body">
     <ol class="list" data-series-list>
       {episodes.map((e) => (

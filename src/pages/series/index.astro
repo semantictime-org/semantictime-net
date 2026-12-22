@@ -5,16 +5,19 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { ROUTES } from '../../lib/article-view';
 import { loadCatalog } from '../../queries/catalog';
 import { loadSeriesDirectory } from '../../queries/directory';
+import { towersOf } from '../../queries/towers';
 
 const TITLE = '連載';
 const LEAD = 'テーマごとに、読む順に並べた記事のまとまりです。';
 
-const series = await loadSeriesDirectory(await loadCatalog());
+const catalog = await loadCatalog();
+const series = await loadSeriesDirectory(catalog);
+const towers = towersOf([...catalog.summaryById.values()].filter((a) => a.entry.data.series));
 const crumbs = [{ label: 'ホーム', href: ROUTES.home }, { label: TITLE }];
 ---
 
 <BaseLayout title={TITLE} description={LEAD}>
-  <PageHero crumbs={crumbs} en="SERIES" title={TITLE} lead={LEAD} />
+  <PageHero crumbs={crumbs} en="SERIES" title={TITLE} lead={LEAD} towers={towers} />
   <div class="body">
     <ul class="list">
       {series.map((s) => (

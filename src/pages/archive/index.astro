@@ -4,16 +4,18 @@ import PageHero from '../../components/page/PageHero.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { ROUTES } from '../../lib/article-view';
 import { loadArchive, monthLabel } from '../../queries/archive';
+import { towersOf } from '../../queries/towers';
 
 const TITLE = 'バックナンバー';
 const LEAD = '公開した記事を、月ごとにまとめています。';
 
 const months = await loadArchive();
+const towers = towersOf(months.flatMap((m) => m.items.map((i) => i.summary)));
 const crumbs = [{ label: 'ホーム', href: ROUTES.home }, { label: TITLE }];
 ---
 
 <BaseLayout title={TITLE} description={LEAD}>
-  <PageHero crumbs={crumbs} en="ARCHIVE" title={TITLE} lead={LEAD} />
+  <PageHero crumbs={crumbs} en="ARCHIVE" title={TITLE} lead={LEAD} towers={towers} />
   <div class="body">
     {months.length === 0 ? (
       <p class="empty">記事は準備中です。</p>

@@ -12,6 +12,15 @@
   --color-on-band-faint: #9aa3b5;
   --color-watermark: rgba(255, 255, 255, 0.04);
 
+  /* 帯の夜の街並み（壁・側面・屋上・暗い窓・灯り）。near は記事の建物 */
+  --color-town-wall: #1b2444;
+  --color-town-side: #121932;
+  --color-town-roof: #26315a;
+  --color-town-glass: #2d3a68;
+  --color-town-near: #2a3768;
+  --color-town-glass-near: #5a6cab;
+  --color-town-lamp: #ffcf70;
+
   /* 本文 */
   --color-ink: #172343;
   --color-ink-muted: #59637a;

@@ -1,0 +1,150 @@
+---
+// 一覧のページの冒頭の右に置く夜の街並み。手前の 1 棟が記事 1 本で、読むと窓に灯りがともる（VisitedMarks）。
+// 同じ内容はページの一覧にあるので、読み上げからは隠す。
+import VisitedMarks from '../route/VisitedMarks.astro';
+import { HEIGHT, MAX_TOWERS, skyline, WIDTH } from '../../lib/skyline';
+import type { Level } from '../../lib/taxonomy';
+
+export interface Tower {
+  readonly href: string;
+  readonly level?: Level | undefined;
+  /** 高さの割合（0〜1。ニュースの件数など）。省くと自動。渡した建物は、いつも灯りをともす */
+  readonly height?: number | undefined;
+}
+
+interface Props {
+  towers: readonly Tower[];
+}
+
+const towers = Astro.props.towers.slice(-MAX_TOWERS);
+const heights = towers.flatMap((t) => (t.height === undefined ? [] : [t.height]));
+const scene = skyline(towers.length, heights);
+const all = (row: (typeof scene.town)[number], key: 'front' | 'side' | 'roof' | 'dark' | 'lit') =>
+  row.map((b) => b[key]).join('');
+---
+
+<svg
+  class="skyline"
+  viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+  aria-hidden="true"
+  data-skyline
+  data-pagefind-ignore
+>
+  {scene.town.map((row, i) => (
+    <g class={`far far-${i}`}>
+      <path class="side" d={all(row, 'side')} />
+      <path class="roof" d={all(row, 'roof')} />
+      <path class="front" d={all(row, 'front')} />
+      <path class="dark" d={all(row, 'dark')} />
+      <path class="lit" d={all(row, 'lit')} />
+    </g>
+  ))}
+  {scene.towers.map((b, i) => (
+    <g
+      class:list={['tower', { always: towers[i]?.height !== undefined }]}
+      data-level={towers[i]?.level}
+      data-stop-href={towers[i]?.href}
+    >
+      <path class="side" d={b.side} />
+      <path class="roof" d={b.roof} />
+      <path class="front" d={b.front} />
+      <path class="dark" d={b.dark} />
+      <path class="lit" d={b.lit} />
+    </g>
+  ))}
+  {scene.towers.map((b, i) => {
+    const from = scene.towers[i - 1];
+    return (
+      <g class="stop" data-level={towers[i]?.level} data-stop-href={towers[i]?.href}>
+        <path class="line" d={`M${from ? from.x : -20} ${scene.y}H${b.x}`} />
+      </g>
+    );
+  })}
+  {scene.towers.map((b, i) => (
+    <g class="stop" data-level={towers[i]?.level} data-stop-href={towers[i]?.href}>
+      <circle cx={b.x} cy={scene.y} r="7" />
+    </g>
+  ))}
+</svg>
+<VisitedMarks />
+
+<style>
+  .skyline {
+    display: block;
+    width: 100%;
+    height: auto;
+    mask-image: linear-gradient(90deg, transparent, black 26%, black 93%, transparent);
+  }
+
+  .front {
+    fill: var(--color-town-wall);
+  }
+
+  .side {
+    fill: var(--color-town-side);
+  }
+
+  .roof {
+    fill: var(--color-town-roof);
+  }
+
+  .dark {
+    fill: var(--color-town-glass);
+  }
+
+  .lit {
+    fill: var(--color-town-lamp);
+  }
+
+  .far-0 {
+    opacity: 0.35;
+  }
+
+  .far-1 {
+    opacity: 0.55;
+  }
+
+  .far-2 {
+    opacity: 0.8;
+  }
+
+  /* 記事の建物：屋上にレベルの色。窓は読むまで暗く、読むと灯りがともる */
+  .tower,
+  .stop {
+    --lamp: var(--lv-on-band, var(--color-key-on-band));
+  }
+
+  .tower .front {
+    fill: var(--color-town-near);
+  }
+
+  .tower .roof {
+    fill: var(--lamp);
+  }
+
+  .tower .lit {
+    fill: var(--color-town-glass-near);
+    transition: fill var(--duration-normal);
+  }
+
+  .tower.always .lit,
+  .tower:global(.visited) .lit {
+    fill: var(--color-town-lamp);
+  }
+
+  .line {
+    fill: none;
+    stroke: var(--lamp);
+    stroke-width: 5;
+  }
+
+  circle {
+    fill: var(--color-band);
+    stroke: var(--lamp);
+    stroke-width: 4;
+  }
+
+  .stop:global(.visited) circle {
+    fill: var(--lamp);
+  }
+</style>

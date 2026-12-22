@@ -42,6 +42,10 @@ const news = (await publishedArticles())
       .map((p) => p.name),
   }));
 
+// 冒頭の街並みは 1 棟が 1 週で、高さが変更の件数。古い週から並べる
+const most = Math.max(1, ...news.map((n) => n.count));
+const towers = news.map((n) => ({ href: n.href, height: n.count / most })).toReversed();
+
 // 変更の記録の帯：会社ごとの直近の変更と、公開中の記事への影響。取得していないビルドでは出さない
 const CHANGELOG_DAYS = 7;
 const listed = [...catalog.summaryById.values()].filter((a) => a.entry.data.type !== 'landing');
@@ -78,7 +82,7 @@ const crumbs = [{ label: 'ホーム', href: ROUTES.home }, { label: TITLE }];
 ---
 
 <BaseLayout title={TITLE} description={LEAD}>
-  <PageHero crumbs={crumbs} en="NEWS" title={TITLE} lead={LEAD} />
+  <PageHero crumbs={crumbs} en="NEWS" title={TITLE} lead={LEAD} towers={towers} />
   <div class="body">
     {news.length === 0 ? (
       <p class="empty">公開済みのニュースはまだありません。</p>
