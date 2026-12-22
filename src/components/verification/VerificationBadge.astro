@@ -12,12 +12,14 @@ interface Props {
   /** 執筆に AI を使った記事か（frontmatter の aiAssisted が none 以外） */
   aiAssisted: boolean;
   historyHref?: string | undefined;
+  /** 冒頭に場面のある記事：場面の下に、横長の 1 枚にして置く */
+  wide?: boolean;
 }
 
-const { record, versions, aiAssisted, historyHref } = Astro.props;
+const { record, versions, aiAssisted, historyHref, wide = false } = Astro.props;
 ---
 
-<aside class="ticket" aria-label="この記事の検証記録">
+<aside class:list={['ticket', { wide }]} aria-label="この記事の検証記録">
   <div class="head">
     <span>{record.label}</span>
     <StatePill state={record.state} label={record.stateLabel} />
@@ -133,6 +135,36 @@ const { record, versions, aiAssisted, historyHref } = Astro.props;
   /* 1 行足したぶん、次の区切りとの間を詰める（本文の頭を下げない） */
   .ticket .ai + p {
     margin-block-start: var(--space-1);
+  }
+
+  /* 横長の票：左に日付、右に版・AI の使用・次の見直し・履歴を積む */
+  @media (min-width: 861px) {
+    .wide {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 0 var(--space-6);
+      margin-block-start: var(--space-3);
+      padding: var(--space-3) var(--space-6);
+    }
+
+    .wide .head {
+      grid-column: 1;
+      justify-content: start;
+    }
+
+    .wide .date {
+      grid-row: 2 / span 3;
+      margin-block: var(--space-2) 0;
+    }
+
+    .wide > p:not(.date) {
+      grid-column: 2;
+      margin: 0;
+      padding: 0 0 0 var(--space-6);
+      border-block-start: 0;
+      border-inline-start: 1px dashed var(--color-rule);
+      line-height: 1.7;
+    }
   }
 
   /* 狭い画面では、日付の大きさは変えずに、余白と改行を詰めて本文を早く見せる。

@@ -1,137 +1,336 @@
 ---
-// 製品の一覧（/products/）。会社ごとに全製品を並べ、記事のある製品はハブへリンクする。
-// 記事のない製品も載せる（このサイトが扱う範囲を示すため）。
+// 製品の一覧（/products/）。記事のある製品は、夜の台に載った街区として読む順に並べる：
+// 絵はその製品を使うと起きること、下の駅は記事。記事のない製品は会社ごとに 1 行にまとめ、
+// 最新のニュースにある変更の件数から読みに行けるようにする（このサイトが扱う範囲を示すため）。
 import PageHero from '../../components/page/PageHero.astro';
+import VisitedMarks from '../../components/route/VisitedMarks.astro';
+import Diorama from '../../components/scene/Diorama.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { ROUTES } from '../../lib/article-view';
+import { buildFrontPage, weekLots } from '../../lib/home';
 import { loadCatalog } from '../../queries/catalog';
 import { productDirectory } from '../../queries/directory';
-import { towersOf } from '../../queries/towers';
+import { guideRoad } from '../../queries/road';
 
 const TITLE = '製品から探す';
 const LEAD =
-  '会社ごとに AI の製品を並べています。使い方の記事は、いまは Claude が中心です。ほかの製品は、公式の変更をニュースで追っています。';
+  'したいことに近い街から、入ってみてください。使い方の記事は、いまは Claude が中心です。ほかの製品は、公式の変更をニュースで追っています。';
 
 const catalog = await loadCatalog();
 const groups = productDirectory(catalog);
-const towers = towersOf(catalog.summaryById.values());
+const stations = guideRoad(catalog.summaryById.values()).flatMap((s) =>
+  s.items.map((i) => ({ ...i, level: s.level })),
+);
+// 街区は、最初の駅が読む順で早いものから
+const districts = groups
+  .flatMap((g) => g.products)
+  .filter((p) => p.href)
+  .map((p) => ({ ...p, stops: stations.filter((s) => s.a.entry.data.products[0]?.id === p.id) }))
+  .toSorted((a, b) => (a.stops[0]?.no ?? '99').localeCompare(b.stops[0]?.no ?? '99'));
+const waiting = groups
+  .map((g) => ({ ...g, products: g.products.filter((p) => !p.href) }))
+  .filter((g) => g.products.length > 0);
+
+// 最新のニュース 1 本にある、製品ごとの公式の変更
+const news = buildFrontPage(
+  [...catalog.summaryById.values()]
+    .filter((a) => a.entry.data.type === 'news')
+    .map((a) => ({ id: a.id, publishedAt: a.entry.data.publishedAt, summary: a })),
+  1,
+).top[0]?.summary;
+const week = /^第\d+週/.exec(news?.title ?? '')?.[0] ?? '最新の週';
+const lots = weekLots(
+  news?.entry.data.changes ?? [],
+  groups.flatMap((g) => g.products),
+);
+const changesOf = (id: string) => lots.find((l) => l.id === id);
+
 const crumbs = [{ label: 'ホーム', href: ROUTES.home }, { label: '製品' }];
 ---
 
 <BaseLayout title={TITLE} description={LEAD}>
-  <PageHero crumbs={crumbs} en="PRODUCTS" title={TITLE} lead={LEAD} towers={towers} />
-  <div class="body">
-    {groups.map((g) => (
-      <section
-        class="vendor"
-        data-vendor={g.id ?? 'common'}
-        aria-labelledby={`v-${g.id ?? 'common'}`}
-      >
-        <h2 id={`v-${g.id ?? 'common'}`}>{g.name}</h2>
-        <ul>
-          {g.products.map((p) => (
-            <li>
-              {p.href ? (
-                <a href={p.href}>
-                  <span class="name">{p.name}</span>
-                  {p.use && <span class="use">{p.use}</span>}
-                  <span class="count">{p.count} 本</span>
-                </a>
-              ) : (
-                <span class="pending">
-                  <span class="name">{p.name}</span>
-                  {p.use && <span class="use">{p.use}</span>}
-                  <span class="count">準備中</span>
-                </span>
-              )}
-            </li>
-          ))}
-        </ul>
-      </section>
-    ))}
+  <div data-scenes>
+    <PageHero crumbs={crumbs} en="PRODUCTS" title={TITLE} lead={LEAD} split />
+    <div class="city">
+      <ol class="districts">
+        {districts.map((p) => (
+          <li class="district" data-product={p.id}>
+            <Diorama
+              product={p.id}
+              articles={p.stops.map((s) => ({ href: s.a.href, level: s.level }))}
+            />
+            <h2>
+              <a href={p.href}>{p.name}</a>
+            </h2>
+            {p.use && <p class="use">{p.use}</p>}
+            <ol class="stops">
+              {p.stops.map((s) => (
+                <li data-level={s.level} data-stop-href={s.a.href}>
+                  <a href={s.a.href}>
+                    <span class="no">{s.no}</span>
+                    <span class="title">{s.a.title}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+            {news && changesOf(p.id) && (
+              <a class="news" href={news.href}>
+                {week}の公式の変更 {changesOf(p.id)?.count} 件
+              </a>
+            )}
+          </li>
+        ))}
+      </ol>
+      <button type="button" class="pause" data-scene-pause hidden>
+        動きを止める
+      </button>
+    </div>
   </div>
+
+  {waiting.length > 0 && (
+    <section class="waiting" aria-labelledby="waiting-title">
+      <h2 id="waiting-title">公式の変更を追っている製品</h2>
+      <p>使い方の記事は、これから書きます。{news && `${week}の変更は、ニュースで読めます。`}</p>
+      <dl>
+        {waiting.map((g) => (
+          <div data-vendor={g.id ?? 'common'}>
+            <dt>{g.name}</dt>
+            {g.products.map((p) => {
+              const own = changesOf(p.id);
+              return (
+                <dd>
+                  <span class="name">{p.name}</span>
+                  {own && news ? (
+                    <a href={news.href}>
+                      {week}の変更 {own.count} 件
+                    </a>
+                  ) : (
+                    <span class="none">{week}の変更なし</span>
+                  )}
+                </dd>
+              );
+            })}
+          </div>
+        ))}
+      </dl>
+    </section>
+  )}
+  <VisitedMarks />
 </BaseLayout>
 
 <style>
-  .body {
-    display: grid;
-    gap: var(--space-8);
+  .city {
+    position: relative;
+    overflow: hidden;
+    padding-block: 0 var(--space-section);
+    background: var(--color-band);
+    color: var(--color-on-band);
+  }
+
+  .districts,
+  .waiting {
     width: calc(100% - 2 * var(--gutter-wide));
     max-width: var(--page-max);
     margin-inline: auto;
-    padding-block: var(--space-10) var(--space-section);
+  }
+
+  .districts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: var(--space-section) var(--space-10);
+    padding: 0;
+    list-style: none;
+  }
+
+  .district {
+    position: relative;
+    display: grid;
+    align-content: start;
+    min-inline-size: 0;
   }
 
   h2 {
-    margin: 0 0 var(--space-3);
-    padding-block-end: var(--space-2);
-    border-block-end: 2px solid var(--color-ink);
-    font-size: var(--text-nav);
+    margin: var(--space-2) 0 0;
+    font-size: 26px;
+    line-height: 1.3;
   }
 
-  ul {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
-    gap: var(--space-3);
+  .district h2 a {
+    color: var(--color-on-band);
+    text-decoration: none;
+  }
+
+  .district h2 a::after {
+    margin-inline-start: var(--space-2);
+    color: var(--color-key-on-band);
+    content: '→';
+  }
+
+  .district h2 a:hover {
+    color: var(--color-key-on-band);
+  }
+
+  .use {
+    margin: var(--space-2) 0 var(--space-4);
+    color: var(--color-on-band-muted);
+    word-break: auto-phrase;
+  }
+
+  .stops {
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  a,
-  .pending {
+  .stops li {
+    position: relative;
+  }
+
+  /* 駅どうしを、レベルの色の線でつなぐ */
+  .stops li + li::before {
+    position: absolute;
+    inset: calc(-1 * var(--space-4)) auto auto 13px;
+    block-size: calc(2 * var(--space-4));
+    border-inline-start: 4px solid var(--lv-on-band);
+    content: '';
+  }
+
+  .stops a {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--space-1) var(--space-3);
-    align-items: baseline;
-    align-content: start;
-    block-size: 100%;
-    box-sizing: border-box;
-    padding: var(--space-4);
-    border: 1px solid var(--color-rule);
-    border-radius: var(--radius-control);
+    grid-template-columns: 30px minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: center;
+    padding-block: var(--space-2);
+    color: var(--color-on-band);
+    font-size: var(--text-nav);
+    line-height: 1.5;
     text-decoration: none;
   }
 
-  a {
-    color: var(--color-ink);
-    transition: border-color var(--duration-fast) var(--ease-out-expo);
+  .stops a:hover .title {
+    color: var(--color-key-on-band);
+    text-decoration: underline;
   }
 
-  a:hover {
-    border-color: var(--color-key);
+  .no {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    block-size: 30px;
+    border: 3px solid var(--lv-on-band);
+    border-radius: var(--radius-pill);
+    background: var(--color-band);
+    font: 400 var(--text-small) / 1 var(--font-display);
   }
 
-  a .name {
-    color: var(--color-key);
-    font-weight: 700;
+  .stops li:global(.visited) .no {
+    background: var(--lv-on-band);
+    color: var(--color-band);
   }
 
-  /* 準備中：枠を消し、薄い地の色で静かに置く（押せる項目は実線の枠） */
-  .pending {
-    border-color: transparent;
-    background: var(--color-surface-soft);
-    color: var(--color-ink-muted);
-  }
-
-  .use {
-    grid-row: 2;
-    grid-column: 1 / -1;
-    color: var(--color-ink-muted);
+  .news {
+    justify-self: start;
+    margin-block-start: var(--space-4);
+    color: var(--color-key-on-band);
     font-size: var(--text-small);
+  }
+
+  .title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
     word-break: auto-phrase;
   }
 
-  .count {
+  .city a:focus-visible,
+  .pause:focus-visible {
+    outline: 2px solid var(--color-key-on-band);
+    outline-offset: 2px;
+  }
+
+  .pause {
+    position: absolute;
+    inset: 0 max(var(--gutter-wide), calc((100% - var(--page-max)) / 2)) auto auto;
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--color-on-band-faint);
+    border-radius: var(--radius-pill);
+    background: var(--color-band);
+    color: var(--color-on-band-muted);
+    font: 400 var(--text-small) / 1.6 var(--font-body);
+    cursor: pointer;
+  }
+
+  .waiting {
+    padding-block: var(--space-section);
+  }
+
+  .waiting h2 {
+    margin: 0;
+    font-size: var(--text-section-ja);
+  }
+
+  .waiting p {
+    margin: var(--space-2) 0 var(--space-6);
     color: var(--color-ink-muted);
-    font: var(--text-small) var(--font-body);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
+  }
+
+  dl {
+    margin: 0;
+    border-block-end: 1px solid var(--color-rule);
+  }
+
+  dl > div {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-4);
+    padding-block: var(--space-4);
+    border-block-start: 1px solid var(--color-rule);
+  }
+
+  dt {
+    color: var(--color-ink-muted);
+  }
+
+  dd {
+    display: grid;
+    align-content: start;
+    margin: 0;
+  }
+
+  .name {
+    font-weight: 700;
+  }
+
+  dd a,
+  .none {
+    font-size: var(--text-small);
+  }
+
+  .none {
+    color: var(--color-ink-muted);
+  }
+
+  @media (max-width: 860px) {
+    dl > div {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    dt {
+      grid-column: 1 / -1;
+    }
   }
 
   @media (max-width: 700px) {
-    .body {
+    .districts,
+    .waiting {
       width: calc(100% - 2 * var(--gutter-narrow));
+    }
+
+    .pause {
+      inset-inline-end: var(--gutter-narrow);
     }
   }
 </style>

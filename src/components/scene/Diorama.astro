@@ -1,0 +1,487 @@
+---
+// 製品の街区：夜の台の上で、その製品を使うと起きることが動く。奥の建物は 1 棟が記事 1 本で、読むと灯りがともる。
+// 場面を描いていない製品は、建物だけを見せる。中身は横の文にあるので、読み上げからは隠す。
+import { isoView } from '../../lib/iso';
+import type { Level } from '../../lib/taxonomy';
+
+interface Props {
+  product: string;
+  articles: readonly { href: string; level: Level }[];
+}
+
+const { product, articles } = Astro.props;
+const v = isoView([0.866, 0.44], [-0.866, 0.44], [210, 96]);
+const SIZE = 200;
+const slab = v.box(0, 0, -14, SIZE, SIZE, 14);
+
+// 記事の建物は、左奥の辺に沿って奥から並べる
+const HEIGHTS = [96, 66, 82, 54, 74, 60];
+const shown = articles.slice(0, HEIGHTS.length);
+const towers = shown.map((a, i) => {
+  const h = HEIGHTS[i] ?? 60;
+  const [x, y, w, d] = [8, 8 + i * 31, 26, 25];
+  const holes = (at: (c: number, z: number) => readonly [number, number], slope: number) =>
+    Array.from({ length: Math.floor((h - 12) / 12) }, (_, k) =>
+      [5, 14].map((c) => {
+        const [px, py] = at(c, h - 9 - k * 12);
+        return `M${px.toFixed(1)} ${py.toFixed(1)}l5 ${slope}v6l-5 ${-slope}z`;
+      }),
+    )
+      .flat()
+      .join('');
+  return {
+    ...a,
+    ...v.box(x, y, 0, w, d, h),
+    lit:
+      holes((c, z) => v.at(x + c, y + d, z), 2.5) +
+      holes((c, z) => v.at(x + w, y + d - c, z), -2.5),
+  };
+});
+
+const WORDS = ['今日', 'の', '天気', 'を'];
+const TREES = [
+  [188, 176],
+  [176, 190],
+  [190, 20],
+] as const;
+---
+
+<svg
+  class="diorama"
+  viewBox="22 2 376 304"
+  aria-hidden="true"
+  data-diorama={product}
+  data-pagefind-ignore
+>
+  <path class="halo" d={v.floor(-22, -22, SIZE + 44, SIZE + 44, -14)} />
+  <path class="slab-side" d={slab.side} />
+  <path class="slab-front" d={slab.front} />
+  <path class="slab-top" d={slab.top} />
+  <path class="edge" d={v.floor(4, 4, SIZE - 8, SIZE - 8)} />
+
+  {towers.map((t) => (
+    <g class="tower" data-level={t.level} data-stop-href={t.href}>
+      <path class="side" d={t.side} />
+      <path class="front" d={t.front} />
+      <path class="roof" d={t.top} />
+      <path class="lit" d={t.lit} />
+    </g>
+  ))}
+
+  {product === 'claude-app' && (
+    <>
+      <g>
+        <path class="screen-side" d={v.box(56, 28, 0, 132, 8, 112).side} />
+        <path class="screen-top" d={v.box(56, 28, 0, 132, 8, 112).top} />
+        <path class="screen" d={v.box(56, 28, 0, 132, 8, 112).front} />
+        <g transform={v.onFront(56, 36, 112)}>
+          <g data-ask>
+            <rect class="ask" x="40" y="12" width="82" height="27" rx="9" />
+            <text class="ask-text" x="81" y="30">
+              要約して
+            </text>
+          </g>
+          <g data-answer>
+            <rect class="answer" x="10" y="48" width="96" height="52" rx="9" />
+            {[0, 1, 2].map((i) => (
+              <rect
+                class="line"
+                data-line
+                x="19"
+                y={58 + i * 12}
+                width={[76, 64, 48][i]}
+                height="5"
+              />
+            ))}
+          </g>
+        </g>
+      </g>
+      {/* 返事が、手元の文書になって出てくる */}
+      <g data-paper>
+        <path
+          class="paper-side"
+          d={v.box(78, 92, 0, 66, 84, 3).front + v.box(78, 92, 0, 66, 84, 3).side}
+        />
+        <path class="paper" d={v.box(78, 92, 0, 66, 84, 3).top} />
+        <g transform={v.onTop(78, 92, 3)}>
+          <rect class="head" x="9" y="10" width="34" height="7" />
+          {[0, 1, 2, 3].map((i) => (
+            <rect class="line" x="9" y={26 + i * 12} width={[48, 44, 48, 30][i]} height="4" />
+          ))}
+        </g>
+      </g>
+    </>
+  )}
+
+  {product === 'ai-basics' && (
+    <>
+      <path class="window" d={v.floor(54, 74, 136, 60, 1)} />
+      <g transform={v.onTop(56, 156, 1)}>
+        <text class="note" x="0" y="0">
+          一度に見渡せる量
+        </text>
+      </g>
+      {WORDS.map((w, i) => {
+        const box = v.box(60 + i * 32, 88, 0, 28, 32, 34);
+        return (
+          <g class={`word tone-${i % 2}`} data-word>
+            <path class="side" d={box.side} />
+            <path class="front" d={box.front} />
+            <path class="top" d={box.top} />
+            <text
+              transform={v.onFront(74 + i * 32, 120, 17)}
+              dy={w.length > 1 ? 5 : 7}
+              font-size={w.length > 1 ? 13 : 19}
+            >
+              {w}
+            </text>
+          </g>
+        );
+      })}
+    </>
+  )}
+
+  {product === 'claude-code' && (
+    <>
+      <path class="screen-side" d={v.box(56, 28, 0, 132, 8, 92).side} />
+      <path class="screen-top" d={v.box(56, 28, 0, 132, 8, 92).top} />
+      <path class="terminal" d={v.box(56, 28, 0, 132, 8, 92).front} />
+      <g transform={v.onFront(56, 36, 92)}>
+        {[0, 1, 2].map((i) => (
+          <circle class="dot" cx={11 + i * 9} cy="10" r="2.6" />
+        ))}
+        <text class="command" x="10" y="33">
+          &gt; 整形して
+        </text>
+        <rect class="cursor" data-cursor x="80" y="22" width="7" height="13" />
+        {[0, 1, 2].map((i) => (
+          <g data-log>
+            <text class="ok" x="10" y={52 + i * 14}>
+              ✓
+            </text>
+            <rect class="line" x="24" y={45 + i * 14} width={[70, 54, 62][i]} height="5" />
+          </g>
+        ))}
+      </g>
+      {[0, 1, 2].map((i) => {
+        const [x, y] = [58 + i * 44, 104];
+        const box = v.box(x, y, 0, 36, 52, 7);
+        return (
+          <g data-file>
+            <g class="old">
+              <path class="side" d={box.side} />
+              <path class="front" d={box.front} />
+              <path class="top" d={box.top} />
+              <g transform={v.onTop(x, y, 7)}>
+                {[0, 1, 2, 3].map((k) => (
+                  <rect
+                    class="line"
+                    x={[6, 14, 5, 11][k]}
+                    y={9 + k * 10}
+                    width={[20, 12, 25, 14][k]}
+                    height="4"
+                  />
+                ))}
+              </g>
+            </g>
+            <g class="new" data-new>
+              <path class="side" d={box.side} />
+              <path class="front" d={box.front} />
+              <path class="top" d={box.top} />
+              <g transform={v.onTop(x, y, 7)}>
+                {[0, 1, 2, 3].map((k) => (
+                  <rect class="line" x="6" y={9 + k * 10} width={[24, 18, 24, 18][k]} height="4" />
+                ))}
+              </g>
+            </g>
+          </g>
+        );
+      })}
+    </>
+  )}
+
+  {TREES.map(([x, y]) => {
+    const [cx, cy] = v.at(x, y);
+    return (
+      <>
+        <circle class="lamp-glow" cx={cx} cy={cy - 9} r="11" />
+        <circle class="lamp" cx={cx} cy={cy - 9} r="2.6" />
+        <path class="pole" d={`M${cx} ${cy}v-9`} />
+      </>
+    );
+  })}
+</svg>
+
+<script>
+  import { smooth } from '../../lib/iso';
+  import { play } from './play';
+
+  const all = (root: Element, name: string) => [...root.querySelectorAll(`[data-${name}]`)];
+  const fade = (els: Element[], shown: (i: number) => number) =>
+    els.forEach((el, i) => el.setAttribute('opacity', shown(i).toFixed(3)));
+
+  // 場面ごとの 1 周の秒数と、時刻 t の絵
+  const SCENES: Record<string, (root: Element) => readonly [number, (t: number) => void]> = {
+    'claude-app': (root) => {
+      const [ask, answer, lines, paper] = ['ask', 'answer', 'line', 'paper'].map((n) =>
+        all(root, n),
+      );
+      const widths = (lines ?? []).map((l) => Number(l.getAttribute('width')));
+      return [
+        8,
+        (t) => {
+          const out = 1 - smooth(7.3, 7.9, t);
+          fade(ask ?? [], () => smooth(0.2, 0.6, t) * out);
+          fade(answer ?? [], () => smooth(1.1, 1.5, t) * out);
+          lines?.forEach((l, i) =>
+            l.setAttribute(
+              'width',
+              String((widths[i] ?? 0) * smooth(1.5 + i * 0.5, 2.1 + i * 0.5, t)),
+            ),
+          );
+          const down = smooth(3.4, 4.7, t);
+          fade(paper ?? [], () => smooth(3.4, 3.8, t) * out);
+          paper?.[0]?.setAttribute('transform', `translate(0 ${(-64 * (1 - down)).toFixed(1)})`);
+        },
+      ];
+    },
+    'ai-basics': (root) => {
+      const words = all(root, 'word');
+      return [
+        7,
+        (t) =>
+          words.forEach((w, i) => {
+            const k = smooth(0.3 + i * 0.75, 1.1 + i * 0.75, t);
+            const bounce = Math.sin(smooth(1.1 + i * 0.75, 1.5 + i * 0.75, t) * Math.PI) * 5;
+            const out = smooth(5.9 + i * 0.12, 6.5 + i * 0.12, t);
+            w.setAttribute(
+              'transform',
+              `translate(0 ${(-90 * (1 - k) - bounce - 40 * out).toFixed(1)})`,
+            );
+            w.setAttribute('opacity', (Math.min(1, k * 2.5) * (1 - out)).toFixed(3));
+          }),
+      ];
+    },
+    'claude-code': (root) => {
+      const [files, done, logs, cursor] = ['file', 'new', 'log', 'cursor'].map((n) => all(root, n));
+      return [
+        8,
+        (t) => {
+          const out = 1 - smooth(7.2, 7.8, t);
+          files?.forEach((f, i) => {
+            const up = Math.sin(smooth(1.2 + i * 1.3, 2.6 + i * 1.3, t) * Math.PI) * 34;
+            f.setAttribute('transform', `translate(0 ${(-up).toFixed(1)})`);
+          });
+          fade(done ?? [], (i) => smooth(1.75 + i * 1.3, 2.05 + i * 1.3, t) * out);
+          fade(logs ?? [], (i) => smooth(2.4 + i * 1.3, 2.7 + i * 1.3, t) * out);
+          fade(cursor ?? [], () => (t % 1 < 0.55 ? 1 : 0));
+        },
+      ];
+    },
+  };
+
+  for (const root of document.querySelectorAll('[data-diorama]')) {
+    const scene = SCENES[root.getAttribute('data-diorama') ?? '']?.(root);
+    if (scene) play(root, ...scene);
+  }
+</script>
+
+<style>
+  .diorama {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .halo {
+    fill: var(--color-key);
+    opacity: 0.16;
+    filter: blur(14px);
+  }
+
+  .slab-top {
+    fill: var(--color-town-side);
+  }
+
+  .slab-front {
+    fill: var(--color-town-roof);
+  }
+
+  .slab-side {
+    fill: var(--color-town-wall);
+  }
+
+  .edge {
+    fill: none;
+    stroke: var(--color-town-glass-near);
+    stroke-width: 1;
+    opacity: 0.6;
+  }
+
+  .tower {
+    --lamp: var(--lv-on-band, var(--color-key-on-band));
+  }
+
+  .tower .front {
+    fill: var(--color-town-near);
+  }
+
+  .tower .side {
+    fill: var(--color-town-roof);
+  }
+
+  .tower .roof {
+    fill: var(--lamp);
+  }
+
+  .tower .lit {
+    fill: var(--color-town-glass-near);
+    transition: fill var(--duration-normal);
+  }
+
+  .tower:global(.visited) .lit {
+    fill: var(--color-town-lamp);
+  }
+
+  .screen {
+    fill: var(--color-surface-tint);
+  }
+
+  .screen-top {
+    fill: var(--color-on-band);
+  }
+
+  .screen-side {
+    fill: var(--color-on-band-faint);
+  }
+
+  .terminal {
+    fill: var(--color-band);
+    stroke: var(--color-on-band-faint);
+    stroke-width: 1.5;
+  }
+
+  .ask {
+    fill: var(--color-key);
+  }
+
+  .ask-text {
+    fill: var(--color-on-band);
+    font: 700 14px / 1 var(--font-body);
+    text-anchor: middle;
+  }
+
+  .answer {
+    fill: var(--color-surface);
+  }
+
+  .line {
+    fill: var(--color-on-band-faint);
+  }
+
+  .paper {
+    fill: var(--color-surface);
+  }
+
+  .paper-side {
+    fill: var(--color-on-band-faint);
+  }
+
+  .head {
+    fill: var(--color-teal);
+  }
+
+  .window {
+    fill: var(--color-key);
+    fill-opacity: 0.22;
+    stroke: var(--color-key-on-band);
+    stroke-width: 2;
+  }
+
+  .note {
+    fill: var(--color-key-on-band);
+    font: 700 14px / 1 var(--font-body);
+  }
+
+  .word .front {
+    fill: var(--tone);
+  }
+
+  .word .side {
+    fill: color-mix(in srgb, var(--tone) 62%, var(--color-band));
+  }
+
+  .word .top {
+    fill: color-mix(in srgb, var(--tone) 60%, var(--color-on-band));
+  }
+
+  .word text {
+    fill: var(--color-band);
+    font-family: var(--font-headline);
+    font-weight: 900;
+    text-anchor: middle;
+  }
+
+  .tone-0 {
+    --tone: var(--color-teal-on-band);
+  }
+
+  .tone-1 {
+    --tone: var(--color-key-on-band);
+  }
+
+  .dot {
+    fill: var(--color-on-band-faint);
+  }
+
+  .command {
+    fill: var(--color-on-band);
+    font: 700 13px / 1 var(--font-body);
+  }
+
+  .cursor {
+    fill: var(--color-on-band);
+  }
+
+  .ok {
+    fill: var(--color-teal-on-band);
+    font: 700 11px / 1 var(--font-body);
+  }
+
+  .old .front,
+  .old .side {
+    fill: var(--color-town-glass-near);
+  }
+
+  .old .top {
+    fill: var(--color-on-band-muted);
+  }
+
+  .new .front,
+  .new .side {
+    fill: var(--color-teal);
+  }
+
+  .new .top {
+    fill: var(--color-teal-on-band);
+  }
+
+  .new .line {
+    fill: var(--color-band);
+  }
+
+  .lamp {
+    fill: var(--color-town-lamp);
+  }
+
+  .lamp-glow {
+    fill: var(--color-town-lamp);
+    opacity: 0.18;
+  }
+
+  .pole {
+    stroke: var(--color-town-glass-near);
+    stroke-width: 1.5;
+  }
+</style>
