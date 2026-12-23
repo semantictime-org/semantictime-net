@@ -334,3 +334,24 @@ export const fixAt = (t: number) => {
     done: [move, drop, time].filter((k) => k > 0.5).length,
   };
 };
+
+// ---- 仕事のある場所：灯りのついた場所へ、Claude のほうが行く ----
+export const PLACES = ['パソコン', 'ブラウザ', 'Excel', 'Slack'] as const;
+export const WHERE = {
+  left: 24,
+  step: 150,
+  width: 122,
+  each: 2.6,
+  period: 10.4,
+  still: 3.9,
+} as const;
+
+export const whereAt = (t: number) => {
+  const n = PLACES.length;
+  const u = (((t % WHERE.period) + WHERE.period) % WHERE.period) / WHERE.each;
+  const lit = Math.floor(u) % n;
+  // 灯りが移ってから、少し遅れて追いかける。最後の場所からは、初めの場所へ戻る
+  const k = smooth(0.2, 0.55, u - lit);
+  const from = (lit + n - 1) % n;
+  return { lit, x: WHERE.left + WHERE.step * (from + (lit - from) * k), there: k === 1 };
+};

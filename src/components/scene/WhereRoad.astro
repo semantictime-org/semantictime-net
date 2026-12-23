@@ -1,0 +1,63 @@
+---
+// 「仕事のある場所で、Claude を開く」の冒頭の場面。灯りのついた場所（仕事のある所）へ、Claude のほうが行く。
+import { heroView as v, PLACES, WHERE, whereAt } from '../../lib/hero-scenes';
+import HeroStage from './HeroStage.astro';
+
+const still = whereAt(WHERE.still);
+const road = v.box(16, 26, 0, 600, 52, 8);
+const claude = v.box(0, 40, 8, WHERE.width, 28, 40);
+const places = PLACES.map((name, i) => ({
+  name,
+  x: WHERE.left + i * WHERE.step,
+  box: v.box(WHERE.left + i * WHERE.step, -30, 0, WHERE.width, 36, 100),
+}));
+---
+
+<HeroStage name="where-road">
+  {places.map((p, i) => (
+    <g class={still.lit === i ? 'tone-lamp' : 'tone-blue'} data-place>
+      <path class="side" d={p.box.side} />
+      <path class="top" d={p.box.top} />
+      <path class="front" d={p.box.front} />
+      <text transform={v.onFront(p.x + WHERE.width / 2, 6, 78)} font-size="24" dy="9">
+        {p.name}
+      </text>
+    </g>
+  ))}
+  <g class="tone-dim">
+    <path class="side" d={road.side} />
+    <path class="top" d={road.top} />
+    <path class="front" d={road.front} />
+  </g>
+  <g class="tone-teal" transform={v.shift(still.x, 0)} data-claude>
+    <path class="side" d={claude.side} />
+    <path class="top" d={claude.top} />
+    <path class="front" d={claude.front} />
+    <text transform={v.onFront(WHERE.width / 2, 68, 28)} font-size="25" dy="9">
+      Claude
+    </text>
+  </g>
+  <Fragment slot="say">
+    <span>
+      仕事は <strong data-now>{PLACES[still.lit]}</strong>
+    </span>
+    <span>運ばずに、呼ぶ</span>
+  </Fragment>
+</HeroStage>
+
+<script>
+  import { heroView as v, PLACES, WHERE, whereAt } from '../../lib/hero-scenes';
+  import { play } from './play';
+
+  for (const root of document.querySelectorAll('[data-hero-scene="where-road"]')) {
+    const places = [...root.querySelectorAll('[data-place]')];
+    const claude = root.querySelector('[data-claude]');
+    const label = root.querySelector('[data-now]');
+    play(root, WHERE.period, (t) => {
+      const now = whereAt(t);
+      claude?.setAttribute('transform', v.shift(now.x, 0));
+      places.forEach((p, i) => p.setAttribute('class', now.lit === i ? 'tone-lamp' : 'tone-blue'));
+      if (label) label.textContent = PLACES[now.lit] ?? '';
+    });
+  }
+</script>
