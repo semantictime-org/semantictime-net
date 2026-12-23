@@ -27,7 +27,7 @@ export const ALLOWED_COMPONENTS: readonly string[] = [
   'Decode',
   'Quiz',
   'Story',
-  'Step',
+  'Scene',
   'Trouble',
   'Ask',
 ];

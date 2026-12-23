@@ -516,23 +516,25 @@ test('理解の確かめ（Quiz）：押すと理由が開き、全部答える�
   await expect(quiz.getByRole('status')).toContainText('2問中 1問');
 });
 
-test('読み進める記事（Story）：本文は全部の節が見え、読む所に合わせて図が変わる', async ({
+test('読み進める記事（Story）：1列に並べ、図は画面に入ってから次の段階へ変わる', async ({
   page,
 }) => {
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto('/codex/setup/');
-    const stage = page.locator('[data-stage]');
-    await expect(stage).toHaveAttribute('data-show', 'empty');
-    await expect(stage).toContainText('まだ何も渡していない');
     for (const text of ['手元に入れる。', 'を1枚だけ渡す。', '自分の仕事で頼む。']) {
       await expect(page.locator('.story').getByText(text)).toBeVisible();
     }
-    await page
-      .getByRole('heading', { name: '自分で頼む' })
-      .evaluate((el) => scrollTo(0, scrollY + el.getBoundingClientRect().top - 280));
-    await expect(stage).toHaveAttribute('data-show', 'you');
-    await expect(stage).toContainText('自分の番');
+    const scenes = page.locator('[data-scene]');
+    const second = scenes.nth(1);
+    await expect(scenes.first()).toHaveAttribute('data-show', 'empty');
+    const [text, figure] = [
+      await page.locator('.story > p').first().boundingBox(),
+      await second.boundingBox(),
+    ];
+    expect(figure?.x).toBe(text?.x);
+    await second.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await expect(second).toHaveAttribute('data-show', 'memo');
   }
 });
 
