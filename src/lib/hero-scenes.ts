@@ -269,3 +269,43 @@ export const passAt = (t: number) => {
     opacity: smooth(0, 0.4, t) * (1 - back),
   };
 };
+
+// ---- コネクタ：読む頼みはそのまま通り、書き換える頼みは門で止まって、許してから通る ----
+export const ERRANDS = [
+  { text: '読む', asks: false },
+  { text: '読む', asks: false },
+  { text: '書く', asks: true },
+] as const;
+export const GATE = {
+  from: 128,
+  stop: 236,
+  to: 424,
+  starts: [0.5, 2.7, 4.9],
+  period: 11,
+  still: 6.7,
+} as const;
+
+export const gateAt = (t: number) => {
+  const errands = ERRANDS.map(({ asks }, i) => {
+    const u = t - (GATE.starts[i] ?? 0);
+    // 書く頼みは門の前で止まり、許された（2.6 秒）あとに進む
+    const go = asks ? 2.6 : 0.7;
+    const k1 = smooth(0, 0.7, u);
+    const k2 = smooth(go, go + 0.8, u);
+    return {
+      x: GATE.from + (GATE.stop - GATE.from) * k1 + (GATE.to - GATE.stop) * k2,
+      opacity: smooth(-0.3, 0, u) * (1 - smooth(go + 0.8, go + 1.1, u)),
+      done: u >= go + 0.8,
+      waiting: asks && u >= 0.7 && u < go,
+      approved: asks && u >= 1.9,
+    };
+  });
+  return {
+    errands,
+    /** 門の棒の上がり具合（読む頼みでは、もともと開いている） */
+    bar: Math.max(1 - smooth(4.6, 5.1, t), smooth(6.9, 7.3, t)),
+    asking: errands.some((e) => e.waiting),
+    read: errands.filter((e, i) => e.done && !ERRANDS[i]?.asks).length,
+    asked: t >= (GATE.starts[2] ?? 0) + 0.7 ? 1 : 0,
+  };
+};

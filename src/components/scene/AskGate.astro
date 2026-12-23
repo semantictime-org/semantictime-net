@@ -1,0 +1,117 @@
+---
+// 「コネクタ」の記事の冒頭の場面。読む頼みはそのまま通り、書き換える頼みは門で止まって、許してから通る。
+import { ERRANDS, GATE, gateAt, heroView as v } from '../../lib/hero-scenes';
+import HeroStage from './HeroStage.astro';
+
+const still = gateAt(GATE.still);
+const road = v.box(110, 26, 0, 380, 40, 8);
+const claude = v.box(14, 14, 0, 100, 60, 84);
+const apps = ['予定', 'メール', '資料'].map((name, i) => ({
+  name,
+  z: i * 40,
+  box: v.box(490, 18, i * 40, 112, 56, 38),
+}));
+const POST = 322;
+const post = v.box(POST, 16, 8, 14, 10, 92);
+const bar = v.box(POST + 2, 22, 34, 10, 46, 10);
+const errand = v.box(0, 34, 8, 66, 26, 40);
+const LIFT = 46;
+---
+
+<HeroStage name="ask-gate">
+  <g class="tone-dim">
+    <path class="side" d={road.side} />
+    <path class="top" d={road.top} />
+    <path class="front" d={road.front} />
+  </g>
+  <g class="tone-teal">
+    <path class="side" d={claude.side} />
+    <path class="top" d={claude.top} />
+    <path class="front" d={claude.front} />
+    <text transform={v.onFront(64, 74, 42)} font-size="25" dy="9">
+      Claude
+    </text>
+  </g>
+  {apps.map((a) => (
+    <g class="tone-blue">
+      <path class="side" d={a.box.side} />
+      <path class="top" d={a.box.top} />
+      <path class="front" d={a.box.front} />
+      <text transform={v.onFront(546, 74, a.z + 19)} font-size="23" dy="8">
+        {a.name}
+      </text>
+    </g>
+  ))}
+  <g class="tone-orange">
+    <path class="side" d={post.side} />
+    <path class="top" d={post.top} />
+    <path class="front" d={post.front} />
+  </g>
+  {ERRANDS.map((e, i) => (
+    <g
+      class={e.asks ? 'tone-lamp' : 'tone-paper'}
+      transform={v.shift(still.errands[i]?.x ?? 0, 0)}
+      opacity={still.errands[i]?.opacity}
+      data-errand
+    >
+      <path class="side" d={errand.side} />
+      <path class="top" d={errand.top} />
+      <path class="front" d={errand.front} />
+      <text transform={v.onFront(33, 60, 28)} font-size="25" dy="9">
+        {e.text}
+      </text>
+    </g>
+  ))}
+  <g class="tone-orange" transform={v.shift(0, 0, LIFT * still.bar)} data-bar>
+    <path class="side" d={bar.side} />
+    <path class="top" d={bar.top} />
+    <path class="front" d={bar.front} />
+  </g>
+  <g transform={v.onFront(236, 60, 128)} opacity={still.asking ? 1 : 0} data-ask>
+    <rect class="bubble" x="-28" y="0" width="130" height="38" rx="6" />
+    <path class="bubble" d="M22 36l10 14 10 -14z" />
+    <text x="37" y="27" font-size="22">
+      いいですか
+    </text>
+  </g>
+  <Fragment slot="say">
+    <span>
+      そのまま読んだ <b data-read>{still.read}</b>
+    </span>
+    <span>
+      先に聞いた{' '}
+      <b class="key" data-asked>
+        {still.asked}
+      </b>
+    </span>
+  </Fragment>
+</HeroStage>
+
+<script>
+  import { GATE, gateAt, heroView as v } from '../../lib/hero-scenes';
+  import { play } from './play';
+
+  for (const root of document.querySelectorAll('[data-hero-scene="ask-gate"]')) {
+    const errands = [...root.querySelectorAll('[data-errand]')];
+    const [bar, ask, read, asked] = ['bar', 'ask', 'read', 'asked'].map((n) =>
+      root.querySelector(`[data-${n}]`),
+    );
+    play(root, GATE.period, (t) => {
+      const now = gateAt(t);
+      now.errands.forEach((e, i) => {
+        errands[i]?.setAttribute('transform', v.shift(e.x, 0));
+        errands[i]?.setAttribute('opacity', e.opacity.toFixed(3));
+      });
+      bar?.setAttribute('transform', v.shift(0, 0, 46 * now.bar));
+      ask?.setAttribute('opacity', now.asking ? '1' : '0');
+      if (read) read.textContent = String(now.read);
+      if (asked) asked.textContent = String(now.asked);
+    });
+  }
+</script>
+
+<style>
+  .bubble {
+    fill: var(--color-on-band);
+  }
+</style>

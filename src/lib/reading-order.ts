@@ -4,6 +4,7 @@
 export const READING_ORDER: readonly string[] = [
   'claude-app/what-is-claude',
   'claude-app/claude-101-prompts',
+  'claude-app/connectors',
   'ai-basics/what-is-token',
   'ai-basics/what-is-context-window',
   'ai-basics/what-is-agent',
@@ -19,6 +20,7 @@ export const READING_ORDER: readonly string[] = [
 export const GAINS: Readonly<Record<string, string>> = {
   'claude-app/what-is-claude': '自分の仕事から、最初に頼むものを1つ選べる',
   'claude-app/claude-101-prompts': '仕事の頼みごとを、3つの要素で書ける',
+  'claude-app/connectors': '予定やファイルを貼らずに、安全な範囲で見てもらえる',
   'ai-basics/what-is-token': '料金と上限が、何で決まるか分かる',
   'ai-basics/what-is-context-window': '長い会話で、前の話を忘れる理由が分かる',
   'ai-basics/what-is-agent': 'AI に任せる作業と、任せない作業を選べる',

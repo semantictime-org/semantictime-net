@@ -1,0 +1,163 @@
+---
+title: コネクタで、いつものアプリを Claude につなぐ
+description: コネクタは、予定表、メール、ファイル置き場などのアプリに Claude をつなぐしくみです。つなぎ方、最初に試す頼み方、読むだけか書き換えまで許すかの決め方、やめ方を、実際の設定画面と公式の説明でまとめました。
+type: how-to
+products: [claude-app]
+icon: plug
+stationNo: 5
+verification: sources
+roles: [business]
+level: beginner
+draft: false
+publishedAt: 2026-12-23
+verifiedAt: 2026-12-23
+sources:
+  - https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities
+  - https://claude.com/docs/connectors/getting-started
+  - https://claude.com/docs/connectors/google/drive
+  - https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork
+  - https://claude.com/docs/cowork/safety
+  - https://academy.claude.com/ja/courses/claude-101/connecting-your-tools
+  - https://claude.com/connectors
+owner: shizukukai
+aiAssisted: draft
+---
+
+import Callout from '../../../components/mdx/Callout.astro';
+import Compare from '../../../components/mdx/Compare.astro';
+import Decode from '../../../components/mdx/Decode.astro';
+import Flow from '../../../components/mdx/Flow.astro';
+import Keys from '../../../components/mdx/Keys.astro';
+import Points from '../../../components/mdx/Points.astro';
+import Quiz from '../../../components/mdx/Quiz.astro';
+import Screen from '../../../components/mdx/Screen.astro';
+import Side from '../../../components/mdx/Side.astro';
+
+## 要点
+
+<Keys pictures="connector-live, connector-gate, connector-off">
+
+1. **貼り付けなくても、今の情報で答える** 予定やファイルを、頼んだその時に Claude が見に行きます。
+2. **読むのは任せ、書き換えは確かめる** 操作ごとに、そのまま進めるか、先に聞くかを選べます。
+3. **使わない時は切る** 会話ごとに切れます。つなぎそのものも、いつでも外せます。
+
+</Keys>
+
+無料のプランでも使えます。この記事は公式の説明と設定画面で確かめたもので、自分の予定やメールを読ませた結果は載せていません。
+
+## 1. 同じ説明を貼り続けているなら、つなぐ
+
+[Claude に渡す材料](/claude-app/what-is-claude/)のうち、いつも同じアプリから写してくるものが、つなぐ候補です。
+
+| 写してくる元           | つなぐと頼めること                         |
+| ---------------------- | ------------------------------------------ |
+| 予定表                 | 「明日の予定と、その準備を一覧にして」     |
+| メール                 | 「返事をしていない問い合わせを探して」     |
+| ファイル置き場         | 「今週変わった資料を、新しい順に並べて」   |
+| チャット、仕事の管理表 | 「この件が、いつどう決まったかを追って」   |
+
+一度きりの資料なら、つながずにファイルを付けるほうが早く済みます。
+
+## 2. つなぐ
+
+ウェブ版かパソコンのアプリで進めます。つないだあとは、スマホからも使えます。
+
+<Flow icons="search, plug, user, circle-check" caption="つなぐ相手のサービスにも、自分のアカウントが要る">
+
+1. **探す** [コネクタの一覧](https://claude.ai/customize/connectors)で、アプリの名前を探す
+2. **押す** 「Connect」か「Add」を押す
+3. **許す** サービスにログインし、求められた許可の中身を読んで認める
+4. **確かめる** 自分の一覧に入っていれば、つながっている
+
+</Flow>
+
+2026年12月の時点では、画面が2通りあります。左の欄に「Customize」がある人と、「Plugins（プラグイン）」がある人です。
+
+Team と Enterprise では、先に管理者がそのコネクタを使えるようにします。見当たらないときは、管理者に頼んでください。
+
+## 3. 最初は、読むだけの頼みで試す
+
+うまくつながったかは、答えを自分で知っていることを聞くと分かります。
+
+```text
+［Google Drive］の［研修］フォルダーを見てください。
+この［7日間］に変わったファイルを、新しい順に一覧にしてください。
+それぞれ、中身を1行でまとめ、ファイルへのリンクを付けてください。
+ファイルの変更や作成は、しないでください。
+```
+
+リンクを開いて、一覧の中身と合っているかを見ます。合っていれば、次から安心して頼めます。
+
+<Points icons="search, folder, x">
+
+- **場所をしぼる** フォルダーや期間を書くと、関係のないものが混ざりにくくなります。
+- **見える範囲は、自分と同じ** 自分が開けないファイルは、Claude にも開けません。
+- **名前を出さなくても使われる** 頼みに合うと、つないだアプリを Claude が自分で見に行くことがあります。
+
+</Points>
+
+## 4. 読むのは任せ、書き換えは確かめる
+
+コネクタによっては、予定を作る、メールを送る、ファイルを捨てるといった操作もできます。どこまで任せるかは、「権限」の画面で決めます。
+
+<Screen name="connector-permissions" caption="2026-12-23、Claude アプリ（ウェブ版）で撮影。Google Calendar のコネクタの「権限」" alt="Google Calendar のコネクタの権限の画面。上の「読み取り専用ツール」には、予定を1件見る、予定表の一覧を見る、予定を探すなど5つがあり、すべて「常に許可」。下の「書き込み/削除ツール」には、予定を作る、消す、返事をする、直すの4つがあり、すべて「承認が必要」になっている。" />
+
+上が読むだけの操作、下が書き換えや削除の操作です。この画面では、下の4つに「承認が必要」が付いていました。
+
+<Decode>
+
+- **常に許可** 聞かずに進めます。読むだけの操作に向いています
+- **承認が必要** 使う前に聞きます。ただし自動モードでは、聞かずに進めることがあります
+- **常に確認** 自動モードでも聞きます。選べない人もいます
+- **ブロック** 使わせません。送信や削除をさせたくないときに選びます
+
+</Decode>
+
+<Callout type="warning">自動モードを使っているなら、「承認が必要」だけでは止まらないことがあります。送る、消す、共有する操作は、「常に確認」か「ブロック」にしておきます。</Callout>
+
+聞かれたときは、送り先と中身を見てから「Allow once（今回だけ許可）」を選びます。「Always allow（常に許可）」を選ぶと、次からは聞かれません。
+
+## 5. 切るのと、外すのは違う
+
+<Compare>
+<Side title="切る：この会話では使わない" icons="settings">
+
+- 入力欄の「＋」から、アプリの横のスイッチを切る
+- つないだままなので、すぐ戻せる
+- プロジェクトの外では、次の新しいチャットも切れたまま
+
+</Side>
+<Side title="外す：もう使わない" icons="x">
+
+- コネクタのページで「切断する（Disconnect）」を押す
+- Claude は、そのアプリを見られなくなる
+- 相手のサービスのアカウントは、消えずに残る
+
+</Side>
+</Compare>
+
+## 6. つなぐ前に見る、3つのこと
+
+<Points icons="user, list-checks, shield-check">
+
+- **だれが作ったか** 一覧には「Verified（確認済み）」か「Community」の印があります。一覧にないものを自分で足すときは、信頼できる会社のものだけにします。
+- **何を許すか** ログインの画面に、求める許可が出ます。頼みたいことより広ければ、つながずに見送ります。
+- **会社のアカウントか** 仕事のメールやファイルは、社内の決まりを先に確かめます。
+
+</Points>
+
+届いたメールや外の資料には、Claude への指示に見せかけた文が入っていることもあります。読ませるものと、できる操作の両方を小さくしておくと、だまされたときの被害も小さくなります。
+
+つなぎ方の共通の決まりが MCP です。しくみは [MCP の記事](/ai-basics/what-is-mcp/)にあります。
+
+## 3問で確かめる
+
+<Quiz>
+
+1. **つなぐと、会社のファイルを Claude が全部見られるようになりますか。** いいえ。見られるのは、つないだ自分のアカウントで開けるものだけです。
+2. **「承認が必要」にしておけば、必ず聞いてくれますか。** いいえ。自動モードでは、聞かずに進めることがあります。必ず聞いてほしい操作は「常に確認」にします。
+3. **今日だけ予定表を見せたくないとき、切断が要りますか。** 要りません。入力欄の「＋」から、その会話のスイッチを切れば足ります。
+
+</Quiz>
+
+次は、毎回の前提を預けておく [プロジェクト](/claude-app/projects/)です。

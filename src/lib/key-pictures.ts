@@ -480,6 +480,51 @@ const skillLoop = (): string =>
   wire('M205 64h16m-7 -7l7 7l-7 7') +
   wire('M266 114V144H54V116m-8 9l8 -9l8 9');
 
+/** 頼んだその時に、アプリの今の中身を見に行く */
+const connectorLive = (): string =>
+  (
+    [
+      ['clock', '予定'],
+      ['message-square', 'メール'],
+      ['folder', '資料'],
+    ] as const
+  )
+    .map(
+      ([icon, name], i) =>
+        rect(190, 12 + i * 52, 118, 42, 'plate') +
+        at(icon, 200, 21 + i * 52, 24, 'icon ink') +
+        text(264, 40 + i * 52, 19, name) +
+        wire(`M104 85C150 85 140 ${33 + i * 52} 186 ${33 + i * 52}`),
+    )
+    .join('') +
+  rect(12, 50, 92, 70, 'teal-fill') +
+  text(58, 92, 20, 'Claude', 'on-color');
+
+/** 読む操作は通し、書き換える操作は先に聞く */
+const connectorGate = (): string =>
+  rect(12, 24, 96, 50, 'teal-bg') +
+  text(60, 56, 21, '読む') +
+  wire('M114 49h92m-8 -8l8 8l-8 8') +
+  rect(214, 24, 96, 50, 'teal-fill') +
+  text(262, 56, 19, 'そのまま', 'on-color') +
+  rect(12, 96, 96, 50, 'orange-fill') +
+  text(60, 128, 21, '書く', 'on-color') +
+  wire('M114 121h22') +
+  at('user', 146, 107, 28, 'icon ink') +
+  wire('M184 121h22m-8 -8l8 8l-8 8') +
+  rect(214, 96, 96, 50, 'plate') +
+  text(262, 128, 19, '先に聞く');
+
+/** 会話ごとに切る。使わなくなったら外す */
+const connectorOff = (): string =>
+  text(20, 46, 19, 'この会話だけ', 'start') +
+  '<rect class="grey" x="222" y="24" width="72" height="34" rx="17"/>' +
+  '<circle class="plate" cx="240" cy="41" r="13"/>' +
+  '<rect class="grey" x="16" y="84" width="288" height="2"/>' +
+  text(20, 132, 19, 'もう使わない', 'start') +
+  rect(210, 108, 94, 38, 'orange-fill') +
+  text(257, 133, 19, '外す', 'on-color');
+
 /** 自分と Claude の間で、同じものを行き来させて仕上げる */
 const claudeTogether = (): string =>
   rect(10, 50, 84, 70, 'plate') +
@@ -652,6 +697,9 @@ const PICTURES: Readonly<Record<string, () => string>> = {
   'skill-match': skillMatch,
   'skill-label': skillLabel,
   'skill-loop': skillLoop,
+  'connector-live': connectorLive,
+  'connector-gate': connectorGate,
+  'connector-off': connectorOff,
   'claude-together': claudeTogether,
   'claude-three': claudeThree,
   'claude-check': claudeCheck,
