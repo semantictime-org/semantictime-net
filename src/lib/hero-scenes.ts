@@ -247,3 +247,25 @@ export const readAt = (t: number) => {
   });
   return { robots, started: robots.filter((r) => r.known > 0.5).length };
 };
+
+// ---- Claude とは：1 枚の紙が、自分と Claude の間を行き来するたびに仕上がる。最後に受け取って確かめるのは自分 ----
+export const PASS = { legs: 6, each: 1.3, from: 150, to: 398, period: 11.4, still: 9.6 } as const;
+
+export const passAt = (t: number) => {
+  const start = (i: number) => 0.9 + i * PASS.each;
+  const back = smooth(PASS.period - 0.8, PASS.period - 0.2, t);
+  const legs = Array.from({ length: PASS.legs }, (_, i) => smooth(start(i), start(i) + 0.75, t));
+  // 偶数の区間は Claude へ、奇数の区間は自分へ動く
+  const side = legs.reduce((sum, k, i) => sum + (i % 2 === 0 ? k : -k), 0);
+  const arrived = legs.filter((k) => k === 1).length;
+  return {
+    x: PASS.from + (PASS.to - PASS.from) * side,
+    /** 着くたびに 1 行ずつ決まる */
+    lines: legs.map((_, i) => smooth(start(i) + 0.75, start(i) + 1.05, t)),
+    rounds: Math.floor(arrived / 2),
+    /** 紙がどちらの手元にあるか（0：自分、1：Claude） */
+    side,
+    checked: smooth(start(PASS.legs) + 0.1, start(PASS.legs) + 0.5, t),
+    opacity: smooth(0, 0.4, t) * (1 - back),
+  };
+};

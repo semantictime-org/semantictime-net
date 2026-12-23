@@ -1,0 +1,113 @@
+---
+// 「Claude とは」の記事の冒頭の場面。1 枚の紙が、自分と Claude の間を行き来するたびに 1 行ずつ仕上がり、最後に自分が確かめる。
+import { heroView as v, PASS, passAt } from '../../lib/hero-scenes';
+import HeroStage from './HeroStage.astro';
+
+const still = passAt(PASS.still);
+const desk = v.box(16, 14, 0, 588, 62, 10);
+const [W, H] = [116, 104];
+const paper = v.box(0, 34, 12, W, 8, H);
+const posts = [
+  { name: 'あなた', x: 24, tone: 'tone-lamp' },
+  { name: 'Claude', x: 516, tone: 'tone-teal' },
+].map((p) => ({ ...p, box: v.box(p.x, 24, 10, 100, 32, 56) }));
+---
+
+<HeroStage name="pass-paper">
+  <g class="tone-dim">
+    <path class="side" d={desk.side} />
+    <path class="top" d={desk.top} />
+    <path class="front" d={desk.front} />
+  </g>
+  {posts.map((p) => (
+    <g class={p.tone}>
+      <path class="side" d={p.box.side} />
+      <path class="top" d={p.box.top} />
+      <path class="front" d={p.box.front} />
+      <text transform={v.onFront(p.x + 50, 56, 38)} font-size="25" dy="9">
+        {p.name}
+      </text>
+    </g>
+  ))}
+  <g class="tone-paper" transform={v.shift(still.x, 0)} opacity={still.opacity} data-paper>
+    <path class="side" d={paper.side} />
+    <path class="top" d={paper.top} />
+    <path class="front" d={paper.front} />
+    <g transform={v.onFront(0, 42, 12 + H)}>
+      {still.lines.map((k, i) => {
+        const d = `M12 ${16 + i * 14}h${[74, 92, 84, 92, 60, 78][i] ?? 80}`;
+        return (
+          <>
+            <path class="rough" d={d} />
+            <path class={i % 2 === 0 ? 'by-claude' : 'by-you'} d={d} opacity={k} data-line />
+          </>
+        );
+      })}
+      <g opacity={still.checked} data-check>
+        <circle cx="96" cy="86" r="17" />
+        <path class="tick" d="M88 86l6 6 11 -12" />
+      </g>
+    </g>
+  </g>
+  <Fragment slot="say">
+    <span>
+      行き来{' '}
+      <b class="key" data-rounds>
+        {still.rounds}
+      </b>
+    </span>
+    <span>最後に確かめるのは自分</span>
+  </Fragment>
+</HeroStage>
+
+<script>
+  import { heroView as v, PASS, passAt } from '../../lib/hero-scenes';
+  import { play } from './play';
+
+  for (const root of document.querySelectorAll('[data-hero-scene="pass-paper"]')) {
+    const lines = [...root.querySelectorAll('[data-line]')];
+    const [paper, check, rounds] = ['paper', 'check', 'rounds'].map((n) =>
+      root.querySelector(`[data-${n}]`),
+    );
+    play(root, PASS.period, (t) => {
+      const now = passAt(t);
+      paper?.setAttribute('transform', v.shift(now.x, 0));
+      paper?.setAttribute('opacity', now.opacity.toFixed(3));
+      now.lines.forEach((k, i) => lines[i]?.setAttribute('opacity', k.toFixed(3)));
+      check?.setAttribute('opacity', now.checked.toFixed(3));
+      if (rounds) rounds.textContent = String(now.rounds);
+    });
+  }
+</script>
+
+<style>
+  .rough,
+  .by-claude,
+  .by-you,
+  .tick {
+    fill: none;
+    stroke-width: 7;
+  }
+
+  .rough {
+    stroke: var(--color-on-band-faint);
+    stroke-dasharray: 4 6;
+  }
+
+  .by-claude {
+    stroke: var(--color-teal);
+  }
+
+  .by-you {
+    stroke: var(--color-orange);
+  }
+
+  circle {
+    fill: var(--color-key);
+  }
+
+  .tick {
+    stroke: var(--color-on-band);
+    stroke-width: 5;
+  }
+</style>
