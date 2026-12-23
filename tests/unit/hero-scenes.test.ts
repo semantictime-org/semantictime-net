@@ -7,6 +7,9 @@ import {
   keepAt,
   PAGES,
   pagesAt,
+  ERRANDS,
+  GATE,
+  gateAt,
   PASS,
   passAt,
   PORT,
@@ -66,6 +69,19 @@ describe('shelfAt（合う頼みのときだけ読まれる手順）', () => {
       if (book < 0) expect([now.count, now.filled]).toEqual([0, 0]);
     }
     expect(shelfAt(SHELF.still)).toMatchObject({ count: 1, filled: 1, shown: 1 });
+  });
+});
+
+describe('gateAt（書き換えだけ、先に聞く門）', () => {
+  it('読む頼みは止まらず、書く頼みは門が閉じているあいだ通らない', () => {
+    for (const t of times(GATE.period)) {
+      const now = gateAt(t);
+      now.errands.forEach((e, i) => {
+        if (!ERRANDS[i]?.asks) expect(e.waiting).toBe(false);
+        else if (now.bar < 0.5) expect(e.x).toBeLessThanOrEqual(GATE.stop);
+      });
+    }
+    expect(gateAt(GATE.still)).toMatchObject({ read: 2, asked: 1, asking: true });
   });
 });
 
