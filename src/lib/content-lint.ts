@@ -17,7 +17,6 @@ export const ALLOWED_COMPONENTS: readonly string[] = [
   'Side',
   'Stack',
   'Nest',
-  'Summary',
   'Terminal',
   'Files',
   'File',

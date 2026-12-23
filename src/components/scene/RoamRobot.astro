@@ -1,6 +1,7 @@
 ---
 // 「エージェントとは」の記事の冒頭の場面。決まった道はなく、角ごとに自分で選び、行き止まりなら別の道で着く。
 import { BLOCKED, heroView as v, ROAM, roamAt, ROUTE, STREETS, TALK } from '../../lib/hero-scenes';
+import HeroRobot from './HeroRobot.astro';
 import HeroStage from './HeroStage.astro';
 
 const still = roamAt(ROAM.still);
@@ -31,7 +32,6 @@ const barrier = v.box(BLOCKED[0], BLOCKED[1] - 15, 4, 8, 30, 18);
 const [gx, gy] = ROUTE.at(-1) ?? [0, 0];
 const pad = v.box(gx - 20, gy - 20, 0, 40, 40, 6);
 const pole = v.at(gx + 20, gy - 18, 6);
-const robot = [v.box(-17, -13, 8, 34, 26, 24), v.box(-13, -11, 35, 26, 22, 18)];
 const [hx, hy] = v.at(0, 0, 66);
 ---
 
@@ -78,20 +78,7 @@ const [hx, hy] = v.at(0, 0, 66);
     <path class="front" d={barrier.front} />
   </g>
   <g transform={v.shift(still.x, still.y)} opacity={still.opacity} data-robot>
-    <path class="shade" d={v.floor(-20, -15, 40, 32)} />
-    <g class="tone-paper">
-      {robot.map((b) => (
-        <>
-          <path class="side" d={b.side} />
-          <path class="top" d={b.top} />
-          <path class="front" d={b.front} />
-        </>
-      ))}
-    </g>
-    <g transform={v.onFront(-13, 11, 53)}>
-      <circle class="eye" cx="8" cy="9" r="3" />
-      <circle class="eye" cx="18" cy="9" r="3" />
-    </g>
+    <HeroRobot />
     {TALK.map((text, i) => {
       const w = text.length * 25 + 24;
       return (
@@ -158,15 +145,6 @@ const [hx, hy] = v.at(0, 0, 66);
 
   .goal {
     fill: var(--color-teal-on-band);
-  }
-
-  .shade {
-    fill: var(--color-band);
-    opacity: 0.5;
-  }
-
-  .eye {
-    fill: var(--color-key);
   }
 
   .bubble {

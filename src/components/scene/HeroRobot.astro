@@ -1,0 +1,37 @@
+---
+// 冒頭の場面に出るロボット（原点が足もと）。動かす側が g の transform で置く。
+import { heroView as v } from '../../lib/hero-scenes';
+
+interface Props {
+  tone?: 'tone-paper' | 'tone-teal';
+}
+
+const { tone = 'tone-paper' } = Astro.props;
+const parts = [v.box(-17, -13, 8, 34, 26, 24), v.box(-13, -11, 35, 26, 22, 18)];
+---
+
+<path class="shade" d={v.floor(-20, -15, 40, 32)} />
+<g class={tone}>
+  {parts.map((b) => (
+    <>
+      <path class="side" d={b.side} />
+      <path class="top" d={b.top} />
+      <path class="front" d={b.front} />
+    </>
+  ))}
+</g>
+<g transform={v.onFront(-13, 11, 53)}>
+  <circle class="eye" cx="8" cy="9" r="3" />
+  <circle class="eye" cx="18" cy="9" r="3" />
+</g>
+
+<style>
+  .shade {
+    fill: var(--color-band);
+    opacity: 0.5;
+  }
+
+  .eye {
+    fill: var(--color-key);
+  }
+</style>

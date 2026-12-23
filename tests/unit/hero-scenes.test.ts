@@ -20,6 +20,10 @@ import {
   tidyAt,
   TOOLS,
   WINDOW,
+  PATHWAY,
+  pathAt,
+  READ,
+  readAt,
 } from '../../src/lib/hero-scenes';
 
 const times = (period: number) => Array.from({ length: 200 }, (_, k) => (k / 200) * period);
@@ -114,5 +118,23 @@ describe('askAt（伝えるたびに、推測が減る）', () => {
       expect(told + guessed).toBe(PARTS.length);
     }
     expect(askAt(ASK.still).told).toBe(PARTS.length);
+  });
+});
+
+describe('pathAt（つなぐまで届かない道）', () => {
+  it('PATH をつなぐ前に、光は切れ目を越えず、灯りもともらない', () => {
+    for (const t of times(PATHWAY.period)) {
+      const { x, joined, lit, glow } = pathAt(t);
+      if (joined < 1 && glow > 0) expect(x).toBeLessThan(PATHWAY.gap[0]);
+      if (lit > 0 && t < PATHWAY.period - 1) expect(joined).toBe(1);
+    }
+    expect(pathAt(PATHWAY.still)).toMatchObject({ joined: 1, lit: 1 });
+  });
+});
+
+describe('readAt（始めるたびに読む立て札）', () => {
+  it('読み終えるまでは、立て札の前から先へ進まない', () => {
+    for (const t of times(READ.period))
+      for (const robot of readAt(t).robots) if (robot.x > READ.board) expect(robot.known).toBe(1);
   });
 });
