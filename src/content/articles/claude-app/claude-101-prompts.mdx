@@ -10,18 +10,19 @@ roles: [business]
 level: beginner
 draft: false
 publishedAt: 2026-12-20
-verifiedAt: 2026-12-22
+verifiedAt: 2026-12-23
 verifiedWith:
-  claudeCode: 2.1.355
+  claudeCode: 2.1.356
   model: Claude Sonnet（Claude Code の claude -p で実行）
 history:
+  - date: 2026-12-23
+    note: 公式コースの組み替えに合わせて出典を照らし直し、載せているプロンプトのうち6つを動かし直した。聞き返しの節の説明と、3つの要素の由来を直した。
   - date: 2026-12-22
     note: 載せているプロンプトのうち6つを動かし直し、出典の6ページと照らした。説明を短くし、症状から引ける形に組み直した。
 sources:
   - https://academy.claude.com/ja/courses/claude-101
   - https://academy.claude.com/ja/courses/claude-101/your-first-conversation-with-claude
   - https://academy.claude.com/ja/courses/claude-101/getting-better-results
-  - https://academy.claude.com/ja/courses/claude-101/claude-desktop-app-chat-cowork-code
   - https://academy.claude.com/ja/courses/claude-101/introduction-to-projects
   - https://academy.claude.com/ja/courses/claude-101/working-with-skills
 owner: shizukukai
@@ -80,7 +81,7 @@ import Side from '../../../components/mdx/Side.astro';
 質問がなければ、そのまま書いてください。
 ```
 
-この節は Claude 101 にはない工夫です。案内文の頼みに付けて送ると、Claude は書く前に6つの質問を返しました。
+案内文の頼みに付けて送ると、Claude は書く前に6つの質問を返しました。
 
 <Screen name="claude-101-askback" caption="2026-12-22、Claude アプリ（ウェブ版）のシークレットチャットで撮影。頼んだ文と返事だけを切り抜いています" alt="新人向けの社内勉強会の案内文を、足りない情報を先に聞いてから書くよう頼んだ画面。Claude は書き始める前に、テーマと内容、日時、場所、新人の位置づけ、参加方法、送り方と差出人の6つを質問し、1〜3は必須、4〜6は答えがなければ想定で書くと伝えている。" />
 
@@ -208,6 +209,6 @@ Skill は、会話で伝えて作れます。
 
 <Callout type="note">
 
-この記事は、入門コース Claude 101 の内容をもとに、自分の言葉でまとめたものです。コースそのものは、公式の Claude Academy で受講できます。
+この記事は、入門コース Claude 101 の内容をもとに、自分の言葉でまとめたものです。コースは2026年12月に組み替わり、いまの版は「目標」と「背景」を伝える形で教えています。3つの要素は、同じことを埋めるだけの形にしたものです。
 
 </Callout>
