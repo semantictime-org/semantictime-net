@@ -80,9 +80,9 @@ describe('.md 版で扱えない JSX（T151）', () => {
     expect(rules('<Nest caption="入れ子">\n- **外** 中身\n</Nest>')).toEqual([]);
   });
 
-  test('読み進める記事の部品（Story・Step・Trouble・Ask）も通る', () => {
+  test('読み進める記事の部品（Story・Scene・Trouble・Ask）も通る', () => {
     const body =
-      '<Story picture="a">\n<Step show="b" say="c">\n</Step>\n</Story>\n<Trouble>\n<Ask q="d">\n</Ask>\n</Trouble>';
+      '<Story picture="a">\n<Scene show="b" say="c" />\n</Story>\n<Trouble>\n<Ask q="d">\n</Ask>\n</Trouble>';
     expect(rules(body)).not.toContain('unsupported-jsx');
   });
 

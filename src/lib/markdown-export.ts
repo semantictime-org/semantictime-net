@@ -19,8 +19,10 @@ const FILE = /^[ \t]*<File\b([^>]*)>([\s\S]*?)^[ \t]*<\/File>/gm;
 const SIDE = /^[ \t]*<Side\b([^>]*)>([\s\S]*?)^[ \t]*<\/Side>/gm;
 const WRAPPER =
   /^[ \t]*<(Flow|Points|Facts|Compare|Stack|Nest|Files|Model|Keys|Share|Decode|Quiz)\b([^>]*)>([\s\S]*?)^[ \t]*<\/\1>/gm;
-// 読み進める記事の枠。中身はふつうの本文なので、囲みの行だけを外す（図は飾りで、本文に同じことが書いてある）
-const STORY_LINE = /^[ \t]*<\/?(?:Story|Step|Trouble)\b[^>]*>[ \t]*$/gm;
+// 読み進める記事の枠。中身はふつうの本文なので、囲みの行だけを外す。図（Scene）は一言だけを残す
+const STORY_LINE = /^[ \t]*<\/?(?:Story|Trouble)\b[^>]*>[ \t]*$/gm;
+const SCENE = /^[ \t]*<Scene\b([^>]*)\/>/gm;
+const SAY_ATTR = /\bsay="([^"]*)"/;
 const TROUBLE_OPEN = /^[ \t]*<Trouble>[ \t]*$/gm;
 const ASK = /^[ \t]*<Ask\b([^>]*)>([\s\S]*?)^[ \t]*<\/Ask>/gm;
 const QUESTION_ATTR = /\bq="([^"]*)"/;
@@ -78,6 +80,9 @@ const fileToMarkdown = (_: string, attrs: string, inner: string): string => {
 const askToMarkdown = (_: string, attrs: string, inner: string): string =>
   block(`**${QUESTION_ATTR.exec(attrs)?.[1] ?? ''}**`, inner);
 
+const sceneToMarkdown = (_: string, attrs: string): string =>
+  `図：${SAY_ATTR.exec(attrs)?.[1] ?? ''}`;
+
 const screenToMarkdown = (_: string, attrs: string): string => {
   const caption = CAPTION_ATTR.exec(attrs)?.[1];
   const alt = ALT_ATTR.exec(attrs)?.[1] ?? '';
@@ -106,6 +111,7 @@ export const toMarkdownExport = (input: MarkdownExportInput): string => {
     .replace(ASK, askToMarkdown)
     .replace(WRAPPER, wrapperToMarkdown)
     .replace(TROUBLE_OPEN, '\n## 気になったときに開く\n')
+    .replace(SCENE, sceneToMarkdown)
     .replace(STORY_LINE, '')
     .replace(EXTRA_BLANK_LINES, '\n\n')
     .trim();

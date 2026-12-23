@@ -1,0 +1,67 @@
+---
+// 読み進める記事（Story）の図。from の段階で待ち、画面に入ったら show の段階へ1度だけ変わる。
+import TrayFigure from '../story/TrayFigure.astro';
+
+interface Props {
+  show: string;
+  say: string;
+  from?: string;
+}
+
+const { show, say, from } = Astro.props;
+---
+
+<figure class="scene" data-scene data-show={show} data-from={from}>
+  <div class="art" aria-hidden="true">
+    <TrayFigure />
+  </div>
+  <figcaption>{say}</figcaption>
+</figure>
+
+<script>
+  for (const scene of document.querySelectorAll<HTMLElement>('[data-scene][data-from]')) {
+    const { show = '', from = '' } = scene.dataset;
+    scene.dataset['show'] = from;
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        seen.disconnect();
+        setTimeout(() => (scene.dataset['show'] = show), 500);
+      },
+      { threshold: 0.6 },
+    );
+    seen.observe(scene);
+  }
+</script>
+
+<style>
+  .scene {
+    margin-block: 2em;
+    margin-inline: 0;
+    padding: var(--space-6);
+    border-radius: 16px;
+    background: var(--color-surface-soft);
+  }
+
+  .art {
+    max-inline-size: 560px;
+    margin-inline: auto;
+  }
+
+  figcaption {
+    margin-block-start: var(--space-4);
+    font: 900 18px / 1.6 var(--font-headline);
+    text-align: center;
+    word-break: auto-phrase;
+  }
+
+  @media (max-width: 860px) {
+    .scene {
+      padding: var(--space-4) var(--space-3);
+    }
+
+    figcaption {
+      font-size: 16px;
+    }
+  }
+</style>

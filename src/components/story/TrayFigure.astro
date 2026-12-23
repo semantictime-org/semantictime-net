@@ -1,5 +1,5 @@
 ---
-// 答えの材料の絵。3つの皿 → Claude → 紙。親の data-show（empty・memo・three・make・fix・you）で段階が変わる。
+// 答えの材料の絵。3つの皿 → Claude → 紙。親の data-show（empty・memo・three・make）で段階が変わる。
 const TRAYS = [
   { name: '知っていること', items: '書き方・一般的な用語' },
   { name: 'あなたが渡すもの', items: '' },
@@ -43,11 +43,8 @@ const TRAYS = [
     </g>
     <g class="memo">
       <rect width="196" height="34" rx="8"></rect>
-      <text class="center for-study" x="98" y="24">
+      <text class="center" x="98" y="24">
         勉強会のメモ
-      </text>
-      <text class="center for-you" x="98" y="24">
-        あなたの仕事のメモ
       </text>
     </g>
   </g>
@@ -99,29 +96,7 @@ const TRAYS = [
       <text class="title center" x="78" y="38">
         勉強会の案内
       </text>
-      <rect class="bar late" x="12" y="230" width="104" height="10" rx="5"></rect>
-    </g>
-    <g class="p p-you">
-      <text class="center" x="78" y="124">
-        最初の
-      </text>
-      <text class="center" x="78" y="160">
-        1枚
-      </text>
-    </g>
-    <g class="fixes">
-      {[
-        [0, 76, 1],
-        [0, 208, 2],
-        [148, 76, 3],
-      ].map(([x, y, n]) => (
-        <g transform={`translate(${x} ${y})`}>
-          <circle r="16" />
-          <text class="center" y="7">
-            {n}
-          </text>
-        </g>
-      ))}
+      <rect class="bar" x="12" y="230" width="104" height="10" rx="5"></rect>
     </g>
   </g>
 </svg>
@@ -242,14 +217,9 @@ const TRAYS = [
     font-size: 44px;
   }
 
-  .p-answer text,
-  .p-you text {
+  .p-answer text {
     font-size: 19px;
     fill: var(--color-teal);
-  }
-
-  .p-you text {
-    font-size: 26px;
   }
 
   .head {
@@ -273,21 +243,10 @@ const TRAYS = [
     fill: var(--color-code-rule);
   }
 
-  .fixes circle {
-    fill: var(--color-orange);
-  }
-
-  .fixes text {
-    font-size: 20px;
-    fill: var(--color-surface);
-  }
-
   /* ---- 段階 ---- */
   .flow,
   .memo,
-  .p,
-  .fixes,
-  .for-you {
+  .p {
     opacity: 0;
   }
 
@@ -295,7 +254,7 @@ const TRAYS = [
     transform: translate(0, -46px);
   }
 
-  /* 直す前は、あいさつが先で表が後 */
+  /* できた案内は、あいさつが先で表が後 */
   .greet {
     transform: translate(0, 66px);
   }
@@ -308,13 +267,9 @@ const TRAYS = [
   :global([data-show='memo']) .p-answer,
   :global([data-show='three']) .p-answer,
   :global([data-show='make']) .p-guide,
-  :global([data-show='fix']) .p-guide,
-  :global([data-show='you']) .p-you,
   :global([data-show='memo']) .flow,
   :global([data-show='three']) .flow,
-  :global([data-show='make']) .flow,
-  :global([data-show='fix']) .fixes,
-  :global([data-show='you']) .for-you {
+  :global([data-show='make']) .flow {
     opacity: 1;
   }
 
@@ -323,8 +278,7 @@ const TRAYS = [
     transform: none;
   }
 
-  :global([data-show]:not([data-show='empty'])) .none,
-  :global([data-show='you']) .for-study {
+  :global([data-show]:not([data-show='empty'])) .none {
     opacity: 0;
   }
 
@@ -333,8 +287,7 @@ const TRAYS = [
     fill: var(--color-rose-bg);
   }
 
-  :global([data-show='memo']) .t2 .box,
-  :global([data-show='you']) .t2 .box {
+  :global([data-show='memo']) .t2 .box {
     stroke: var(--color-memo-line);
     fill: var(--color-orange-bg);
   }
@@ -343,34 +296,8 @@ const TRAYS = [
     stroke: var(--color-teal);
   }
 
-  :global([data-show]:not([data-show='empty'], [data-show='you'])) .paper {
+  :global([data-show]:not([data-show='empty'])) .paper {
     stroke: var(--color-teal);
-  }
-
-  :global([data-show='you']) .paper {
-    stroke: var(--color-teal);
-    stroke-dasharray: 10 8;
-  }
-
-  /* 紙の話をしている間は、材料の皿を引っ込める */
-  :global([data-show='fix']) .tray {
-    opacity: 0.45;
-  }
-
-  :global([data-show='fix']) .table {
-    transform: translate(0, 66px);
-  }
-
-  :global([data-show='fix']) .greet {
-    transform: translate(0, 172px);
-  }
-
-  .late {
-    transition: opacity 500ms;
-  }
-
-  :global([data-show='fix']) .late {
-    opacity: 0;
   }
 
   @media (prefers-reduced-motion: reduce) {
