@@ -4,6 +4,7 @@ import { resolveRoute } from '../lib/catalog';
 import { toJstDate } from '../lib/dates';
 import { verificationStats } from '../lib/home';
 import type { ArticleSummary, loadCatalog } from './catalog';
+import { guideRoad } from './road';
 
 type Catalog = Awaited<ReturnType<typeof loadCatalog>>;
 
@@ -36,10 +37,17 @@ export const buildHub = (productId: string, catalog: Catalog): HubView => {
     catalog.catalogArticles.filter((a) => a.type !== 'landing'),
   );
   const routeIsEmpty = product.data.route.length === 0;
-  const sections = resolved.sections.map((s) => ({
-    name: routeIsEmpty ? ALL_ARTICLES : s.name,
-    articles: s.articles.flatMap((a) => catalog.summaryById.get(a.id) ?? []),
-  }));
+  // route のない製品は、記事番号ではなくサイト全体の読む順（駅の番号）で並べる
+  const road = guideRoad(catalog.summaryById.values()).flatMap((s) => s.items.map((i) => i.id));
+  const sections = resolved.sections.map((s) => {
+    const articles = s.articles.flatMap((a) => catalog.summaryById.get(a.id) ?? []);
+    return routeIsEmpty
+      ? {
+          name: ALL_ARTICLES,
+          articles: articles.toSorted((a, b) => road.indexOf(a.id) - road.indexOf(b.id)),
+        }
+      : { name: s.name, articles };
+  });
   const all = sections.flatMap((s) => s.articles);
   const { needsReview, latest } = verificationStats(
     all.map((a) => ({ state: a.record.state, verifiedDate: a.verifiedDate })),

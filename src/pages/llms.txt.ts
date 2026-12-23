@@ -3,12 +3,15 @@ import type { APIRoute } from 'astro';
 import { SITE } from '../../site.config';
 import { buildLlmsTxt } from '../lib/llms';
 import { loadCatalog } from '../queries/catalog';
+import { guideRoad } from '../queries/road';
 
 const mdUrl = (id: string): string => `${SITE.url}/${id}.md`;
 
 export const GET: APIRoute = async () => {
   const catalog = await loadCatalog();
   const summaries = [...catalog.summaryById.values()];
+  // 記事は、サイト全体の読む順（学ぶ順のページと同じ）
+  const road = guideRoad(summaries).flatMap((s) => s.items.map((i) => i.id));
   const vendorOrder = new Map(catalog.vendors.map((v) => [v.id, v.data.order]));
   const products = catalog.products.toSorted(
     (a, b) =>
@@ -28,7 +31,7 @@ export const GET: APIRoute = async () => {
         name: p.data.name,
         links: summaries
           .filter((a) => a.entry.data.type !== 'news' && a.entry.data.products[0]?.id === p.id)
-          .toSorted((a, b) => (a.entry.data.stationNo ?? 0) - (b.entry.data.stationNo ?? 0))
+          .toSorted((a, b) => road.indexOf(a.id) - road.indexOf(b.id))
           .map(link),
       })),
       {
