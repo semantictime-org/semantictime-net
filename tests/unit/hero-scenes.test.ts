@@ -13,6 +13,9 @@ import {
   FIX,
   fixAt,
   FIXES,
+  PLACES,
+  WHERE,
+  whereAt,
   PASS,
   passAt,
   PORT,
@@ -103,6 +106,19 @@ describe('fixAt（頼んだ所だけが直る1枚）', () => {
       from.apply,
       from.done,
     ]);
+  });
+});
+
+describe('whereAt（仕事のある場所へ行く）', () => {
+  it('灯りのついた場所に、次の灯りが移る前に着く', () => {
+    PLACES.forEach((_, i) => {
+      const now = whereAt((i + 0.9) * WHERE.each);
+      expect(now).toMatchObject({ lit: i, there: true });
+      expect(now.x).toBeCloseTo(WHERE.left + i * WHERE.step);
+    });
+  });
+  it('終わりと始めで、場所が飛ばない', () => {
+    expect(whereAt(WHERE.period).x).toBeCloseTo(whereAt(WHERE.period - 0.01).x);
   });
 });
 

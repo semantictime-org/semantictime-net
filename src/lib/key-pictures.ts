@@ -570,6 +570,48 @@ const artifactShare = (): string =>
   rect(212, 92, 98, 48, 'teal-bg') +
   text(261, 123, 19, 'ファイル');
 
+/** 仕事は動かさず、Claude のほうが行く */
+const placeGo = (): string =>
+  rect(12, 50, 92, 70, 'teal-fill') +
+  text(58, 92, 20, 'Claude', 'on-color') +
+  wire('M112 85h52m-8 -8l8 8l-8 8') +
+  rect(176, 14, 132, 142, 'plate') +
+  at('folder', 226, 28, 32, 'icon ink') +
+  text(242, 88, 20, '仕事の場所') +
+  rect(196, 106, 92, 34, 'orange-fill') +
+  text(242, 130, 19, 'ここで', 'on-color');
+
+/** 仕事の置き場所で、開く所が決まる */
+const placePick = (): string =>
+  (
+    [
+      ['folder', 'フォルダー', 'アプリ'],
+      ['globe', 'サイト', 'Chrome'],
+      ['message-square', 'Slack', 'Tag'],
+    ] as const
+  )
+    .map(
+      ([icon, from, to], i) =>
+        rect(10, 12 + i * 52, 156, 42, 'plate') +
+        at(icon, 20, 21 + i * 52, 24, 'icon ink') +
+        text(104, 40 + i * 52, 19, from) +
+        wire(`M174 ${33 + i * 52}h26m-8 -8l8 8l-8 8`) +
+        rect(212, 12 + i * 52, 98, 42, 'teal-fill') +
+        text(261, 40 + i * 52, 19, to, 'on-color'),
+    )
+    .join('');
+
+/** 見えるのは、つないだ所の中だけ */
+const placeSee = (): string =>
+  rect(14, 24, 136, 122, 'teal-bg') +
+  at('folder', 66, 42, 32, 'icon ink') +
+  text(82, 102, 19, 'つないだ所') +
+  text(82, 130, 19, '見える') +
+  rect(170, 24, 136, 122, 'grey') +
+  at('laptop', 222, 42, 32, 'icon ink') +
+  text(238, 102, 19, 'ほかの所') +
+  text(238, 130, 19, '見えない');
+
 /** 自分と Claude の間で、同じものを行き来させて仕上げる */
 const claudeTogether = (): string =>
   rect(10, 50, 84, 70, 'plate') +
@@ -748,6 +790,9 @@ const PICTURES: Readonly<Record<string, () => string>> = {
   'artifact-beside': artifactBeside,
   'artifact-fix': artifactFix,
   'artifact-share': artifactShare,
+  'place-go': placeGo,
+  'place-pick': placePick,
+  'place-see': placeSee,
   'claude-together': claudeTogether,
   'claude-three': claudeThree,
   'claude-check': claudeCheck,

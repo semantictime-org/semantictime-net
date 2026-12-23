@@ -5,6 +5,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArticleNext from '../article/ArticleNext.astro';
 import RouteStrip from '../article/RouteStrip.astro';
 import AskGate from '../scene/AskGate.astro';
+import WhereRoad from '../scene/WhereRoad.astro';
 import FixPage from '../scene/FixPage.astro';
 import PageWindow from '../scene/PageWindow.astro';
 import PassPaper from '../scene/PassPaper.astro';
@@ -45,6 +46,7 @@ const SCENES: Record<string, typeof TokenTrain> = {
   '/claude-app/what-is-claude/': PassPaper,
   '/claude-app/connectors/': AskGate,
   '/claude-app/artifacts/': FixPage,
+  '/claude-app/where-to-use-claude/': WhereRoad,
 };
 
 const { page, variant } = Astro.props;
