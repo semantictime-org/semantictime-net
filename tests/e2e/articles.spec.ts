@@ -482,8 +482,9 @@ test('要点の絵（Keys）：広い画面では横に3つ、狭い画面では
   await page.goto('/claude-app/plans-compare/');
   await expect(items).toHaveCount(3);
   await expect(items.locator('.picture[aria-hidden="true"]')).toHaveCount(3);
-  const [a, c] = [await items.first().boundingBox(), await items.last().boundingBox()];
-  expect(a?.y).toBe(c?.y);
+  // 別々に測ると、読み込みで画面がずれたときに食い違うので、同時に測る
+  const [a, , c] = await items.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().y));
+  expect(a).toBe(c);
 
   await page.setViewportSize({ width: 390, height: 800 });
   const picture = await items.first().locator('.picture').boundingBox();
