@@ -21,6 +21,8 @@ interface Props {
   towers?: readonly Tower[] | undefined;
   /** 広い画面で、説明を題の右に置いて帯を低くする（すぐ下に場面が続く一覧） */
   split?: boolean;
+  /** 場面が動かないので「動きを止める」を出さない */
+  still?: boolean;
 }
 
 const {
@@ -33,6 +35,7 @@ const {
   compact = false,
   towers = [],
   split = false,
+  still = false,
 } = Astro.props;
 const hasSide = Astro.slots.has('side');
 // 記事の冒頭の場面（slot="scene"）。題の右に場面、その下に横長の検証票を置く
@@ -69,9 +72,11 @@ const hasArt = Astro.slots.has('art');
         {hasStage && (
           <div class="stage">
             <slot name="scene" />
-            <div class="pause">
-              <PauseButton />
-            </div>
+            {!still && (
+              <div class="pause">
+                <PauseButton />
+              </div>
+            )}
           </div>
         )}
         <slot name="side" />

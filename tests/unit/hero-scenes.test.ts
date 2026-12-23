@@ -16,8 +16,6 @@ import {
   PLACES,
   WHERE,
   whereAt,
-  PASS,
-  passAt,
   PORT,
   portsAt,
   REQUESTS,
@@ -119,19 +117,6 @@ describe('whereAt（仕事のある場所へ行く）', () => {
   });
   it('終わりと始めで、場所が飛ばない', () => {
     expect(whereAt(WHERE.period).x).toBeCloseTo(whereAt(WHERE.period - 0.01).x);
-  });
-});
-
-describe('passAt（行き来するたびに仕上がる紙）', () => {
-  it('仕上がった行は、消えるまで元に戻らず、最後は自分の手元で確かめる', () => {
-    const all = times(PASS.period).map((t) => passAt(t));
-    all.forEach((now, i) => {
-      const before = all[i - 1];
-      if (before)
-        now.lines.forEach((k, n) => expect(k).toBeGreaterThanOrEqual(before.lines[n] ?? 0));
-      if (now.checked > 0) expect(now.side).toBeCloseTo(0);
-    });
-    expect(passAt(PASS.still)).toMatchObject({ rounds: 3, checked: 1, x: PASS.from, opacity: 1 });
   });
 });
 
