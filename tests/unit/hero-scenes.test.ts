@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ANSWER,
+  answerAt,
+  SOURCES,
   ASK,
   askAt,
   CHATS,
@@ -189,5 +192,14 @@ describe('readAt（始めるたびに読む立て札）', () => {
   it('読み終えるまでは、立て札の前から先へ進まない', () => {
     for (const t of times(READ.period))
       for (const robot of readAt(t).robots) if (robot.x > READ.board) expect(robot.known).toBe(1);
+  });
+});
+
+describe('answerAt（材料が届くたびに埋まる答え）', () => {
+  it('答えは、その材料が灯ってから埋まり、最後には全部埋まる', () => {
+    for (const t of times(ANSWER.period - 1))
+      for (const p of answerAt(t).parts) if (p.told > 0) expect(p.given).toBe(true);
+    expect(answerAt(0).count).toBe(0);
+    expect(answerAt(ANSWER.still).count).toBe(SOURCES.length);
   });
 });

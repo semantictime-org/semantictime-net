@@ -28,6 +28,7 @@ export const ALLOWED_COMPONENTS: readonly string[] = [
   'Quiz',
   'Story',
   'Scene',
+  'Talk',
   'Trouble',
   'Ask',
 ];
@@ -77,9 +78,9 @@ const maskCode = (body: string): string =>
     .replace(/^(```|~~~)[^\n]*\n[\s\S]*?^\1[^\n]*$/gm, (block) => block.replace(/[^\n]/g, ' '))
     .replace(/`[^`\n]+`/g, (code) => ' '.repeat(code.length));
 
-// Terminal の中は実際の出力をそのまま写したもの。段落の長さは測らない
+// Terminal と Talk の中は実際の出力をそのまま写したもの。段落の長さは測らない
 const maskTerminal = (body: string): string =>
-  body.replace(/^[ \t]*<Terminal\b[\s\S]*?^[ \t]*<\/Terminal>/gm, (block) =>
+  body.replace(/^[ \t]*<(Terminal|Talk)\b[\s\S]*?^[ \t]*<\/\1>/gm, (block) =>
     block.replace(/[^\n]/g, ' '),
   );
 

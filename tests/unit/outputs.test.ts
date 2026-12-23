@@ -94,6 +94,19 @@ describe('toMarkdownExport（T053 .md 版）', () => {
     expect(out).not.toMatch(/<\/?(Terminal|Files|File)\b/);
   });
 
+  test('実際のやり取り（Talk）は、頼んだ文と返事に戻す', () => {
+    const out = toMarkdownExport({
+      title: 't',
+      description: 'd',
+      url: 'u',
+      verified: 'v',
+      sources: [],
+      body: '<Talk prompt="表にして" caption="2026-12-23 に実行">\n\n| 時刻 |\n| --- |\n\n</Talk>',
+    });
+    expect(out).toContain('実際の返事（2026-12-23 に実行）：\n\n> 表にして\n\n| 時刻 |');
+    expect(out).not.toMatch(/<\/?Talk\b/);
+  });
+
   test('実際の画面（Screen）は、撮った日の1行と、画面の中身を書いた alt に戻す', () => {
     const out = toMarkdownExport({
       title: 't',
@@ -147,7 +160,7 @@ describe('toMarkdownExport（T053 .md 版）', () => {
         '<Story picture="claude-together">',
         '## 聞く',
         '',
-        '<Scene from="empty" show="memo" say="渡した" />',
+        '<Scene town="ask-gate" say="渡した" />',
         '',
         '## 渡す',
         '',

@@ -1,0 +1,214 @@
+---
+// 記事の冒頭：渡したものと、できたものの実物を並べ、読むと何が手に入るかを先に見せる。動かない。中身は src/lib/results.ts
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { RESULTS } from '../../lib/results';
+
+const result = RESULTS[Astro.url.pathname];
+if (!result) throw new Error(`冒頭の実物がない: ${Astro.url.pathname}`);
+const { given, by, made } = result;
+const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/screens/*.png', {
+  eager: true,
+});
+const src = made.image && files[`../../assets/screens/${made.image.name}.png`]?.default;
+if (made.image && !src) throw new Error(`冒頭の画像がない: ${made.image.name}`);
+---
+
+<div class="result" data-result data-pagefind-ignore>
+  <div class="given">
+    <p class="label">{given.label}</p>
+    <ul>
+      {given.lines.map((line) => (
+        <li>{line}</li>
+      ))}
+    </ul>
+  </div>
+  <p class="by">
+    <span>{by}</span>
+  </p>
+  <div class="made">
+    <p class="label">{made.label}</p>
+    {src && made.image && (
+      <Image
+        src={src}
+        alt={made.image.alt}
+        widths={[Math.min(435, src.width), Math.min(870, src.width)]}
+        sizes="(max-width: 860px) 100vw, 340px"
+        loading="eager"
+      />
+    )}
+    {made.table && (
+      <table class="paper">
+        <thead>
+          <tr>
+            {made.table.head.map((h) => (
+              <th scope="col">{h}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {made.table.rows.map((row) => (
+            <tr>
+              {row.map((cell) => (
+                <td>{cell}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )}
+    {made.groups && (
+      <dl class="paper">
+        {made.groups.map((g) => (
+          <div>
+            <dt>{g.name}</dt>
+            {g.items.map((item) => (
+              <dd>{item}</dd>
+            ))}
+          </div>
+        ))}
+      </dl>
+    )}
+  </div>
+</div>
+
+<style>
+  .result {
+    display: grid;
+    grid-template-columns: minmax(0, 0.74fr) auto minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: center;
+  }
+
+  .label {
+    margin: 0 0 var(--space-2);
+    color: var(--color-on-band-muted);
+    font-size: var(--text-small);
+    font-weight: 700;
+  }
+
+  ul {
+    margin: 0;
+    padding: var(--space-4);
+    border-radius: var(--radius-card);
+    background: var(--color-memo);
+    color: var(--color-memo-text);
+    font-size: 15px;
+    line-height: 1.6;
+    list-style: none;
+    word-break: auto-phrase;
+  }
+
+  li + li {
+    margin-block-start: var(--space-2);
+  }
+
+  /* 右向きの矢印に、だれと仕上げたかを書く */
+  .by {
+    margin: var(--space-6) 0 0;
+    padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
+    background: var(--color-teal);
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%);
+    color: var(--color-on-band);
+    font: 900 14px / 1.4 var(--font-headline);
+  }
+
+  .by span {
+    display: block;
+    inline-size: 4.6em;
+    word-break: auto-phrase;
+  }
+
+  .made :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-card);
+    object-fit: cover;
+    object-position: top;
+  }
+
+  .paper {
+    width: 100%;
+    margin: 0;
+    padding: var(--space-4);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  table.paper {
+    padding: var(--space-2) var(--space-3);
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  th,
+  td {
+    padding: var(--space-2);
+    border-block-end: 1px solid var(--color-rule);
+    text-align: start;
+    vertical-align: top;
+    word-break: auto-phrase;
+  }
+
+  th {
+    color: var(--color-ink-muted);
+    font-size: var(--text-small);
+  }
+
+  tbody tr:last-child td {
+    border: 0;
+  }
+
+  dl > div + div {
+    margin-block-start: var(--space-3);
+  }
+
+  dt {
+    color: var(--color-teal);
+    font-weight: 700;
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 860px) {
+    .result {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    ul {
+      padding: var(--space-3) var(--space-4);
+      font-size: 14px;
+    }
+
+    li + li {
+      margin-block-start: 0;
+    }
+
+    .label {
+      margin-block-end: var(--space-1);
+    }
+
+    .by {
+      justify-self: center;
+      margin: var(--space-2) 0 0;
+      padding: var(--space-1) var(--space-6) var(--space-3);
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), 50% 100%, 0 calc(100% - 9px));
+    }
+
+    .by span {
+      inline-size: auto;
+    }
+
+    .made :global(img) {
+      max-height: 210px;
+    }
+  }
+</style>

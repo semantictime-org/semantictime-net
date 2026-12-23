@@ -1,63 +1,78 @@
 ---
-// 読み進める記事（Story）の図。from の段階で待ち、画面に入ったら show の段階へ1度だけ変わる。
-import TrayFigure from '../story/TrayFigure.astro';
+// 読み進める記事（Story）のしくみの図。夜の街の場面を、本文の中で1つだけ動かす。say は場面が言う1文（読み上げと .md 版にも出る）。
+import AnswerDesk from '../scene/AnswerDesk.astro';
+import AskGate from '../scene/AskGate.astro';
+import FixPage from '../scene/FixPage.astro';
+import KeepBox from '../scene/KeepBox.astro';
+import PauseButton from '../scene/PauseButton.astro';
+import PromptBlocks from '../scene/PromptBlocks.astro';
+import SkillShelf from '../scene/SkillShelf.astro';
+import WhereRoad from '../scene/WhereRoad.astro';
+
+const TOWNS = {
+  'answer-desk': AnswerDesk,
+  'ask-gate': AskGate,
+  'fix-page': FixPage,
+  'keep-box': KeepBox,
+  'prompt-blocks': PromptBlocks,
+  'skill-shelf': SkillShelf,
+  'where-road': WhereRoad,
+};
 
 interface Props {
-  show: string;
+  town: keyof typeof TOWNS;
   say: string;
-  from?: string;
 }
 
-const { show, say, from } = Astro.props;
+const { town, say } = Astro.props;
+const Town = TOWNS[town];
 ---
 
-<figure class="scene" data-scene data-show={show} data-from={from}>
-  <div class="art" aria-hidden="true">
-    <TrayFigure />
+<figure class="scene" data-scenes>
+  <div class="art">
+    <Town />
+    <div class="pause">
+      <PauseButton />
+    </div>
   </div>
   <figcaption>{say}</figcaption>
 </figure>
-
-<script>
-  for (const scene of document.querySelectorAll<HTMLElement>('[data-scene][data-from]')) {
-    const { show = '', from = '' } = scene.dataset;
-    scene.dataset['show'] = from;
-    const seen = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return;
-        seen.disconnect();
-        setTimeout(() => (scene.dataset['show'] = show), 500);
-      },
-      { threshold: 0.6 },
-    );
-    seen.observe(scene);
-  }
-</script>
 
 <style>
   .scene {
     margin-block: 2em;
     margin-inline: 0;
-    padding: var(--space-6);
-    border-radius: 16px;
-    background: var(--color-surface-soft);
   }
 
   .art {
-    max-inline-size: 560px;
-    margin-inline: auto;
+    position: relative;
+    overflow: hidden;
+    padding: var(--space-8) var(--space-6) var(--space-4);
+    border-radius: 16px;
+    background: var(--color-band);
+    line-height: 1.6;
+  }
+
+  .pause {
+    position: absolute;
+    inset: var(--space-3) auto auto var(--space-3);
+  }
+
+  /* 本文の強調の線を、場面の数に引かない */
+  .art :global(.say :is(b, strong)) {
+    background: none;
   }
 
   figcaption {
-    margin-block-start: var(--space-4);
+    margin-block-start: var(--space-3);
     font: 900 18px / 1.6 var(--font-headline);
     text-align: center;
     word-break: auto-phrase;
   }
 
   @media (max-width: 860px) {
-    .scene {
-      padding: var(--space-4) var(--space-3);
+    .art {
+      padding: var(--space-8) var(--space-3) var(--space-3);
     }
 
     figcaption {
