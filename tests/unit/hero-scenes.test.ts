@@ -7,6 +7,8 @@ import {
   keepAt,
   PAGES,
   pagesAt,
+  PASS,
+  passAt,
   PORT,
   portsAt,
   REQUESTS,
@@ -64,6 +66,19 @@ describe('shelfAt（合う頼みのときだけ読まれる手順）', () => {
       if (book < 0) expect([now.count, now.filled]).toEqual([0, 0]);
     }
     expect(shelfAt(SHELF.still)).toMatchObject({ count: 1, filled: 1, shown: 1 });
+  });
+});
+
+describe('passAt（行き来するたびに仕上がる紙）', () => {
+  it('仕上がった行は、消えるまで元に戻らず、最後は自分の手元で確かめる', () => {
+    const all = times(PASS.period).map((t) => passAt(t));
+    all.forEach((now, i) => {
+      const before = all[i - 1];
+      if (before)
+        now.lines.forEach((k, n) => expect(k).toBeGreaterThanOrEqual(before.lines[n] ?? 0));
+      if (now.checked > 0) expect(now.side).toBeCloseTo(0);
+    });
+    expect(passAt(PASS.still)).toMatchObject({ rounds: 3, checked: 1, x: PASS.from, opacity: 1 });
   });
 });
 

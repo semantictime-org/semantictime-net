@@ -2,6 +2,7 @@
 // 製品を行き来しないよう「Claude アプリ → 共通の用語 → Claude Code」の順にまとめる。開発をしない人は、共通の用語までで区切りがつく。
 // 同じレベルの中でだけ効く。ここにない記事は、この後に公開日の古い順で続く。
 export const READING_ORDER: readonly string[] = [
+  'claude-app/what-is-claude',
   'claude-app/claude-101-prompts',
   'ai-basics/what-is-token',
   'ai-basics/what-is-context-window',
@@ -16,6 +17,7 @@ export const READING_ORDER: readonly string[] = [
 
 /** 記事を読むとできるようになること（学ぶ順の一覧に、題の下に出す）。1 行で言い切る */
 export const GAINS: Readonly<Record<string, string>> = {
+  'claude-app/what-is-claude': '自分の仕事から、最初に頼むものを1つ選べる',
   'claude-app/claude-101-prompts': '仕事の頼みごとを、3つの要素で書ける',
   'ai-basics/what-is-token': '料金と上限が、何で決まるか分かる',
   'ai-basics/what-is-context-window': '長い会話で、前の話を忘れる理由が分かる',
@@ -30,7 +32,7 @@ export const GAINS: Readonly<Record<string, string>> = {
 
 /** 学ぶ順のページの入口：いまの目的から、乗る駅を選ぶ */
 export const ENTRIES = [
-  { want: 'AI を使うのは、はじめて', icon: 'sparkles', id: 'claude-app/claude-101-prompts' },
+  { want: 'AI を使うのは、はじめて', icon: 'sparkles', id: 'claude-app/what-is-claude' },
   { want: '言葉の意味から知りたい', icon: 'search', id: 'ai-basics/what-is-token' },
   { want: 'Claude Code を入れたい', icon: 'terminal', id: 'claude-code/install-and-first-task' },
   { want: 'くり返しを自動にしたい', icon: 'repeat', id: 'claude-code/hooks-format' },

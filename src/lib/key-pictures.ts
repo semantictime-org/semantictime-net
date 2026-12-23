@@ -480,6 +480,49 @@ const skillLoop = (): string =>
   wire('M205 64h16m-7 -7l7 7l-7 7') +
   wire('M266 114V144H54V116m-8 9l8 -9l8 9');
 
+/** 自分と Claude の間で、同じものを行き来させて仕上げる */
+const claudeTogether = (): string =>
+  rect(10, 50, 84, 70, 'plate') +
+  at('user', 38, 60, 28, 'icon ink') +
+  text(52, 110, 19, '自分') +
+  rect(226, 50, 84, 70, 'teal-fill') +
+  text(268, 92, 20, 'Claude', 'on-color') +
+  rect(128, 40, 64, 90, 'blue-bg') +
+  at('file-text', 144, 68, 32, 'icon ink') +
+  wire('M98 34C124 10 196 10 222 34m-2 -12l2 12l-12 -2') +
+  wire('M222 136C196 160 124 160 98 136m2 12l-2 -12l12 2');
+
+/** 答えの材料は 3 つ。まん中の 1 つは、渡さないと足りない */
+const claudeThree = (): string =>
+  (
+    [
+      ['もう知っている', 'plate', ''],
+      ['こちらが渡す', 'orange-fill', 'on-color'],
+      ['調べてくる', 'plate', ''],
+    ] as const
+  )
+    .map(
+      ([name, cls, tone], i) =>
+        rect(10, 12 + i * 52, 160, 42, cls) + text(90, 40 + i * 52, 19, name, tone),
+    )
+    .join('') +
+  [33, 85, 137].map((y) => wire(`M174 ${y}C204 ${y} 200 85 226 85`)).join('') +
+  rect(230, 50, 80, 70, 'teal-fill') +
+  text(270, 92, 20, '答え', 'on-color');
+
+/** 出来上がったものは、使う前に自分が確かめる */
+const claudeCheck = (): string =>
+  rect(12, 40, 92, 90, 'teal-bg') +
+  at('file-text', 42, 54, 32, 'icon ink') +
+  text(58, 116, 18, '下書き') +
+  wire('M110 85h22m-8 -8l8 8l-8 8') +
+  rect(138, 40, 84, 90, 'orange-fill') +
+  text(180, 78, 19, '自分で', 'on-color') +
+  text(180, 104, 19, '見る', 'on-color') +
+  wire('M228 85h22m-8 -8l8 8l-8 8') +
+  rect(256, 40, 54, 90, 'plate') +
+  text(283, 92, 20, '使う');
+
 /** 毎回の前提はプロジェクトに、決まった手順は Skill に */
 const askKeep = (): string =>
   (
@@ -609,6 +652,9 @@ const PICTURES: Readonly<Record<string, () => string>> = {
   'skill-match': skillMatch,
   'skill-label': skillLabel,
   'skill-loop': skillLoop,
+  'claude-together': claudeTogether,
+  'claude-three': claudeThree,
+  'claude-check': claudeCheck,
   'ask-three': askThree,
   'ask-fix': askFix,
   'ask-keep': askKeep,
