@@ -309,3 +309,28 @@ export const gateAt = (t: number) => {
     asked: t >= (GATE.starts[2] ?? 0) + 0.7 ? 1 : 0,
   };
 };
+
+// ---- アーティファクト：1 枚の案内のうち、頼んだ 3 か所だけが直る ----
+export const FIXES = ['表を上へ', '申込は消す', '終わりも書く'] as const;
+export const FIX = { starts: [0.7, 3.5, 6.3], period: 11, still: 7.4 } as const;
+
+export const fixAt = (t: number) => {
+  const back = smooth(FIX.period - 0.8, FIX.period - 0.2, t);
+  // 頼む（吹き出し）→ 1.1 秒後に、その場所だけが動く
+  const [move = 0, drop = 0, time = 0] = FIX.starts.map(
+    (s) => smooth(s + 1.1, s + 1.8, t) * (1 - back),
+  );
+  const no = FIX.starts.filter((s) => t >= s).length - 1;
+  const since = t - (FIX.starts[Math.max(no, 0)] ?? 0);
+  return {
+    /** 用紙の中での、それぞれの上の端 */
+    table: 82 - 48 * move,
+    greeting: 34 + 60 * move,
+    apply: 62 + 60 * move,
+    applyOpacity: 1 - drop,
+    time,
+    no: Math.max(no, 0),
+    asking: smooth(0, 0.3, since) * (1 - smooth(2.1, 2.4, since)),
+    done: [move, drop, time].filter((k) => k > 0.5).length,
+  };
+};

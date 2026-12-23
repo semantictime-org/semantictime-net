@@ -1,0 +1,127 @@
+---
+// 「アーティファクト」の記事の冒頭の場面。1 枚の案内のうち、頼んだ 3 か所だけが直り、ほかはそのまま残る。
+import { FIX, fixAt, FIXES, heroView as v } from '../../lib/hero-scenes';
+import HeroStage from './HeroStage.astro';
+
+const still = fixAt(FIX.still);
+const desk = v.box(16, 14, 0, 588, 62, 10);
+const [X, W, H] = [262, 200, 138];
+const page = v.box(X, 34, 10, W, 8, H);
+const posts = [
+  { name: 'あなた', x: 40, tone: 'tone-lamp' },
+  { name: 'Claude', x: 494, tone: 'tone-teal' },
+].map((p) => ({ ...p, box: v.box(p.x, 24, 10, 100, 32, 56) }));
+---
+
+<HeroStage name="fix-page">
+  <g class="tone-dim">
+    <path class="side" d={desk.side} />
+    <path class="top" d={desk.top} />
+    <path class="front" d={desk.front} />
+  </g>
+  {posts.map((p) => (
+    <g class={p.tone}>
+      <path class="side" d={p.box.side} />
+      <path class="top" d={p.box.top} />
+      <path class="front" d={p.box.front} />
+      <text transform={v.onFront(p.x + 50, 56, 38)} font-size="25" dy="9">
+        {p.name}
+      </text>
+    </g>
+  ))}
+  <g class="tone-paper">
+    <path class="side" d={page.side} />
+    <path class="top" d={page.top} />
+    <path class="front" d={page.front} />
+  </g>
+  <g transform={v.onFront(X, 42, 10 + H)}>
+    <path class="title" d="M14 18h96" />
+    <g transform={`translate(0 ${still.greeting})`} data-greeting>
+      <path class="line" d="M14 5h168M14 19h132" />
+    </g>
+    <g transform={`translate(0 ${still.apply})`} opacity={still.applyOpacity} data-apply>
+      <path class="line old" d="M14 5h150" />
+    </g>
+    <g transform={`translate(0 ${still.table})`} data-table>
+      <rect class="table" x="14" y="0" width="172" height="50" rx="4" />
+      <path class="rule" d="M14 25h172M62 0v50" />
+      <path class="line" d="M24 13h26M24 38h26M74 38h72" />
+      <path class="line" d="M74 13h44" />
+      <path
+        class="line new"
+        d="M126 13h48"
+        pathLength="1"
+        stroke-dasharray={`${still.time} 1`}
+        data-time
+      />
+    </g>
+  </g>
+  <g transform={v.onFront(26, 56, 122)} opacity={still.asking} data-ask>
+    <rect class="bubble" x="0" y="0" width="150" height="38" rx="6" />
+    <path class="bubble" d="M52 36l10 14 10 -14z" />
+    <text x="75" y="27" font-size="22" data-words>
+      {FIXES[still.no]}
+    </text>
+  </g>
+  <Fragment slot="say">
+    <span>
+      直した{' '}
+      <b class="key" data-done>
+        {still.done}
+      </b>
+    </span>
+    <span>ほかは、そのまま</span>
+  </Fragment>
+</HeroStage>
+
+<script>
+  import { FIX, fixAt, FIXES } from '../../lib/hero-scenes';
+  import { play } from './play';
+
+  for (const root of document.querySelectorAll('[data-hero-scene="fix-page"]')) {
+    const part = (n: string) => root.querySelector(`[data-${n}]`);
+    const [ask, words, done, time, apply] = ['ask', 'words', 'done', 'time', 'apply'].map(part);
+    const blocks = (['greeting', 'apply', 'table'] as const).map((n) => [n, part(n)] as const);
+    play(root, FIX.period, (t) => {
+      const now = fixAt(t);
+      for (const [n, el] of blocks)
+        el?.setAttribute('transform', `translate(0 ${now[n].toFixed(1)})`);
+      apply?.setAttribute('opacity', now.applyOpacity.toFixed(3));
+      time?.setAttribute('stroke-dasharray', `${now.time.toFixed(3)} 1`);
+      time?.setAttribute('opacity', now.time > 0 ? '1' : '0');
+      ask?.setAttribute('opacity', now.asking.toFixed(3));
+      if (words) words.textContent = FIXES[now.no] ?? '';
+      if (done) done.textContent = String(now.done);
+    });
+  }
+</script>
+
+<style>
+  .title,
+  .line {
+    fill: none;
+    stroke: var(--color-on-band-faint);
+    stroke-width: 7;
+  }
+
+  .title {
+    stroke: var(--color-band);
+    stroke-width: 11;
+  }
+
+  .old,
+  .new {
+    stroke: var(--color-orange);
+  }
+
+  .table,
+  .rule {
+    fill: none;
+    stroke: var(--color-teal);
+    stroke-width: 3;
+  }
+
+  .bubble {
+    fill: var(--color-on-band);
+  }
+</style>

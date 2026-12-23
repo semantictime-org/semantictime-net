@@ -525,6 +525,51 @@ const connectorOff = (): string =>
   rect(210, 108, 94, 38, 'orange-fill') +
   text(257, 133, 19, '外す', 'on-color');
 
+/** 会話の横に、配れる 1 枚が開く */
+const artifactBeside = (): string =>
+  rect(10, 18, 108, 30, 'orange-fill') +
+  text(64, 40, 18, '1枚にして', 'on-color') +
+  rect(10, 60, 84, 12, 'grey') +
+  rect(10, 82, 60, 12, 'grey') +
+  text(58, 136, 19, '会話') +
+  wire('M126 84h26m-8 -8l8 8l-8 8') +
+  rect(164, 12, 146, 146, 'plate') +
+  text(237, 44, 20, '勉強会の案内') +
+  rect(180, 60, 114, 24, 'teal-bg') +
+  rect(180, 90, 114, 24, 'teal-bg') +
+  rect(180, 128, 80, 12, 'grey');
+
+/** 直すところだけを番号で頼む。頼んでいない所は残る */
+const artifactFix = (): string =>
+  ['上へ', '消す', '足す']
+    .map(
+      (name, i) =>
+        `<circle class="orange-fill" cx="26" cy="${33 + i * 52}" r="16"/>` +
+        text(26, 40 + i * 52, 19, String(i + 1), 'on-color') +
+        text(76, 40 + i * 52, 20, name),
+    )
+    .join('') +
+  wire('M112 85h32m-8 -8l8 8l-8 8') +
+  rect(158, 12, 152, 146, 'plate') +
+  rect(174, 28, 120, 28, 'orange-fill') +
+  text(234, 48, 18, '直した所', 'on-color') +
+  rect(174, 70, 120, 12, 'grey') +
+  rect(174, 92, 96, 12, 'grey') +
+  text(234, 138, 18, 'ほかは同じ');
+
+/** はじめは自分だけ。共有を押すと、相手に見える */
+const artifactShare = (): string =>
+  rect(12, 30, 112, 110, 'plate') +
+  at('user', 52, 46, 32, 'icon ink') +
+  text(68, 116, 20, '自分だけ') +
+  rect(134, 66, 52, 34, 'orange-fill') +
+  text(160, 90, 18, '共有', 'on-color') +
+  wire('M190 83h14m-7 -7l7 7l-7 7') +
+  rect(212, 30, 98, 48, 'teal-fill') +
+  text(261, 61, 19, 'リンク', 'on-color') +
+  rect(212, 92, 98, 48, 'teal-bg') +
+  text(261, 123, 19, 'ファイル');
+
 /** 自分と Claude の間で、同じものを行き来させて仕上げる */
 const claudeTogether = (): string =>
   rect(10, 50, 84, 70, 'plate') +
@@ -700,6 +745,9 @@ const PICTURES: Readonly<Record<string, () => string>> = {
   'connector-live': connectorLive,
   'connector-gate': connectorGate,
   'connector-off': connectorOff,
+  'artifact-beside': artifactBeside,
+  'artifact-fix': artifactFix,
+  'artifact-share': artifactShare,
   'claude-together': claudeTogether,
   'claude-three': claudeThree,
   'claude-check': claudeCheck,

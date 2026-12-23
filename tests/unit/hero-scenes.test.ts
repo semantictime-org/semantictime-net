@@ -10,6 +10,9 @@ import {
   ERRANDS,
   GATE,
   gateAt,
+  FIX,
+  fixAt,
+  FIXES,
   PASS,
   passAt,
   PORT,
@@ -82,6 +85,24 @@ describe('gateAt（書き換えだけ、先に聞く門）', () => {
       });
     }
     expect(gateAt(GATE.still)).toMatchObject({ read: 2, asked: 1, asking: true });
+  });
+});
+
+describe('fixAt（頼んだ所だけが直る1枚）', () => {
+  it('頼むまでは動かず、3つとも直り、表はあいさつより上に来る', () => {
+    expect(fixAt(1)).toMatchObject({ done: 0, no: 0, applyOpacity: 1 });
+    const end = fixAt(9.5);
+    expect(end).toMatchObject({ done: FIXES.length, applyOpacity: 0, time: 1 });
+    expect(end.table).toBeLessThan(end.greeting);
+  });
+  it('始めと終わりがつながる', () => {
+    const [from, to] = [fixAt(0), fixAt(FIX.period)];
+    expect([to.table, to.greeting, to.apply, to.done]).toEqual([
+      from.table,
+      from.greeting,
+      from.apply,
+      from.done,
+    ]);
   });
 });
 
