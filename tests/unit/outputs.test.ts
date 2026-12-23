@@ -136,6 +136,42 @@ describe('toMarkdownExport（T053 .md 版）', () => {
     expect(out).not.toMatch(/<\/?(Stack|Nest)/);
   });
 
+  test('読み進める記事（Story・Step）は本文だけにし、Trouble は見出しと、問いの太字に戻す', () => {
+    const out = toMarkdownExport({
+      title: 't',
+      description: 'd',
+      url: 'u',
+      verified: 'v',
+      sources: [],
+      body: [
+        '<Story picture="claude-together">',
+        '<Step show="empty" say="まだ空">',
+        '',
+        '## 聞く',
+        '',
+        '</Step>',
+        '<Step show="memo" say="渡した">',
+        '',
+        '## 渡す',
+        '',
+        '</Step>',
+        '</Story>',
+        '',
+        '<Trouble>',
+        '<Ask q="無料ですか">',
+        '',
+        'はい。',
+        '',
+        '</Ask>',
+        '</Trouble>',
+      ].join('\n'),
+    });
+    expect(out).toContain(
+      '## 聞く\n\n## 渡す\n\n## 気になったときに開く\n\n**無料ですか**\n\nはい。',
+    );
+    expect(out).not.toMatch(/<\/?[A-Z]/);
+  });
+
   test('題・URL・検証・出典を先頭に置く', () => {
     expect(md.startsWith('# Hooks で保存のたびに整形する\n')).toBe(true);
     expect(md).toContain('- URL: https://semantictime.net/claude-code/hooks-format/');

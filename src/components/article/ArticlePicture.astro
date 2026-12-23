@@ -1,5 +1,5 @@
 ---
-// 記事の絵：要点の 1 枚目の絵。まだ絵のない記事は、記事のアイコンで代わりにする（学ぶ順の一覧の行、ホームのカード）。
+// 記事の絵：要点の 1 枚目の絵（Story の記事は picture の絵）。まだ絵のない記事は、記事のアイコンで代わりにする（学ぶ順の一覧の行、ホームのカード）。
 import Keys from '../mdx/Keys.astro';
 import { iconSvg } from '../../lib/icons';
 import type { ArticleSummary } from '../../queries/catalog';
@@ -9,7 +9,7 @@ interface Props {
 }
 
 const { article } = Astro.props;
-const picture = /<Keys pictures="([\w-]+)/.exec(article.entry.body ?? '')?.[1];
+const picture = /<(?:Keys pictures|Story picture)="([\w-]+)/.exec(article.entry.body ?? '')?.[1];
 ---
 
 <span class="picture" aria-hidden="true">

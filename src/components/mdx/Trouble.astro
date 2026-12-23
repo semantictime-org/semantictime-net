@@ -1,0 +1,21 @@
+---
+// 本筋から外した例外と細かい決まり。必要な人だけが開く。中に <Ask q="問い"> を並べる。
+---
+
+<div class="trouble">
+  <p class="head">気になったときに開く</p>
+  <slot />
+</div>
+
+<style>
+  .trouble {
+    max-inline-size: 34em;
+    margin-block-start: 72px;
+    font-size: 17px;
+  }
+
+  .head {
+    margin: 0 0 var(--space-3);
+    font: 900 20px / 1.5 var(--font-headline);
+  }
+</style>

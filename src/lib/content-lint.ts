@@ -26,6 +26,10 @@ export const ALLOWED_COMPONENTS: readonly string[] = [
   'Share',
   'Decode',
   'Quiz',
+  'Story',
+  'Step',
+  'Trouble',
+  'Ask',
 ];
 
 export interface LintTarget {
