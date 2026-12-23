@@ -1,5 +1,5 @@
 ---
-// 答えの材料の絵。3つの皿 → Claude → 紙。親の data-show（empty・memo・three・make）で段階が変わる。
+// 答えの材料の絵。3つの皿 → Claude → 紙。親の data-show（empty・memo・three）で段階が変わる。
 const TRAYS = [
   { name: '知っていること', items: '書き方・一般的な用語' },
   { name: 'あなたが渡すもの', items: '' },
@@ -75,29 +75,6 @@ const TRAYS = [
         3階の会議室
       </text>
     </g>
-    <g class="p p-guide">
-      <g class="table">
-        {['日時', '場所', '持ち物'].map((s, i) => (
-          <g transform={`translate(12 ${i * 32})`}>
-            <rect class="th" width="56" height="27" rx="5" />
-            <text x="28" y="20">
-              {s}
-            </text>
-            <rect class="bar" x="64" y="8" width={[68, 56, 48][i]} height="11" rx="5" />
-          </g>
-        ))}
-      </g>
-      <g class="greet">
-        {[132, 118, 92].map((w, i) => (
-          <rect class="bar" x="12" y={i * 19} width={w} height="10" rx="5" />
-        ))}
-      </g>
-      <rect class="head" x="10" y="12" width="136" height="38" rx="8"></rect>
-      <text class="title center" x="78" y="38">
-        勉強会の案内
-      </text>
-      <rect class="bar" x="12" y="230" width="104" height="10" rx="5"></rect>
-    </g>
   </g>
 </svg>
 
@@ -114,8 +91,7 @@ const TRAYS = [
   }
 
   .center,
-  .no,
-  .table text {
+  .no {
     text-anchor: middle;
   }
 
@@ -222,27 +198,6 @@ const TRAYS = [
     fill: var(--color-teal);
   }
 
-  .head {
-    fill: var(--color-teal);
-  }
-
-  .title {
-    font-size: 20px;
-    fill: var(--color-surface);
-  }
-
-  .th {
-    fill: var(--color-teal-bg);
-  }
-
-  .table text {
-    font-size: 16px;
-  }
-
-  .bar {
-    fill: var(--color-code-rule);
-  }
-
   /* ---- 段階 ---- */
   .flow,
   .memo,
@@ -254,22 +209,11 @@ const TRAYS = [
     transform: translate(0, -46px);
   }
 
-  /* できた案内は、あいさつが先で表が後 */
-  .greet {
-    transform: translate(0, 66px);
-  }
-
-  .table {
-    transform: translate(0, 128px);
-  }
-
   :global([data-show='empty']) .p-empty,
   :global([data-show='memo']) .p-answer,
   :global([data-show='three']) .p-answer,
-  :global([data-show='make']) .p-guide,
   :global([data-show='memo']) .flow,
-  :global([data-show='three']) .flow,
-  :global([data-show='make']) .flow {
+  :global([data-show='three']) .flow {
     opacity: 1;
   }
 

@@ -8,7 +8,7 @@ import AskGate from '../scene/AskGate.astro';
 import WhereRoad from '../scene/WhereRoad.astro';
 import FixPage from '../scene/FixPage.astro';
 import PageWindow from '../scene/PageWindow.astro';
-import PassPaper from '../scene/PassPaper.astro';
+import MemoToGuide from '../scene/MemoToGuide.astro';
 import PathBridge from '../scene/PathBridge.astro';
 import PortLine from '../scene/PortLine.astro';
 import PromptBlocks from '../scene/PromptBlocks.astro';
@@ -43,7 +43,7 @@ const SCENES: Record<string, typeof TokenTrain> = {
   '/ai-basics/what-is-token/': TokenTrain,
   '/claude-app/projects/': KeepBox,
   '/claude-app/skills/': SkillShelf,
-  '/claude-app/what-is-claude/': PassPaper,
+  '/claude-app/what-is-claude/': MemoToGuide,
   '/claude-app/connectors/': AskGate,
   '/claude-app/artifacts/': FixPage,
   '/claude-app/where-to-use-claude/': WhereRoad,
@@ -51,6 +51,8 @@ const SCENES: Record<string, typeof TokenTrain> = {
 
 const { page, variant } = Astro.props;
 const Scene = SCENES[Astro.url.pathname];
+// 実物を見せる冒頭。動かないので「動きを止める」を出さず、検証票は1行にして実物を目立たせる
+const still = Scene === MemoToGuide;
 // ニュースは、その週の建物を slot="scene" で渡す
 const hasScene = Scene !== undefined || Astro.slots.has('scene');
 const hasAside = Astro.slots.has('aside');
@@ -72,6 +74,7 @@ const SOURCES_OPEN = 8;
       watermark={page.watermark}
       indexed
       compact
+      still={still}
     >
       <p class="meta" slot="meta">
         {page.stationLabel && <span class="station">{page.stationLabel}</span>}
@@ -101,7 +104,8 @@ const SOURCES_OPEN = 8;
         versions={page.versions}
         aiAssisted={page.aiAssisted}
         historyHref="#history"
-        wide={hasScene}
+        wide={hasScene && !still}
+        slim={still}
       />
     </PageHero>
 

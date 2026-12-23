@@ -1,0 +1,127 @@
+---
+// 「Claude とは」の記事の冒頭：渡した4行のメモと、できた案内の実物を並べ、読むと何が手に入るかを先に見せる。動かない。
+import { Image } from 'astro:assets';
+import guide from '../../assets/screens/artifact-fixed-top.png';
+
+const MEMO = [
+  '1月14日（木）15時から、3階の会議室',
+  '前半は会社のしくみ、後半は質問の時間',
+  '持ち物は筆記用具だけ',
+  '申し込みは1月8日（金）までに総務へ',
+];
+---
+
+<div class="result" data-pagefind-ignore>
+  <div class="memo">
+    <p class="label">渡したもの：4行のメモ</p>
+    <ul>
+      {MEMO.map((line) => (
+        <li>{line}</li>
+      ))}
+    </ul>
+  </div>
+  <p class="by">
+    <span>Claude と仕上げる</span>
+  </p>
+  <div class="guide">
+    <p class="label">できたもの：配れる案内</p>
+    <Image
+      src={guide}
+      alt="できあがった「勉強会のご案内」。日時、場所、持ち物の表と、社員の皆さまへのあいさつが並ぶ。"
+      widths={[435, 870]}
+      sizes="(max-width: 860px) 100vw, 340px"
+      loading="eager"
+    />
+  </div>
+</div>
+
+<style>
+  .result {
+    display: grid;
+    grid-template-columns: minmax(0, 0.74fr) auto minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: center;
+  }
+
+  .label {
+    margin: 0 0 var(--space-2);
+    color: var(--color-on-band-muted);
+    font-size: var(--text-small);
+    font-weight: 700;
+  }
+
+  ul {
+    margin: 0;
+    padding: var(--space-4);
+    border-radius: var(--radius-card);
+    background: var(--color-memo);
+    color: var(--color-memo-text);
+    font-size: 15px;
+    line-height: 1.6;
+    list-style: none;
+    word-break: auto-phrase;
+  }
+
+  li + li {
+    margin-block-start: var(--space-2);
+  }
+
+  /* 右向きの矢印に、だれと仕上げたかを書く */
+  .by {
+    margin: var(--space-6) 0 0;
+    padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
+    background: var(--color-teal);
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%);
+    color: var(--color-on-band);
+    font: 900 14px / 1.4 var(--font-headline);
+  }
+
+  .by span {
+    display: block;
+    inline-size: 4.6em;
+  }
+
+  .guide :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-card);
+    object-fit: cover;
+    object-position: top;
+  }
+
+  @media (max-width: 860px) {
+    .result {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    ul {
+      padding: var(--space-3) var(--space-4);
+      font-size: 14px;
+    }
+
+    li + li {
+      margin-block-start: 0;
+    }
+
+    .label {
+      margin-block-end: var(--space-1);
+    }
+
+    .by {
+      justify-self: center;
+      margin: var(--space-2) 0 0;
+      padding: var(--space-1) var(--space-6) var(--space-3);
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), 50% 100%, 0 calc(100% - 9px));
+    }
+
+    .by span {
+      inline-size: auto;
+    }
+
+    .guide :global(img) {
+      aspect-ratio: 870 / 520;
+    }
+  }
+</style>

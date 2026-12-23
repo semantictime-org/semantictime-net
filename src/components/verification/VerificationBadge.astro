@@ -14,12 +14,14 @@ interface Props {
   historyHref?: string | undefined;
   /** 冒頭に場面のある記事：場面の下に、横長の 1 枚にして置く */
   wide?: boolean;
+  /** 冒頭で実物を見せる記事：帯の上の1行にして、実物を目立たせる */
+  slim?: boolean;
 }
 
-const { record, versions, aiAssisted, historyHref, wide = false } = Astro.props;
+const { record, versions, aiAssisted, historyHref, wide = false, slim = false } = Astro.props;
 ---
 
-<aside class:list={['ticket', { wide }]} aria-label="この記事の検証記録">
+<aside class:list={['ticket', { wide, slim }]} aria-label="この記事の検証記録">
   <div class="head">
     <span>{record.label}</span>
     <StatePill state={record.state} label={record.stateLabel} />
@@ -177,6 +179,58 @@ const { record, versions, aiAssisted, historyHref, wide = false } = Astro.props;
       flex-wrap: wrap;
       gap: 0 var(--space-3);
     }
+  }
+
+  .ticket.slim {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-4);
+    margin-block-start: var(--space-4);
+    padding: var(--space-3) 0 0;
+    border-block-start: 1px solid var(--color-band-rule);
+    border-radius: 0;
+    background: none;
+    color: var(--color-on-band-muted);
+    box-shadow: none;
+  }
+
+  .slim .date {
+    order: -1;
+    margin: 0;
+    color: var(--color-on-band);
+    font-size: 20px;
+  }
+
+  .slim a {
+    color: var(--color-key-on-band);
+  }
+
+  .slim .versions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-3);
+    order: 1;
+    color: var(--color-on-band-faint);
+    line-height: 1.6;
+  }
+
+  .slim .details span {
+    display: none;
+  }
+
+  @media (max-width: 700px) {
+    .slim .versions {
+      display: none;
+    }
+  }
+
+  .slim .upstream,
+  .slim .details,
+  .ticket.slim .ai + p {
+    margin: 0;
+    padding: 0;
+    border: 0;
   }
 
   /* 狭い画面では、日付の大きさは変えずに、余白と改行を詰めて本文を早く見せる。
