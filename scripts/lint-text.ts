@@ -9,8 +9,8 @@ const ARTICLE_FILE = /\.mdx?$/;
 // MDX の import の行は文ではないので、空行に置き換えてから検査する（行番号は変えない）。
 // 並んだ import が1つの段落とみなされ、一文が長すぎると判定されるのを防ぐ
 const IMPORT_LINE = /^import\s.+$/gm;
-// Terminal の中は実際の出力をそのまま写したもの。直せないので、同じく空行にして検査から外す
-const TERMINAL = /^[ \t]*<Terminal\b[\s\S]*?^[ \t]*<\/Terminal>/gm;
+// Terminal と Talk の中は実際の出力をそのまま写したもの。直せないので、同じく空行にして検査から外す
+const TERMINAL = /^[ \t]*<(Terminal|Talk)\b[\s\S]*?^[ \t]*<\/\1>/gm;
 const blankLines = (block: string): string => block.replace(/[^\n]/g, '');
 
 const files = readdirSync(ARTICLES_DIR, { recursive: true, encoding: 'utf8' })

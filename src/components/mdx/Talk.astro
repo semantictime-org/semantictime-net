@@ -1,0 +1,89 @@
+---
+// 実際のやり取り：頼んだ文（右の吹き出し）と、返事をそのまま写したもの。画面の画像が撮れない返事を、文字で見せる。
+// caption に、いつ・どの版で・何を使って動かしたかを書く。名前・パス・モデル名は写さない（DESIGN.md「実物を見せる」）。
+interface Props {
+  prompt?: string;
+  caption: string;
+}
+
+const { prompt, caption } = Astro.props;
+---
+
+<figure class="talk">
+  <div class="window">
+    {prompt && <p class="prompt">{prompt}</p>}
+    <div class="reply">
+      <slot />
+    </div>
+  </div>
+  <figcaption>
+    <span class="real">実際の返事</span>
+    {caption}
+  </figcaption>
+</figure>
+
+<style>
+  .talk {
+    margin: var(--space-6) 0;
+  }
+
+  .window {
+    padding: var(--space-4) var(--space-6);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    box-shadow: 0 12px 32px color-mix(in srgb, var(--color-band) 12%, transparent);
+  }
+
+  .prompt {
+    inline-size: fit-content;
+    max-inline-size: 86%;
+    margin: 0 0 var(--space-4) auto;
+    padding: var(--space-3) var(--space-4);
+    border-radius: 16px 16px 4px;
+    background: var(--color-surface-soft);
+    line-height: 1.7;
+  }
+
+  .reply {
+    font-size: 16px;
+    line-height: 1.8;
+  }
+
+  .reply > :global(*) {
+    margin-block: 0 var(--space-3);
+  }
+
+  .reply > :global(:last-child) {
+    margin-block-end: 0;
+  }
+
+  .reply :global(strong) {
+    background: none;
+  }
+
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-block-start: var(--space-2);
+    color: var(--color-ink-muted);
+    font-size: var(--text-small);
+    line-height: 1.6;
+  }
+
+  .real {
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-pill);
+    background: var(--color-deco);
+    color: var(--color-on-band);
+    font-weight: 700;
+  }
+
+  @media (max-width: 700px) {
+    .window {
+      padding: var(--space-4);
+    }
+  }
+</style>

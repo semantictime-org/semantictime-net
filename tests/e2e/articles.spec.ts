@@ -516,7 +516,7 @@ test('理解の確かめ（Quiz）：押すと理由が開き、全部答える�
   await expect(quiz.getByRole('status')).toContainText('2問中 1問');
 });
 
-test('読み進める記事（Story）：1列に並べ、図は画面に入ってから次の段階へ変わる', async ({
+test('読み進める記事（Story）：1列に並べ、本文の場面は勝手に動き、ボタンで止まる', async ({
   page,
 }) => {
   for (const width of [1280, 390]) {
@@ -525,16 +525,21 @@ test('読み進める記事（Story）：1列に並べ、図は画面に入っ�
     for (const text of ['手元に入れる。', 'を1枚だけ渡す。', '自分の仕事で頼む。']) {
       await expect(page.locator('.story').getByText(text)).toBeVisible();
     }
-    const scenes = page.locator('[data-scene]');
-    const second = scenes.nth(1);
-    await expect(scenes.first()).toHaveAttribute('data-show', 'empty');
+    const scene = page.locator('.story [data-scenes]');
     const [text, figure] = [
       await page.locator('.story > p').first().boundingBox(),
-      await second.boundingBox(),
+      await scene.boundingBox(),
     ];
     expect(figure?.x).toBe(text?.x);
-    await second.evaluate((el) => el.scrollIntoView({ block: 'center' }));
-    await expect(second).toHaveAttribute('data-show', 'memo');
+    await scene.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    const shape = () => scene.locator('[data-errand]').first().getAttribute('transform');
+    const before = await shape();
+    await expect.poll(shape).not.toBe(before);
+    await scene.getByRole('button', { name: '動きを止める' }).click();
+    await page.waitForTimeout(100);
+    const stopped = await shape();
+    await page.waitForTimeout(400);
+    expect(await shape()).toBe(stopped);
   }
 });
 

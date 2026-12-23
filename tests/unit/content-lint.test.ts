@@ -82,7 +82,7 @@ describe('.md 版で扱えない JSX（T151）', () => {
 
   test('読み進める記事の部品（Story・Scene・Trouble・Ask）も通る', () => {
     const body =
-      '<Story picture="a">\n<Scene show="b" say="c" />\n</Story>\n<Trouble>\n<Ask q="d">\n</Ask>\n</Trouble>';
+      '<Story picture="a">\n<Scene town="b" say="c" />\n</Story>\n<Trouble>\n<Ask q="d">\n</Ask>\n</Trouble>';
     expect(rules(body)).not.toContain('unsupported-jsx');
   });
 
@@ -152,6 +152,10 @@ describe('段落の長さ（T318）', () => {
         ].join('\n'),
       ),
     ).toEqual([]);
+  });
+
+  test('Talk の中（実際の返事の写し）は数えない', () => {
+    expect(rules('<Talk caption="c">\n\n一つ目。二つ目。三つ目。四つ目。\n\n</Talk>')).toEqual([]);
   });
 
   test('空行で分かれた段落は別々に数える', () => {

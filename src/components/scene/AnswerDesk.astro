@@ -1,0 +1,138 @@
+---
+// 「Claude とは」の場面。3つの材料が1つずつ Claude に届くたび、答えの紙の空いていた所が埋まる。
+import { ANSWER, answerAt, heroView as v, SOURCES } from '../../lib/hero-scenes';
+import HeroStage from './HeroStage.astro';
+
+const still = answerAt(ANSWER.still);
+const base = v.box(6, 14, 0, 176, 66, 8);
+const sources = SOURCES.map((text, i) => ({
+  text,
+  z: 8 + i * 44,
+  box: v.box(14, 20, 8 + i * 44, 160, 56, 42),
+}));
+const claude = v.box(262, 14, 0, 108, 60, 88);
+const [PX, PY, PW, PH] = [448, 50, 158, 128];
+const paper = v.box(PX, PY, 6, PW, 9, PH);
+const wire = v.floor(182, 46, PX - 182, 8, 2);
+// 答えの 3 か所：文章の形、会社のこと（日時と場所の表）、新しいこと（出典つき）
+const AREAS = ['M14 22h92M14 38h130', 'M14 54h130v30h-130zM56 54v30M14 69h130', 'M14 102h84'];
+---
+
+<HeroStage name="answer-desk">
+  <path class="wire" d={wire} />
+  <g class="tone-dim">
+    <path class="side" d={base.side} />
+    <path class="top" d={base.top} />
+    <path class="front" d={base.front} />
+  </g>
+  {sources.map((s, i) => (
+    <g class={['tone-paper', 'tone-lamp', 'tone-blue'][i]} data-source>
+      <path class="side" d={s.box.side} />
+      <path class="top" d={s.box.top} />
+      <path class="front" d={s.box.front} />
+      <text transform={v.onFront(94, 76, s.z + 21)} font-size="25" dy="9">
+        {s.text}
+      </text>
+    </g>
+  ))}
+  <g class="tone-paper">
+    <path class="side" d={paper.side} />
+    <path class="top" d={paper.top} />
+    <path class="front" d={paper.front} />
+  </g>
+  <g transform={v.onFront(PX, PY + 9, 6 + PH)}>
+    {AREAS.map((d, i) => (
+      <>
+        <path class="blank" d={d} />
+        <path class={`told told-${i}`} d={d} opacity={still.parts[i]?.told} data-told />
+      </>
+    ))}
+  </g>
+  <circle class="pulse" r="7" opacity="0" data-pulse />
+  <g class="tone-teal">
+    <path class="side" d={claude.side} />
+    <path class="top" d={claude.top} />
+    <path class="front" d={claude.front} />
+    <text transform={v.onFront(316, 74, 44)} font-size="27" dy="9">
+      Claude
+    </text>
+  </g>
+  <Fragment slot="say">
+    <span>
+      材料{' '}
+      <b class="key" data-count>
+        {still.count}
+      </b>
+    </span>
+    <span>
+      答えの空いた所 <b data-left>{SOURCES.length - still.count}</b>
+    </span>
+  </Fragment>
+</HeroStage>
+
+<script>
+  import { ANSWER, answerAt, heroView as v, SOURCES } from '../../lib/hero-scenes';
+  import { play } from './play';
+
+  for (const root of document.querySelectorAll('[data-hero-scene="answer-desk"]')) {
+    const [sources, told] = ['source', 'told'].map((n) => [
+      ...root.querySelectorAll(`[data-${n}]`),
+    ]);
+    const [pulse, count, left] = ['pulse', 'count', 'left'].map((n) =>
+      root.querySelector(`[data-${n}]`),
+    );
+    play(root, ANSWER.period, (t) => {
+      const now = answerAt(t);
+      now.parts.forEach((p, i) => {
+        sources?.[i]?.classList.toggle('tone-dim', !p.given);
+        told?.[i]?.setAttribute('opacity', p.told.toFixed(3));
+      });
+      const [x, y] = v.at(182 + 266 * now.pulse, 50, 4);
+      pulse?.setAttribute('cx', x.toFixed(1));
+      pulse?.setAttribute('cy', y.toFixed(1));
+      pulse?.setAttribute('opacity', now.pulse > 0 && now.pulse < 1 ? '1' : '0');
+      if (count) count.textContent = String(now.count);
+      if (left) left.textContent = String(SOURCES.length - now.count);
+    });
+  }
+</script>
+
+<style>
+  /* まだ渡していない材料は暗くする */
+  .tone-dim text {
+    fill: var(--color-on-band-muted);
+  }
+
+  .wire {
+    fill: var(--color-key-on-band);
+    opacity: 0.6;
+  }
+
+  .blank,
+  .told {
+    fill: none;
+    stroke-width: 6;
+  }
+
+  .blank {
+    stroke: var(--color-on-band-faint);
+    stroke-width: 3;
+    stroke-dasharray: 5 6;
+  }
+
+  .told-0 {
+    stroke: var(--color-band);
+  }
+
+  .told-1 {
+    stroke: var(--color-orange);
+  }
+
+  .told-2 {
+    stroke: var(--color-key);
+  }
+
+  .pulse {
+    fill: var(--color-town-lamp);
+  }
+</style>

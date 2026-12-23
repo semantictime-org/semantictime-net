@@ -333,3 +333,23 @@ export const whereAt = (t: number) => {
   const from = (lit + n - 1) % n;
   return { lit, x: WHERE.left + WHERE.step * (from + (lit - from) * k), there: k === 1 };
 };
+
+// ---- Claude とは：材料が 1 つ届くたびに、答えの空いていた所が 1 つ埋まる ----
+export const SOURCES = ['知っている', 'メモ', '調べる'] as const;
+export const ANSWER = { each: 2.4, period: 10.4, still: 8 } as const;
+
+export const answerAt = (t: number) => {
+  const back = smooth(ANSWER.period - 1, ANSWER.period - 0.2, t);
+  const runs = SOURCES.map((_, i) => smooth(0.8, 1.9, t - i * ANSWER.each));
+  const parts = SOURCES.map((_, i) => ({
+    /** 材料を渡したか。渡す前は暗い */
+    given: t - i * ANSWER.each >= 0.5 && back < 1,
+    told: smooth(1.9, 2.3, t - i * ANSWER.each) * (1 - back),
+  }));
+  return {
+    parts,
+    /** 材料から答えへ走る光の位置（0：材料、1：答え） */
+    pulse: runs.find((r) => r > 0 && r < 1) ?? 0,
+    count: parts.filter((p) => p.told > 0.5).length,
+  };
+};

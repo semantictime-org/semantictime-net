@@ -579,7 +579,7 @@ const placeGo = (): string =>
   at('folder', 226, 28, 32, 'icon ink') +
   text(242, 88, 20, '仕事の場所') +
   rect(196, 106, 92, 34, 'orange-fill') +
-  text(242, 130, 19, 'ここで', 'on-color');
+  text(242, 130, 19, 'ここで');
 
 /** 仕事の置き場所で、開く所が決まる */
 const placePick = (): string =>

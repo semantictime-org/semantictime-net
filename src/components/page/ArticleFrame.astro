@@ -4,24 +4,19 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArticleNext from '../article/ArticleNext.astro';
 import RouteStrip from '../article/RouteStrip.astro';
-import AskGate from '../scene/AskGate.astro';
-import WhereRoad from '../scene/WhereRoad.astro';
-import FixPage from '../scene/FixPage.astro';
 import PageWindow from '../scene/PageWindow.astro';
-import MemoToGuide from '../scene/MemoToGuide.astro';
 import PathBridge from '../scene/PathBridge.astro';
 import PortLine from '../scene/PortLine.astro';
-import PromptBlocks from '../scene/PromptBlocks.astro';
 import ReadBoard from '../scene/ReadBoard.astro';
 import RoamRobot from '../scene/RoamRobot.astro';
 import TidyGate from '../scene/TidyGate.astro';
+import Result from '../scene/Result.astro';
 import TokenTrain from '../scene/TokenTrain.astro';
-import KeepBox from '../scene/KeepBox.astro';
-import SkillShelf from '../scene/SkillShelf.astro';
 import StatusBanner from '../status/StatusBanner.astro';
 import VerificationBadge from '../verification/VerificationBadge.astro';
 import PageHero from './PageHero.astro';
 import type { ArticlePage } from '../../lib/article-page';
+import { RESULTS } from '../../lib/results';
 import { levelOfLabel, sourceParts } from '../../lib/article-view';
 import '../../styles/prism.css';
 
@@ -33,7 +28,6 @@ interface Props {
 
 // 記事の冒頭に置く、その題材だけの場面。場面のない記事は、検証票だけを右に置く
 const SCENES: Record<string, typeof TokenTrain> = {
-  '/claude-app/claude-101-prompts/': PromptBlocks,
   '/claude-code/claude-md/': ReadBoard,
   '/claude-code/hooks-format/': TidyGate,
   '/claude-code/install-and-first-task/': PathBridge,
@@ -41,18 +35,12 @@ const SCENES: Record<string, typeof TokenTrain> = {
   '/ai-basics/what-is-agent/': RoamRobot,
   '/ai-basics/what-is-context-window/': PageWindow,
   '/ai-basics/what-is-token/': TokenTrain,
-  '/claude-app/projects/': KeepBox,
-  '/claude-app/skills/': SkillShelf,
-  '/claude-app/what-is-claude/': MemoToGuide,
-  '/claude-app/connectors/': AskGate,
-  '/claude-app/artifacts/': FixPage,
-  '/claude-app/where-to-use-claude/': WhereRoad,
 };
 
 const { page, variant } = Astro.props;
-const Scene = SCENES[Astro.url.pathname];
-// 実物を見せる冒頭。動かないので「動きを止める」を出さず、検証票は1行にして実物を目立たせる
-const still = Scene === MemoToGuide;
+// 実物を見せる冒頭（src/lib/results.ts）。動かないので「動きを止める」を出さず、検証票は1行にして実物を目立たせる
+const still = Astro.url.pathname in RESULTS;
+const Scene = still ? Result : SCENES[Astro.url.pathname];
 // ニュースは、その週の建物を slot="scene" で渡す
 const hasScene = Scene !== undefined || Astro.slots.has('scene');
 const hasAside = Astro.slots.has('aside');
