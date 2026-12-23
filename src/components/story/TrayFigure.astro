@@ -1,0 +1,387 @@
+---
+// 答えの材料の絵。3つの皿 → Claude → 紙。親の data-show（empty・memo・three・make・fix・you）で段階が変わる。
+const TRAYS = [
+  { name: '知っていること', items: '書き方・一般的な用語' },
+  { name: 'あなたが渡すもの', items: '' },
+  { name: '調べてくるもの', items: '今の料金・最近の変更' },
+];
+---
+
+<svg viewBox="0 0 560 312" role="presentation">
+  <g class="lines">
+    <path d="M226 52h22v104h28M226 156h50M226 260h22V156"></path>
+    <path d="M366 156h36"></path>
+  </g>
+  <g class="flow">
+    <path d="M226 52h22v104h28M366 156h36"></path>
+    <path class="mine" d="M226 156h50M366 156h36"></path>
+    <path d="M226 260h22V156h28"></path>
+  </g>
+  {TRAYS.map((t, i) => (
+    <g class={`tray t${i + 1}`} transform={`translate(2 ${8 + i * 104})`}>
+      <rect class="box" width="224" height="88" rx="12" />
+      <circle cx="25" cy="27" r="14" />
+      <text class="no" x="25" y="34">
+        {i + 1}
+      </text>
+      <text class="name" x="47" y="34">
+        {t.name}
+      </text>
+      {t.items && (
+        <text class="items" x="14" y="69">
+          {t.items}
+        </text>
+      )}
+    </g>
+  ))}
+  <g transform="translate(16 158)">
+    <g class="none">
+      <rect class="gap" width="196" height="34" rx="8"></rect>
+      <text class="items center" x="98" y="24">
+        まだ空っぽ
+      </text>
+    </g>
+    <g class="memo">
+      <rect width="196" height="34" rx="8"></rect>
+      <text class="center for-study" x="98" y="24">
+        勉強会のメモ
+      </text>
+      <text class="center for-you" x="98" y="24">
+        あなたの仕事のメモ
+      </text>
+    </g>
+  </g>
+  <g class="claude">
+    <rect x="276" y="120" width="90" height="72" rx="16"></rect>
+    <text class="center" x="321" y="164">
+      Claude
+    </text>
+  </g>
+  <g transform="translate(402 24)">
+    <rect class="paper" width="156" height="264" rx="12"></rect>
+    <g class="p p-empty">
+      <text class="center" x="78" y="124">
+        わかりません
+      </text>
+      <text class="center q" x="78" y="180">
+        ？
+      </text>
+    </g>
+    <g class="p p-answer">
+      <text class="center" x="78" y="104">
+        1月14日（木）
+      </text>
+      <text class="center" x="78" y="140">
+        15時から
+      </text>
+      <text class="center" x="78" y="176">
+        3階の会議室
+      </text>
+    </g>
+    <g class="p p-guide">
+      <g class="table">
+        {['日時', '場所', '持ち物'].map((s, i) => (
+          <g transform={`translate(12 ${i * 32})`}>
+            <rect class="th" width="56" height="27" rx="5" />
+            <text x="28" y="20">
+              {s}
+            </text>
+            <rect class="bar" x="64" y="8" width={[68, 56, 48][i]} height="11" rx="5" />
+          </g>
+        ))}
+      </g>
+      <g class="greet">
+        {[132, 118, 92].map((w, i) => (
+          <rect class="bar" x="12" y={i * 19} width={w} height="10" rx="5" />
+        ))}
+      </g>
+      <rect class="head" x="10" y="12" width="136" height="38" rx="8"></rect>
+      <text class="title center" x="78" y="38">
+        勉強会の案内
+      </text>
+      <rect class="bar late" x="12" y="230" width="104" height="10" rx="5"></rect>
+    </g>
+    <g class="p p-you">
+      <text class="center" x="78" y="124">
+        最初の
+      </text>
+      <text class="center" x="78" y="160">
+        1枚
+      </text>
+    </g>
+    <g class="fixes">
+      {[
+        [0, 76, 1],
+        [0, 208, 2],
+        [148, 76, 3],
+      ].map(([x, y, n]) => (
+        <g transform={`translate(${x} ${y})`}>
+          <circle r="16" />
+          <text class="center" y="7">
+            {n}
+          </text>
+        </g>
+      ))}
+    </g>
+  </g>
+</svg>
+
+<style>
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    font-family: var(--font-body);
+    font-size: 20px;
+    font-weight: 700;
+    fill: var(--color-ink);
+  }
+
+  .center,
+  .no,
+  .table text {
+    text-anchor: middle;
+  }
+
+  g,
+  rect,
+  circle {
+    transition:
+      opacity 500ms,
+      fill 500ms,
+      stroke 500ms,
+      transform 700ms var(--ease-out-expo);
+  }
+
+  .box {
+    fill: var(--color-surface);
+    stroke: var(--color-code-rule);
+    stroke-width: 3;
+  }
+
+  .tray circle {
+    fill: var(--color-ink);
+  }
+
+  .no {
+    font-size: 18px;
+    fill: var(--color-surface);
+  }
+
+  .items {
+    font-size: 19px;
+    font-weight: 500;
+    fill: var(--color-ink-muted);
+  }
+
+  .gap {
+    fill: none;
+    stroke: var(--color-rose);
+    stroke-width: 2.5;
+    stroke-dasharray: 8 6;
+  }
+
+  .none .items {
+    fill: var(--color-rose);
+  }
+
+  .memo rect {
+    fill: var(--color-memo);
+  }
+
+  .memo text {
+    fill: var(--color-memo-text);
+  }
+
+  .claude rect {
+    fill: var(--color-teal);
+  }
+
+  .claude text {
+    font-size: 22px;
+    fill: var(--color-surface);
+  }
+
+  .lines path,
+  .flow path {
+    fill: none;
+    stroke: var(--color-code-rule);
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .flow path {
+    stroke: var(--color-teal);
+    stroke-dasharray: 2 16;
+    animation: flow 900ms linear infinite;
+  }
+
+  .flow .mine {
+    stroke: var(--color-memo-line);
+  }
+
+  @keyframes flow {
+    to {
+      stroke-dashoffset: -18;
+    }
+  }
+
+  .paper {
+    fill: var(--color-surface);
+    stroke: var(--color-code-rule);
+    stroke-width: 3;
+  }
+
+  .p-empty text {
+    fill: var(--color-ink-muted);
+  }
+
+  .p-empty .q {
+    font-size: 44px;
+  }
+
+  .p-answer text,
+  .p-you text {
+    font-size: 19px;
+    fill: var(--color-teal);
+  }
+
+  .p-you text {
+    font-size: 26px;
+  }
+
+  .head {
+    fill: var(--color-teal);
+  }
+
+  .title {
+    font-size: 20px;
+    fill: var(--color-surface);
+  }
+
+  .th {
+    fill: var(--color-teal-bg);
+  }
+
+  .table text {
+    font-size: 16px;
+  }
+
+  .bar {
+    fill: var(--color-code-rule);
+  }
+
+  .fixes circle {
+    fill: var(--color-orange);
+  }
+
+  .fixes text {
+    font-size: 20px;
+    fill: var(--color-surface);
+  }
+
+  /* ---- 段階 ---- */
+  .flow,
+  .memo,
+  .p,
+  .fixes,
+  .for-you {
+    opacity: 0;
+  }
+
+  .memo {
+    transform: translate(0, -46px);
+  }
+
+  /* 直す前は、あいさつが先で表が後 */
+  .greet {
+    transform: translate(0, 66px);
+  }
+
+  .table {
+    transform: translate(0, 128px);
+  }
+
+  :global([data-show='empty']) .p-empty,
+  :global([data-show='memo']) .p-answer,
+  :global([data-show='three']) .p-answer,
+  :global([data-show='make']) .p-guide,
+  :global([data-show='fix']) .p-guide,
+  :global([data-show='you']) .p-you,
+  :global([data-show='memo']) .flow,
+  :global([data-show='three']) .flow,
+  :global([data-show='make']) .flow,
+  :global([data-show='fix']) .fixes,
+  :global([data-show='you']) .for-you {
+    opacity: 1;
+  }
+
+  :global([data-show]:not([data-show='empty'])) .memo {
+    opacity: 1;
+    transform: none;
+  }
+
+  :global([data-show]:not([data-show='empty'])) .none,
+  :global([data-show='you']) .for-study {
+    opacity: 0;
+  }
+
+  :global([data-show='empty']) .t2 .box {
+    stroke: var(--color-rose);
+    fill: var(--color-rose-bg);
+  }
+
+  :global([data-show='memo']) .t2 .box,
+  :global([data-show='you']) .t2 .box {
+    stroke: var(--color-memo-line);
+    fill: var(--color-orange-bg);
+  }
+
+  :global([data-show='three']) .box {
+    stroke: var(--color-teal);
+  }
+
+  :global([data-show]:not([data-show='empty'], [data-show='you'])) .paper {
+    stroke: var(--color-teal);
+  }
+
+  :global([data-show='you']) .paper {
+    stroke: var(--color-teal);
+    stroke-dasharray: 10 8;
+  }
+
+  /* 紙の話をしている間は、材料の皿を引っ込める */
+  :global([data-show='fix']) .tray {
+    opacity: 0.45;
+  }
+
+  :global([data-show='fix']) .table {
+    transform: translate(0, 66px);
+  }
+
+  :global([data-show='fix']) .greet {
+    transform: translate(0, 172px);
+  }
+
+  .late {
+    transition: opacity 500ms;
+  }
+
+  :global([data-show='fix']) .late {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    g,
+    rect,
+    circle {
+      transition: none;
+    }
+
+    .flow path {
+      animation: none;
+    }
+  }
+</style>

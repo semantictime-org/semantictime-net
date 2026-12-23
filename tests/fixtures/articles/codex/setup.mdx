@@ -17,6 +17,39 @@ owner: shizukukai
 aiAssisted: draft-and-edit
 ---
 
+import Ask from '../../../../src/components/mdx/Ask.astro';
+import Step from '../../../../src/components/mdx/Step.astro';
+import Story from '../../../../src/components/mdx/Story.astro';
+import Trouble from '../../../../src/components/mdx/Trouble.astro';
+
+<Story picture="token-cut">
+<Step show="empty" say="まだ何も渡していない">
+
 ## 入れる
 
 手元に入れる。
+
+</Step>
+<Step show="memo" say="メモを渡した">
+
+## メモを渡す
+
+**メモ**を1枚だけ渡す。
+
+</Step>
+<Step show="you" say="自分の番">
+
+## 自分で頼む
+
+自分の仕事で頼む。
+
+</Step>
+</Story>
+
+<Trouble>
+<Ask q="無料で使えますか">
+
+使えます。
+
+</Ask>
+</Trouble>

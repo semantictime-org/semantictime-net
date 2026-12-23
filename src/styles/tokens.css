@@ -44,6 +44,11 @@
   --color-purple: #7a3fc8;
   --color-purple-on-band: #c3a4ff;
   --color-purple-bg: #f3ecfd;
+  /* 文章の印（太字の下線）と、読み進める図の「渡すメモ」の札 */
+  --color-marker: #ffe2ae;
+  --color-memo: #ffd48a;
+  --color-memo-text: #6b3600;
+  --color-memo-line: #e08600;
   --color-rose: #c2255c;
   --color-rose-on-band: #ff86ab;
   --color-rose-bg: #fdecf1;

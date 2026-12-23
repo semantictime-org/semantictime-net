@@ -1,0 +1,60 @@
+---
+interface Props {
+  q: string;
+}
+---
+
+<details class="ask">
+  <summary>{Astro.props.q}</summary>
+  <div class="answer">
+    <slot />
+  </div>
+</details>
+
+<style>
+  .ask {
+    border-block-start: 1px solid var(--color-rule);
+  }
+
+  .ask:last-child {
+    border-block-end: 1px solid var(--color-rule);
+  }
+
+  summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-4);
+    min-block-size: 56px;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::after {
+    color: var(--color-key);
+    font-size: 24px;
+    content: '＋';
+  }
+
+  .ask[open] summary::after {
+    content: '−';
+  }
+
+  summary:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+
+  .answer {
+    padding-block-end: var(--space-6);
+  }
+
+  .answer :global(p) {
+    margin: 0;
+  }
+</style>

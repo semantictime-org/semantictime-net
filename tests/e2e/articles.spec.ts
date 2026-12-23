@@ -6,6 +6,7 @@ const TEMPLATES = [
   '/claude-code/hooks-format/',
   '/claude-code/settings-reference/',
   '/claude-app/plans-compare/',
+  '/codex/setup/',
   '/news/week-46/',
   '/news/',
   '/claude-code/',
@@ -513,4 +514,32 @@ test('理解の確かめ（Quiz）：押すと理由が開き、全部答える�
   await second.getByRole('button', { name: 'いいえ' }).click();
   await expect(second).toContainText('ちがいます');
   await expect(quiz.getByRole('status')).toContainText('2問中 1問');
+});
+
+test('読み進める記事（Story）：本文は全部の節が見え、読む所に合わせて図が変わる', async ({
+  page,
+}) => {
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/codex/setup/');
+    const stage = page.locator('[data-stage]');
+    await expect(stage).toHaveAttribute('data-show', 'empty');
+    await expect(stage).toContainText('まだ何も渡していない');
+    for (const text of ['手元に入れる。', 'を1枚だけ渡す。', '自分の仕事で頼む。']) {
+      await expect(page.locator('.story').getByText(text)).toBeVisible();
+    }
+    await page
+      .getByRole('heading', { name: '自分で頼む' })
+      .evaluate((el) => scrollTo(0, scrollY + el.getBoundingClientRect().top - 280));
+    await expect(stage).toHaveAttribute('data-show', 'you');
+    await expect(stage).toContainText('自分の番');
+  }
+});
+
+test('気になったときに開く（Trouble）：押すと答えが開く', async ({ page }) => {
+  await page.goto('/codex/setup/');
+  const answer = page.getByText('使えます。', { exact: true });
+  await expect(answer).toBeHidden();
+  await page.getByText('無料で使えますか').click();
+  await expect(answer).toBeVisible();
 });
