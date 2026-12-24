@@ -158,6 +158,16 @@ describe('段落の長さ（T318）', () => {
     expect(rules('<Talk caption="c">\n\n一つ目。二つ目。三つ目。四つ目。\n\n</Talk>')).toEqual([]);
   });
 
+  test('画面と返事の説明に、撮った日や版を書かない', () => {
+    expect(rules('<Screen name="a" caption="2026-12-23、ウェブ版で撮影" alt="b" />')).toEqual([
+      'dated-caption',
+    ]);
+    expect(rules('<Talk caption="Claude Code 2.1.356 の返事">\n\n文。\n\n</Talk>')).toEqual([
+      'dated-caption',
+    ]);
+    expect(rules('<Screen name="a" caption="何も渡さずに聞いたとき" alt="b" />')).toEqual([]);
+  });
+
   test('空行で分かれた段落は別々に数える', () => {
     expect(rules('一つ目。二つ目。三つ目。\n\n四つ目。五つ目。六つ目。')).toEqual([]);
   });

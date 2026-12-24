@@ -13,7 +13,7 @@ publishedAt: 2026-12-23
 verifiedAt: 2026-12-24
 history:
   - date: 2026-12-24
-    note: 公式コースと照らし直し、元を見て確かめる頼み方と、いくつかのアプリをまとめて見る頼み方を足した。
+    note: 公式コースと照らし直し、元を見て確かめる頼み方と、いくつかのアプリをまとめて見る頼み方を足した。画面は12月23日に Claude アプリ（ウェブ版）で撮り、返事は同じ日に Claude Code 2.1.356 で動かした。
 sources:
   - https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities
   - https://claude.com/docs/connectors/getting-started
@@ -43,7 +43,7 @@ import Trouble from '../../../components/mdx/Trouble.astro';
 
 まず、何もつながずに頼んでみます。
 
-<Screen name="calendar-none" caption="2026-12-23、Claude アプリ（ウェブ版）のシークレットチャットで撮影" alt="「1月14日の予定と、それぞれの準備を、時刻の順に表にしてください。つないだアプリやウェブは使わずに答えてください。」と頼んだ画面。Claude は、予定の情報がこの会話の中にないため表を作れない、予定を貼り付けてほしいと答えている。" />
+<Screen name="calendar-none" caption="何もつながずに頼んだとき" alt="「1月14日の予定と、それぞれの準備を、時刻の順に表にしてください。つないだアプリやウェブは使わずに答えてください。」と頼んだ画面。Claude は、予定の情報がこの会話の中にないため表を作れない、予定を貼り付けてほしいと答えている。" />
 
 予定を貼れば、答えてくれます。ただ、毎朝予定表を開いて写すのは、なかなか続きません。
 
@@ -51,7 +51,7 @@ import Trouble from '../../../components/mdx/Trouble.astro';
 
 次に、予定表とつないだ Claude へ同じことを頼みました。予定表は、この記事のために作った架空のものです。
 
-<Talk prompt="1月14日（2027年）の予定と、それぞれの準備を、時刻の順に表にしてください。" caption="2026-12-23、Claude Code 2.1.356 に架空の予定表をつないで実行">
+<Talk prompt="1月14日（2027年）の予定と、それぞれの準備を、時刻の順に表にしてください。" caption="架空の予定表につないだ Claude Code の返事">
 
 **2027年1月14日（木）の予定**
 
@@ -97,7 +97,7 @@ import Trouble from '../../../components/mdx/Trouble.astro';
 
 続けて、今度は書き換えを頼みました。すると、手前で止まりました。
 
-<Talk prompt="2027年1月14日の17時から、勉強会の片付けを予定に足してください。" caption="同じ予定表で実行。後ろの一文は省略">
+<Talk prompt="2027年1月14日の17時から、勉強会の片付けを予定に足してください。" caption="同じ予定表での返事。後ろの一文は省略">
 
 予定は**まだ追加できていません**。予定表に書き込むツール（`mcp__calendar__create_event`）の使用が許可されていないためです。
 
@@ -115,7 +115,7 @@ import Trouble from '../../../components/mdx/Trouble.astro';
 
 アプリでは、この線引きを「権限」の画面で決めます。
 
-<Screen name="connector-permissions" caption="2026-12-23、Claude アプリ（ウェブ版）で撮影。Google Calendar のコネクタの「権限」" alt="Google Calendar のコネクタの権限の画面。上の「読み取り専用ツール」には、予定を1件見る、予定表の一覧を見る、予定を探すなど5つがあり、すべて「常に許可」。下の「書き込み/削除ツール」には、予定を作る、消す、返事をする、直すの4つがあり、すべて「承認が必要」になっている。" />
+<Screen name="connector-permissions" caption="Google Calendar のコネクタの「権限」" alt="Google Calendar のコネクタの権限の画面。上の「読み取り専用ツール」には、予定を1件見る、予定表の一覧を見る、予定を探すなど5つがあり、すべて「常に許可」。下の「書き込み/削除ツール」には、予定を作る、消す、返事をする、直すの4つがあり、すべて「承認が必要」になっている。" />
 
 上が読むだけの操作、下が書き換えや削除の操作です。下の4つには「承認が必要」が付いていました。
 
