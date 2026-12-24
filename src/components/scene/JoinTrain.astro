@@ -1,0 +1,111 @@
+---
+// 「1行の頼みで、仕事を最後まで進める」の場面。予定表・資料・手順がつながってから走り、着いた先で案内ができる。
+import { JOIN, JOINED, joinAt, heroView as v } from '../../lib/hero-scenes';
+import HeroStage from './HeroStage.astro';
+
+const still = joinAt(JOIN.still);
+const D = 40;
+const H = 46;
+const rail = (y: number) => v.floor(-60, y, 566, 3);
+const engine = v.box(286, 0, 6, 128, D, H);
+const cars = JOINED.map((name, i) => {
+  const x = 194 - i * 92;
+  return { name, x, box: v.box(x, 0, 6, 84, D, H), link: v.box(x + 84, 16, 14, 8, 8, 6) };
+});
+const sheet = v.box(512, 0, 0, 104, 40, 104);
+const LINES = [30, 48, 66];
+---
+
+<HeroStage name="join-train">
+  <path class="rail" d={rail(8) + rail(D - 11)} />
+  <g class="tone-paper">
+    <path class="side" d={sheet.side} />
+    <path class="top" d={sheet.top} />
+    <path class="front" d={sheet.front} />
+  </g>
+  <g class="tone-lamp" opacity={still.made * still.opacity} data-made>
+    <path class="side" d={sheet.side} />
+    <path class="top" d={sheet.top} />
+    <path class="front" d={sheet.front} />
+    <g transform={v.onFront(512, 40, 104)}>
+      {LINES.map((y, i) => (
+        <rect class="line" x="16" y={y + 14} width={72 - i * 12} height="8" rx="2" />
+      ))}
+    </g>
+  </g>
+  <text transform={v.onFront(564, 40, 82)} font-size="26" dy="9">
+    案内
+  </text>
+  <g transform={v.shift(still.x, 0)} opacity={still.opacity} data-train>
+    {/* 左の側面が見えるので、右のものから描く */}
+    <g class="tone-orange">
+      <path class="side" d={engine.side} />
+      <path class="top" d={engine.top} />
+      <path class="front" d={engine.front} />
+      <text transform={v.onFront(350, D, 6 + H / 2)} font-size="23" dy="8">
+        1行の頼み
+      </text>
+    </g>
+    {cars.map((c, i) => (
+      <g
+        class="tone-teal"
+        transform={v.shift(0, JOIN.away * (1 - (still.cars[i] ?? 0)))}
+        data-car={i}
+      >
+        <path class="side" d={c.box.side} />
+        <path class="top" d={c.box.top} />
+        <path class="front" d={c.box.front} />
+        <path class="front" d={c.link.front} />
+        <path class="top" d={c.link.top} />
+        <text transform={v.onFront(c.x + 42, D, 6 + H / 2)} font-size="25" dy="9">
+          {c.name}
+        </text>
+      </g>
+    ))}
+  </g>
+  <Fragment slot="say">
+    <span>
+      頼んだ文 <b>1</b>行
+    </span>
+    <span>
+      つないだもの{' '}
+      <b class="key" data-count>
+        {still.count}
+      </b>
+    </span>
+  </Fragment>
+</HeroStage>
+
+<script>
+  import { JOIN, joinAt, heroView as v } from '../../lib/hero-scenes';
+  import { play } from './play';
+
+  for (const root of document.querySelectorAll('[data-hero-scene="join-train"]')) {
+    const cars = [...root.querySelectorAll('[data-car]')];
+    const [train, made, count] = ['train', 'made', 'count'].map((n) =>
+      root.querySelector(`[data-${n}]`),
+    );
+    play(root, JOIN.period, (t) => {
+      const now = joinAt(t);
+      train?.setAttribute('transform', v.shift(now.x, 0));
+      train?.setAttribute('opacity', now.opacity.toFixed(3));
+      made?.setAttribute('opacity', (now.made * now.opacity).toFixed(3));
+      for (const el of cars) {
+        const k = now.cars[Number(el.getAttribute('data-car'))] ?? 0;
+        el.setAttribute('transform', v.shift(0, JOIN.away * (1 - k)));
+      }
+      if (count) count.textContent = String(now.count);
+    });
+  }
+</script>
+
+<style>
+  .rail {
+    fill: var(--color-town-glass-near);
+  }
+
+  .line {
+    fill: var(--color-band);
+    opacity: 0.55;
+  }
+</style>

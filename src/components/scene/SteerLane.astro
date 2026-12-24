@@ -1,0 +1,106 @@
+---
+// 「思った返事と違うとき」の場面。4つを見直すたびに、返事が行き先の線へ寄り、最後に着く。
+import { CHECKS, STEER, heroView as v, steerAt } from '../../lib/hero-scenes';
+import HeroStage from './HeroStage.astro';
+
+const still = steerAt(STEER.still);
+const W = 116;
+const signs = CHECKS.map((name, i) => {
+  const x = STEER.first - 20 + i * STEER.step;
+  return {
+    name,
+    x,
+    box: v.box(x, -66, 18, W, 10, 40),
+    leg: v.box(x + W / 2 - 5, -62, 0, 10, 4, 18),
+  };
+});
+const lane = v.floor(-20, 4, STEER.goal + 20, 22);
+const goal = v.box(STEER.goal - 6, 2, 0, 100, 34, 8);
+const cart = v.box(0, 0, 8, 76, 30, 40);
+---
+
+<HeroStage name="steer-lane">
+  <path class="lane" d={lane} />
+  <g class="tone-lamp">
+    <path class="side" d={goal.side} />
+    <path class="top" d={goal.top} />
+    <path class="front" d={goal.front} />
+  </g>
+  {signs.map((s, i) => (
+    <>
+      <g class="tone-dim">
+        <path class="side" d={s.leg.side} />
+        <path class="front" d={s.leg.front} />
+      </g>
+      <g class="tone-paper">
+        <path class="side" d={s.box.side} />
+        <path class="top" d={s.box.top} />
+        <path class="front" d={s.box.front} />
+      </g>
+      <g class="tone-blue" opacity={still.checks[i]} data-check>
+        <path class="side" d={s.box.side} />
+        <path class="top" d={s.box.top} />
+        <path class="front" d={s.box.front} />
+      </g>
+      <text transform={v.onFront(s.x + W / 2, -56, 38)} font-size="22" dy="8">
+        {s.name}
+      </text>
+    </>
+  ))}
+  <g transform={v.shift(still.x, still.y)} opacity={still.opacity} data-cart>
+    <g class="tone-orange">
+      <path class="side" d={cart.side} />
+      <path class="top" d={cart.top} />
+      <path class="front" d={cart.front} />
+    </g>
+    <g class="tone-teal" opacity={still.near} data-near>
+      <path class="side" d={cart.side} />
+      <path class="top" d={cart.top} />
+      <path class="front" d={cart.front} />
+    </g>
+    <text transform={v.onFront(38, 30, 28)} font-size="28" dy="10">
+      返事
+    </text>
+  </g>
+  <Fragment slot="say">
+    <span>
+      見直した <b data-seen>{still.count}</b>
+    </span>
+    <span>
+      残るずれ{' '}
+      <b class="key" data-left>
+        {CHECKS.length - still.count}
+      </b>
+    </span>
+  </Fragment>
+</HeroStage>
+
+<script>
+  import { CHECKS, STEER, heroView as v, steerAt } from '../../lib/hero-scenes';
+  import { play } from './play';
+
+  for (const root of document.querySelectorAll('[data-hero-scene="steer-lane"]')) {
+    const checks = [...root.querySelectorAll('[data-check]')];
+    const [cart, near, seen, left] = ['cart', 'near', 'seen', 'left'].map((n) =>
+      root.querySelector(`[data-${n}]`),
+    );
+    play(root, STEER.period, (t) => {
+      const now = steerAt(t);
+      cart?.setAttribute('transform', v.shift(now.x, now.y));
+      cart?.setAttribute('opacity', now.opacity.toFixed(3));
+      near?.setAttribute('opacity', now.near.toFixed(3));
+      now.checks.forEach((c, i) => {
+        checks[i]?.setAttribute('opacity', (c * now.opacity).toFixed(3));
+      });
+      if (seen) seen.textContent = String(now.count);
+      if (left) left.textContent = String(CHECKS.length - now.count);
+    });
+  }
+</script>
+
+<style>
+  .lane {
+    fill: var(--color-town-lamp);
+    opacity: 0.28;
+  }
+</style>

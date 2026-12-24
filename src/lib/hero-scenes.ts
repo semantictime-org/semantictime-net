@@ -353,3 +353,55 @@ export const answerAt = (t: number) => {
     count: parts.filter((p) => p.told > 0.5).length,
   };
 };
+
+// ---- 思った返事と違うとき：4つを見直すたびに、返事が行き先の線へ寄っていく ----
+export const CHECKS = ['決める', '伝える', '確かめる', '引き受ける'] as const;
+export const STEER = {
+  first: 34,
+  step: 126,
+  goal: 510,
+  /** 始めのずれ（行き先の線から手前への距離） */
+  off: 84,
+  each: 1.9,
+  period: 11.4,
+  still: 9.3,
+} as const;
+
+export const steerAt = (t: number) => {
+  const n = CHECKS.length;
+  const arrive = (i: number) => smooth(i * STEER.each + 0.3, i * STEER.each + 1.1, t);
+  const checks = CHECKS.map((_, i) => smooth(i * STEER.each + 1.1, i * STEER.each + 1.7, t));
+  const seen = checks.reduce((a, b) => a + b, 0);
+  const last = STEER.first + STEER.step * (n - 1);
+  const x =
+    STEER.first -
+    60 * (1 - arrive(0)) +
+    STEER.step * CHECKS.slice(1).reduce((a, _, i) => a + arrive(i + 1), 0) +
+    (STEER.goal - last) * smooth(n * STEER.each + 0.3, n * STEER.each + 1.1, t);
+  return {
+    x,
+    /** 行き先の線からのずれ */
+    y: STEER.off * (1 - seen / n),
+    checks,
+    near: seen / n,
+    count: checks.filter((c) => c > 0.5).length,
+    opacity: smooth(0, 0.3, t) * (1 - smooth(STEER.period - 0.8, STEER.period - 0.2, t)),
+  };
+};
+
+// ---- 1行の頼みで最後まで：予定表・資料・手順がつながってから走り、案内になって着く ----
+export const JOINED = ['予定表', '資料', '手順'] as const;
+export const JOIN = { away: -62, drive: 84, period: 10.4, still: 7.8 } as const;
+
+export const joinAt = (t: number) => {
+  const cars = JOINED.map((_, i) => smooth(0.8 + i * 1.4, 1.6 + i * 1.4, t));
+  return {
+    /** つながった度合い（0：脇で待つ、1：列車につながった） */
+    cars,
+    x: JOIN.drive * smooth(5, 6.3, t),
+    /** 着いた先に、案内ができた度合い */
+    made: smooth(6.3, 6.8, t),
+    count: cars.filter((c) => c > 0.95).length,
+    opacity: smooth(0, 0.3, t) * (1 - smooth(JOIN.period - 0.8, JOIN.period - 0.2, t)),
+  };
+};

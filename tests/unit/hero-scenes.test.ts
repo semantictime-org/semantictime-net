@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CHECKS,
+  JOIN,
+  JOINED,
+  joinAt,
+  STEER,
+  steerAt,
   ANSWER,
   answerAt,
   SOURCES,
@@ -201,5 +207,30 @@ describe('answerAt（材料が届くたびに埋まる答え）', () => {
       for (const p of answerAt(t).parts) if (p.told > 0) expect(p.given).toBe(true);
     expect(answerAt(0).count).toBe(0);
     expect(answerAt(ANSWER.still).count).toBe(SOURCES.length);
+  });
+});
+
+describe('steerAt（見直すたびに寄る返事）', () => {
+  it('見直すほどずれが減り、4つ見直してから行き先に着く', () => {
+    const steps = times(STEER.period).map(steerAt);
+    steps.slice(1).forEach((s, i) => {
+      expect(s.y).toBeLessThanOrEqual(steps[i]?.y ?? 0);
+      expect(s.x).toBeGreaterThanOrEqual(steps[i]?.x ?? 0);
+      if (s.x > STEER.first + STEER.step * 3 + 1) expect(s.count).toBe(CHECKS.length);
+    });
+    const end = steerAt(STEER.still);
+    expect(end.x).toBeCloseTo(STEER.goal);
+    expect(end.y).toBeCloseTo(0);
+  });
+});
+
+describe('joinAt（3つがつながる列車）', () => {
+  it('全部つながるまで走らず、着いてから案内ができる', () => {
+    for (const t of times(JOIN.period)) {
+      const now = joinAt(t);
+      if (now.x > 0) expect(now.count).toBe(JOINED.length);
+      if (now.made > 0) expect(now.x).toBeCloseTo(JOIN.drive);
+    }
+    expect(joinAt(0).count).toBe(0);
   });
 });
