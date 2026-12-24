@@ -1,7 +1,7 @@
 ---
 // 実際のアプリの画面（Claude アプリなど）。頼んだ文と返事だけを切り抜いた画像を出す。
 // スマホでは字が読めなくなるので、狭い幅で撮った <name>-narrow.png があれば、700px 以下ではそちらを出す。
-// caption に、いつ・どのアプリで撮ったかを書く。alt には画面の中身を文で書き、.md 版にも残す。
+// caption には、何の画面かと、切り取った所だけを短く書く。撮った日と環境は、記事の history に書く。alt には画面の中身を文で書き、.md 版にも残す。
 // 名前・左の欄・モデル名・メモリーから入った個人の情報を写さない（DESIGN.md「実物を見せる」）。
 import { getImage, Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';

@@ -41,7 +41,12 @@ export interface LintTarget {
 }
 
 export type LintRule =
-  'dangerous-html' | 'broken-link' | 'unsupported-jsx' | 'article-path' | 'long-paragraph';
+  | 'dangerous-html'
+  | 'broken-link'
+  | 'unsupported-jsx'
+  | 'article-path'
+  | 'long-paragraph'
+  | 'dated-caption';
 
 /** 段落の上限（DESIGN.md「書き方」。理由や前後のつながりを書ける長さにし、それを超えたら図や表を考える） */
 export const MAX_PARAGRAPH_SENTENCES = 3;
@@ -164,6 +169,21 @@ const lintParagraphs = (id: string, lines: readonly string[]): readonly LintViol
       message: `段落は ${MAX_PARAGRAPH_SENTENCES} 文・${MAX_PARAGRAPH_CHARS} 字まで（${sentenceCount(p.text)} 文・${[...p.text].length} 字）。図・箇条書き・表にできないか見直す`,
     }));
 
+/** 画面と返事の下の説明に、撮った日や版を書かない（DESIGN.md「読み進める記事」。記録は history に残す） */
+const lintCaptions = (id: string, lines: readonly string[]): readonly LintViolation[] =>
+  lines.flatMap((line, i): readonly LintViolation[] =>
+    /<(Screen|Talk)\b.*\bcaption="[^"]*(\d{4}-\d{2}-\d{2}|\d+\.\d+\.\d+)/.test(line)
+      ? [
+          {
+            id,
+            rule: 'dated-caption',
+            line: i + 1,
+            message: '画面や返事の説明に、日付や版を書かない。history に書く',
+          },
+        ]
+      : [],
+  );
+
 export const lintArticle = (
   target: LintTarget,
   routes: ReadonlySet<string>,
@@ -176,5 +196,10 @@ export const lintArticle = (
     lintLine(target.id, text, index + 1, routes),
   );
   const prose = maskTerminal(maskCode(target.body)).split('\n');
-  return [...pathViolations, ...bodyViolations, ...lintParagraphs(target.id, prose)];
+  return [
+    ...pathViolations,
+    ...bodyViolations,
+    ...lintParagraphs(target.id, prose),
+    ...lintCaptions(target.id, lines),
+  ];
 };

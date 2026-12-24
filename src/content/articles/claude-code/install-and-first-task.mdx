@@ -17,7 +17,7 @@ verifiedWith:
   version: Windows 11 Pro 26300
 history:
   - date: 2026-12-22
-    note: 何も入っていない Windows（Windows Sandbox）で入れ直し、PATH をつなぐ手順を足した。「書き換える前に必ず許可を求められる」という説明は、起動のしかたで変わるため直した。
+    note: 何も入っていない Windows（Windows Sandbox）で入れ直し、PATH をつなぐ手順を足した。「書き換える前に必ず許可を求められる」という説明は、起動のしかたで変わるため直した。最初の頼みの返事は、12月21日に Claude Code 2.1.352 で動かした。
 sources:
   - https://code.claude.com/docs/en/setup
   - https://code.claude.com/docs/en/quickstart
@@ -48,7 +48,7 @@ irm https://claude.ai/install.ps1 | iex
 
 **こう出たら、成功です。**
 
-<Terminal prompt="irm https://claude.ai/install.ps1 | iex" command caption="2026-12-22、何も入っていない Windows 11（Windows Sandbox）で実行。26秒で終わりました。要る所だけを抜き出し、ユーザー名は you に置き換えています">
+<Terminal prompt="irm https://claude.ai/install.ps1 | iex" command caption="何も入っていない Windows 11 で入れたとき。26秒で終わりました。要る所だけを抜き出し、ユーザー名は you に置き換えています">
 
 ```plaintext
 √ Claude Code successfully installed!
@@ -79,7 +79,7 @@ $currentPath = [Environment]::GetEnvironmentVariable('PATH', 'User')
 
 PowerShell を開き直し、`claude --version` と打ちます。**番号が出たら、成功です。**
 
-<Terminal prompt="claude --version" command caption="2026-12-22、同じ Windows Sandbox で、PATH をつないだあとに実行">
+<Terminal prompt="claude --version" command caption="同じ Windows で、PATH をつないだあと">
 
 `2.1.355 (Claude Code)`
 
@@ -110,7 +110,7 @@ claude --permission-mode default
 このフォルダーに何があるか、ざっと説明して
 ```
 
-<Terminal prompt="このフォルダーに何があるか、ざっと説明して" caption="2026-12-21、Claude Code 2.1.352。ファイルが 4 つだけの小さなプロジェクトで実行し、返事はそのまま写しています">
+<Terminal prompt="このフォルダーに何があるか、ざっと説明して" caption="ファイルが4つだけの小さなプロジェクトでの返事">
 
 このフォルダーには、ネットショップのカート計算を例にした小さな Node.js プロジェクト「**sample-shop**」が入っています。ファイルは4つです。
 
