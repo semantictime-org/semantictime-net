@@ -550,6 +550,29 @@ test('読み進める記事（Story）：1列に並べ、本文の場面は勝�
   }
 });
 
+test('読み進める記事（Story）：行・段落・見出しの間を空けすぎない（送る量を減らす）', async ({
+  page,
+}) => {
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/codex/setup/');
+    const [leading, below, above] = await page.locator('.story').evaluate((story) => {
+      const css = (selector: string) => getComputedStyle(story.querySelector(selector) ?? story);
+      const p = css(':scope > p');
+      return [
+        parseFloat(p.lineHeight) / parseFloat(p.fontSize),
+        parseFloat(p.marginBlockEnd),
+        parseFloat(css(':scope > * + h2').marginBlockStart),
+      ];
+    });
+    expect(leading).toBeGreaterThanOrEqual(1.6);
+    expect(leading).toBeLessThanOrEqual(1.75);
+    expect(below).toBe(0);
+    expect(above).toBeGreaterThan(0);
+    expect(above).toBeLessThanOrEqual(44);
+  }
+});
+
 test('気になったときに開く（Trouble）：押すと答えが開く', async ({ page }) => {
   await page.goto('/codex/setup/');
   const answer = page.getByText('使えます。', { exact: true });
