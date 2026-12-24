@@ -33,8 +33,9 @@ const isPrompt = typeof className === 'string' && className.split(' ').includes(
     position: relative;
   }
 
-  /* ボタンの高さぶん、コードを下げる（狭い画面で1行目に重ねない） */
+  /* ボタンの高さぶん、コードを下げる（狭い画面で1行目に重ねない）。枠の外の余白は、本文の段落の間に任せる */
   .code-block pre {
+    margin: 0;
     padding-block-start: var(--space-10);
   }
 
