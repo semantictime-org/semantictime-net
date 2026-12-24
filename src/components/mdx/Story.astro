@@ -72,6 +72,13 @@ const { picture } = Astro.props;
     background: linear-gradient(transparent 62%, var(--color-marker) 62%);
   }
 
+  /* 短い見出しの列が細くなりすぎて、1字だけ折り返すのを防ぐ */
+  @container prose (min-width: 561px) {
+    .story :global(th) {
+      min-inline-size: 7.5em;
+    }
+  }
+
   @media (max-width: 860px) {
     .story {
       font-size: 16px;

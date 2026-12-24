@@ -672,6 +672,36 @@ const askKeep = (): string =>
     )
     .join('');
 
+/** 4 つを見直すと、返事が使えるものになる */
+const steerFour = (): string =>
+  ['決める', '伝える', '確かめる', '引き受ける']
+    .map(
+      (name, i) =>
+        rect(12, 8 + i * 40, 132, 34, i % 2 === 0 ? 'teal-bg' : 'blue-bg') +
+        text(78, 31 + i * 40, 19, name) +
+        wire(`M148 ${25 + i * 40}C186 ${25 + i * 40} 176 85 206 85`),
+    )
+    .join('') +
+  rect(210, 44, 98, 82, 'teal-fill') +
+  text(259, 80, 20, '使える', 'on-color') +
+  text(259, 106, 20, '返事', 'on-color');
+
+/** 1 行の頼みに、予定表・資料・手順が加わって、案内になる */
+const oneLineJob = (): string =>
+  ['予定表', '資料', '手順']
+    .map(
+      (name, i) =>
+        rect(12 + i * 102, 10, 92, 44, 'teal-bg') +
+        text(58 + i * 102, 39, 20, name) +
+        wire(`M${58 + i * 102} 58C${58 + i * 102} 84 160 70 160 98`),
+    )
+    .join('') +
+  rect(12, 104, 118, 52, 'orange-fill') +
+  text(71, 137, 20, '1行で頼む', 'on-color') +
+  wire('M136 130h48m-9 -9l9 9l-9 9') +
+  rect(190, 104, 118, 52, 'teal-fill') +
+  text(249, 137, 21, '案内', 'on-color');
+
 /** PowerShell に 1 行貼れば入る */
 const installOne = (): string =>
   rect(14, 18, 292, 66, 'ink-fill') +
@@ -799,6 +829,8 @@ const PICTURES: Readonly<Record<string, () => string>> = {
   'ask-three': askThree,
   'ask-fix': askFix,
   'ask-keep': askKeep,
+  'steer-four': steerFour,
+  'one-line-job': oneLineJob,
   'install-one': installOne,
   'install-path': installPath,
   'install-ask': installAsk,

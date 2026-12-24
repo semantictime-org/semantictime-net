@@ -579,4 +579,8 @@ test('気になったときに開く（Trouble）：押すと答えが開く', a
   await expect(answer).toBeHidden();
   await page.getByText('無料で使えますか').click();
   await expect(answer).toBeVisible();
+  // 2つ目の段落が、1つ目にくっつかない
+  const next = page.getByText('使える量には、上限があります。');
+  const gap = await next.evaluate((p) => parseFloat(getComputedStyle(p).marginBlockStart));
+  expect(gap).toBeGreaterThan(0);
 });

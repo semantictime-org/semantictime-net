@@ -1,6 +1,6 @@
 // 学ぶ順（学びの路線の駅の順）。公開日の順では「MCP とは」が初級の 1 本目になり、はじめての人に難しいため、人が決めた順をここに書く。
 // 製品を行き来しないよう「Claude アプリ → 共通の用語 → Claude Code」の順にまとめる。開発をしない人は、共通の用語までで区切りがつく。
-// Claude アプリの7本は、公式の入門コース Claude 101 と同じ流れ（知る → 頼む → つなぐ → 仕上げる → 預ける → 教える → 仕事のある場所で開く）。
+// Claude アプリの9本は、公式の入門コース Claude 101 と同じ流れ（知る → 頼む → つなぐ → 仕上げる → 預ける → 教える → 返事を直す → 仕事のある場所で開く → 1つの仕事を仕上げる）。
 // 同じレベルの中でだけ効く。ここにない記事は、この後に公開日の古い順で続く。
 export const READING_ORDER: readonly string[] = [
   'claude-app/what-is-claude',
@@ -9,7 +9,9 @@ export const READING_ORDER: readonly string[] = [
   'claude-app/artifacts',
   'claude-app/projects',
   'claude-app/skills',
+  'claude-app/better-results',
   'claude-app/where-to-use-claude',
+  'claude-app/one-job-start-to-finish',
   'ai-basics/what-is-token',
   'ai-basics/what-is-context-window',
   'ai-basics/what-is-agent',
@@ -25,6 +27,8 @@ export const GAINS: Readonly<Record<string, string>> = {
   'claude-app/claude-101-prompts': '仕事の頼みごとを、3つの要素で書ける',
   'claude-app/connectors': '予定やファイルを貼らずに、安全な範囲で見てもらえる',
   'claude-app/artifacts': 'メモを、そのまま配れる1枚に仕上げられる',
+  'claude-app/better-results': '返事がずれたとき、次の一言を選べる',
+  'claude-app/one-job-start-to-finish': '学んだ道具をつないで、1つの仕事を仕上げられる',
   'claude-app/where-to-use-claude': '仕事の置き場所に合わせて、開く所を選べる',
   'ai-basics/what-is-token': '料金と上限が、何で決まるか分かる',
   'ai-basics/what-is-context-window': '長い会話で、前の話を忘れる理由が分かる',
