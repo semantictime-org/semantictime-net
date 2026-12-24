@@ -27,38 +27,26 @@ owner: shizukukai
 aiAssisted: draft
 ---
 
-import Callout from '../../../components/mdx/Callout.astro';
-import Facts from '../../../components/mdx/Facts.astro';
-import Keys from '../../../components/mdx/Keys.astro';
+import Ask from '../../../components/mdx/Ask.astro';
 import Points from '../../../components/mdx/Points.astro';
-import Quiz from '../../../components/mdx/Quiz.astro';
+import Scene from '../../../components/mdx/Scene.astro';
+import Story from '../../../components/mdx/Story.astro';
 import Terminal from '../../../components/mdx/Terminal.astro';
+import Trouble from '../../../components/mdx/Trouble.astro';
 
-## 要点
+<Story picture="install-one">
 
-<Keys pictures="install-one, install-path, install-ask">
+Windows 10（1809 以降）か 11 の PC と、有料プランか Console のアカウントを用意します。無料プランでは使えません。10分ほどで、上の返事まで進めます。
 
-1. **コマンド1つで、入る** PowerShell に1行貼るだけです。管理者の権限は要りません。
-2. **見つからなければ、道をつなぐ** `claude` が見つからないと出たら、置き場所を PATH に足します。
-3. **最初は、手動で始める** ふつうに起動すると自動で進みます。手動なら、書き換えの前に毎回聞かれます。
+## 1. コマンドを貼って、入れる
 
-</Keys>
-
-<Facts icons="clock, laptop, key-round">
-
-- **所要時間** 10分
-- **用意するもの** Windows 10 1809 以降の PC
-- **アカウント** Pro・Max・Ultra・Team・Enterprise か Console（無料プランでは使えません）
-
-</Facts>
-
-## 1. コマンドを貼れば、30秒ほどで入る
-
-PowerShell（行の頭が `PS C:\`）で、次を実行します。
+スタートメニューで「PowerShell」を探して開き、次の1行を貼って Enter を押します。管理者の権限は要りません。
 
 ```powershell
 irm https://claude.ai/install.ps1 | iex
 ```
+
+**こう出たら、成功です。**
 
 <Terminal prompt="irm https://claude.ai/install.ps1 | iex" command caption="2026-12-22、何も入っていない Windows 11（Windows Sandbox）で実行。26秒で終わりました。要る所だけを抜き出し、ユーザー名は you に置き換えています">
 
@@ -74,31 +62,22 @@ irm https://claude.ai/install.ps1 | iex
 
 </Terminal>
 
-最後の `Setup notes` が出たら、次の手順で道をつなぎます。出なければ、PowerShell を開き直して手順3へ進めます。
+最後に `Setup notes` が出たら、手順2へ進みます。出なければ、PowerShell を開き直して手順3へ進みます。
 
-<Callout>
-  この方法なら、新しい版が自動で入ります。WinGet でも入れられますが、自動では更新されません。
-</Callout>
+## 2. claude が見つかるように、道をつなぐ
 
-ほかの環境のコマンドは公式の手順にあります（この記事では確かめていません）。
+入れただけでは、`claude` と打っても見つからないことがあります。Windows が探す場所の一覧（PATH）に、置き場所が載っていないためです。
 
-| 環境              | コマンド                                                                                    |
-| ----------------- | ------------------------------------------------------------------------------------------- |
-| Windows の CMD    | `curl -fsSL https://claude.ai/install.cmd -o install.cmd && install.cmd && del install.cmd` |
-| macOS・Linux・WSL | `curl -fsSL https://claude.ai/install.sh \| bash`                                           |
+<Scene town="path-bridge" say="PATH をつなぐと、claude に届く" />
 
-## 2. 「見つからない」と出たら、PATH をつなぐ
-
-PATH は、名前だけでプログラムを呼べる置き場所の一覧です。入れた場所がここにないと、`claude` と打っても見つかりません。
-
-PowerShell で、次の2行を実行します。一度だけで済みます。
+次の2行を貼ります。一度だけで済みます。
 
 ```powershell
 $currentPath = [Environment]::GetEnvironmentVariable('PATH', 'User')
 [Environment]::SetEnvironmentVariable('PATH', ("$currentPath;$env:USERPROFILE\.local\bin" -replace ';+', ';').TrimStart(';'), 'User')
 ```
 
-PowerShell を開き直して、版を出します。
+PowerShell を開き直し、`claude --version` と打ちます。**番号が出たら、成功です。**
 
 <Terminal prompt="claude --version" command caption="2026-12-22、同じ Windows Sandbox で、PATH をつないだあとに実行">
 
@@ -106,47 +85,30 @@ PowerShell を開き直して、版を出します。
 
 </Terminal>
 
-<Points icons="circle-check, settings, terminal">
+## 3. 毎回聞いてくれる形で、始める
 
-- 版が出れば、入っています。数字は新しくなっていきます。
-- 設定や自動更新まで点検するなら、`claude doctor` を実行します。
-- Git for Windows も入れておくのがおすすめです。あればコマンドを Git Bash で、なければ PowerShell で実行します。
-
-</Points>
-
-## 3. 最初は、手動の形で起動する
-
-作業したいフォルダーに移り、次のように起動します。初めてのときはブラウザーが開くので、Claude のアカウントでログインします。
+作業したいフォルダーに移り、次のように打ちます。初めてのときはブラウザーが開くので、Claude のアカウントでログインします。
 
 ```powershell
 claude --permission-mode default
 ```
 
-<Callout>ログインの画面は、2026年12月22日の見直しでは確かめ直していません。</Callout>
+この形なら、ファイルを書き換える前に、毎回許可を求めます。README に1行足すよう頼み、始め方の違いを比べました。
 
-ただ `claude` と打つと、自動（auto）で始まります。危ない操作を別の AI が見張る代わりに、書き換えのたびには聞かれません。
+| 始め方 | 頼んだ結果（2026-12-22） |
+| --- | --- |
+| `claude --permission-mode default` | 許可がないので、書き換えずに止まった |
+| `claude` だけ | 聞かずに書き換え、読み直して確かめた |
 
-同じ頼みごとをしても、起動のしかたで結果が変わります。README に1行足すよう頼んで比べました。
+慣れるまでは、上の形がおすすめです。
 
-| 形                | 起動のしかた                       | 頼んだ結果（2026-12-22）             |
-| ----------------- | ---------------------------------- | ------------------------------------ |
-| 手動（`default`） | `claude --permission-mode default` | 許可がないので、書き換えずに止まった |
-| 自動（`auto`）    | `claude`                           | 聞かずに書き換え、読み直して確かめた |
-| 計画（`plan`）    | `claude --permission-mode plan`    | 書き換えず、直し方の計画だけを出した |
+## 4. 読むだけの作業を、頼んでみる
 
-<Points icons="repeat, shield-check">
+最初は、何も書き換えない頼みごとが安心です。次の文を送ります。
 
-- 作業の途中でも、`Shift+Tab` を押すと形を切り替えられます。いまの形は画面の下に出ます。
-- 手動では、何をするかを読み、納得してから許可します。慣れてきたら自動に移ります。
-
-</Points>
-
-<Callout>
-  結果は、画面を開かずに1回だけ頼む `claude -p`
-  に、それぞれの形を指定して確かめました。画面を開いているときの手動は、止まらずに許可を求めます。
-</Callout>
-
-## 4. 読むだけの作業から、頼んでみる
+```text
+このフォルダーに何があるか、ざっと説明して
+```
 
 <Terminal prompt="このフォルダーに何があるか、ざっと説明して" caption="2026-12-21、Claude Code 2.1.352。ファイルが 4 つだけの小さなプロジェクトで実行し、返事はそのまま写しています">
 
@@ -168,25 +130,61 @@ Claude Code などのツールを試すための、最小限のデモ用プロ�
 
 </Terminal>
 
-ファイルを読むだけで、中身と「このままでは動かないところ」まで返してくれます。読むだけの作業なら、手動の形でも許可を求められずに進みます。
+中身だけでなく、**今のままでは動かない所まで見つけてくれました。** いつものフォルダーでも、同じ文から始めてみてください。
 
-## うまくいかないとき
+## 保存しておく3行
 
-| 症状                                   | 見るところ                                          |
-| -------------------------------------- | --------------------------------------------------- |
-| `claude` が見つからない                | 手順2の2行を実行し、PowerShell を開き直します       |
-| `'irm' is not recognized` と表示される | CMD で打っています。PowerShell を開いて打ち直します |
-| 書き換える前に聞かれない               | 自動で始まっています。`Shift+Tab` で手動に戻します  |
-| 版が古いまま                           | `claude update` で、今すぐ更新します                |
+<Points>
 
-## 3問で確かめる
+- **入れるのは、1行** `irm https://claude.ai/install.ps1 | iex`
+- **見つからなければ、PATH** 手順2の2行を貼り、PowerShell を開き直します。
+- **最初は、聞いてくれる形** `claude --permission-mode default` で始めます。
 
-<Quiz>
-
-1. **PowerShell を開き直しても `claude` が見つかりません。入れ直しが必要ですか。** いいえ。置き場所が PATH にないだけです。手順2の2行で足して、開き直します。
-2. **ただ `claude` と打って始めると、書き換えの前に毎回聞かれますか。** いいえ。自動で始まるので、聞かれずに進みます。毎回聞いてほしいときは、手動の形で起動します。
-3. **手を動かす前に、直し方だけ見せてもらえますか。** はい。計画（`plan`）の形にすると、書き換えずに計画だけを出します。
-
-</Quiz>
+</Points>
 
 次は、作業の決まりを Claude Code に覚えさせる [CLAUDE.md の書き方](/claude-code/claude-md/)です。
+
+</Story>
+
+<Trouble>
+<Ask q="「'irm' is not recognized」と出ます">
+
+CMD で打っています。行の頭が `PS C:\` になる PowerShell を開いて、打ち直します。
+
+</Ask>
+<Ask q="書き換える前に、聞かれません">
+
+自動の形で始まっています。`Shift+Tab` を押すと、作業の途中でも形を切り替えられます。いまの形は、画面の下に出ます。
+
+</Ask>
+<Ask q="書き換えずに、直し方だけ見られますか">
+
+`claude --permission-mode plan` で始めます。直し方の計画だけを出します。
+
+</Ask>
+<Ask q="Mac や Linux では、どう入れますか">
+
+公式の手順では、`curl -fsSL https://claude.ai/install.sh | bash` です。この記事では確かめていません。
+
+</Ask>
+<Ask q="新しい版には、どう上げますか">
+
+この入れ方なら、自動で入ります。すぐに上げるときは `claude update` を実行します。WinGet で入れた場合は、自動では上がりません。
+
+</Ask>
+<Ask q="設定に問題がないか、点検できますか">
+
+`claude doctor` を実行します。設定や自動更新まで点検できます。
+
+</Ask>
+<Ask q="Git for Windows は要りますか">
+
+なくても動きますが、入れておくのがおすすめです。あればコマンドを Git Bash で、なければ PowerShell で実行します。
+
+</Ask>
+<Ask q="手順3の比べ方と、確かめていないこと">
+
+始め方の違いは、画面を開かずに1回だけ頼む `claude -p` で比べました。画面を開いているときは、止まらずに許可を求めます。ログインの画面は、2026年12月22日の見直しでは確かめ直していません。
+
+</Ask>
+</Trouble>

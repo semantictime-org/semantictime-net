@@ -238,7 +238,7 @@ test('等幅の欄の日本語は、日本語の書体で表示する（MS ゴ�
   expect(family).toMatch(/Plex Mono.*Noto Sans JP.*monospace/);
 });
 
-test('検証票は、広い画面で次回の見直しと履歴のリンクを1行に並べ、狭い画面では隠して日付を大きいまま見せる', async ({
+test('検証票は、広い画面で次回の見直しと履歴のリンクを見せ、狭い画面では隠して日付を大きいまま見せる', async ({
   page,
 }) => {
   const details = page.locator('.ticket .details');
@@ -246,11 +246,7 @@ test('検証票は、広い画面で次回の見直しと履歴のリンクを1�
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/claude-code/hooks-format/');
   await expect(details).toBeVisible();
-  const tops = await details
-    .locator('> *')
-    .evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().top)));
-  expect(tops).toHaveLength(2);
-  expect(tops[0]).toBe(tops[1]);
+  await expect(details.locator('> *')).toHaveCount(2);
 
   await page.setViewportSize({ width: 390, height: 900 });
   await expect(details).toBeHidden();
@@ -258,6 +254,17 @@ test('検証票は、広い画面で次回の見直しと履歴のリンクを1�
     .locator('.ticket .date')
     .evaluate((date) => parseFloat(getComputedStyle(date).fontSize));
   expect(dateSize).toBeGreaterThanOrEqual(40);
+});
+
+test('検証票：黒い帯の上の1行の形（slim）でも、公式の変更の文字が読める', async ({ page }) => {
+  await page.goto('/claude-code/hooks-format/');
+  await expect(page.locator('.ticket .upstream')).toBeVisible();
+  await page.locator('.ticket').evaluate((ticket) => {
+    ticket.classList.remove('wide');
+    ticket.classList.add('slim');
+  });
+  const { violations } = await new AxeBuilder({ page }).include('.ticket').analyze();
+  expect(violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
 });
 
 test('仕組みの図は、広い画面で箱を横に並べ、狭い画面で縦に積む。どちらもアイコンを出す', async ({

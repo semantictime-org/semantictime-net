@@ -145,6 +145,8 @@ changes:
     title: 'Microsoft 365 コネクタの書き込みのツールが、順に有効になった'
     url: https://claude.com/changelog/microsoft-365-write-tools-turning-on
     action: 'Team・Enterprise で11月9日より前に Microsoft 365 コネクタを足したなら、書き込みのツールを見直し、使わせないものを Blocked にします'
+    before: '書き込みのツールは、初めは切れていた'
+    after: '順に有効になり、使う前に毎回聞く設定になる'
     pick: true
   - date: 2026-12-09
     product: claude-app
@@ -165,6 +167,8 @@ changes:
     title: 'サンドボックスのコマンドが、保存した SSH やクラウドのログイン情報を読めなくなった'
     url: https://code.claude.com/docs/en/changelog#2-1-341
     action: 'サンドボックスの中で `~/.ssh` やクラウドの認証情報を使っているなら、要るものだけを `sandbox.filesystem.allowRead` に足します'
+    before: '保存したログイン情報を読めた'
+    after: '既定では読めない。要るものだけ許可する'
     pick: true
   - date: 2026-12-10
     product: claude-code
@@ -219,6 +223,8 @@ changes:
     title: 'GPT-5 系・o3・o3-pro の提供が終わった'
     url: https://developers.openai.com/api/docs/deprecations
     action: '`gpt-5`・`o3` を指定しているなら `gpt-6.2-sol` に、`gpt-5-mini` は `gpt-6.1-terra`、`gpt-5-nano` は `gpt-6-luna` に替えます。`gpt-5-pro`・`o3-pro` は、Responses API で `gpt-6.2-sol` に `reasoning.mode: pro` を付けます'
+    before: 'API で gpt-5 や o3 を呼べた'
+    after: '呼べない。公式の置きかえ先は gpt-6.2-sol など'
     pick: true
   - date: 2026-12-11
     product: openai-api
@@ -293,13 +299,11 @@ changes:
 
 import Points from '../../../components/mdx/Points.astro';
 
-## 要点
+## この週の読み方
 
-<Points icons="triangle-alert, list-checks, sparkles, search">
+<Points icons="list-checks, search">
 
-- OpenAI の GPT-5 系と o3 の API での提供が終わり、Codex の codex cloud がなくなりました。
 - 対応が必要な変更は18件です。Claude Code のサンドボックスや claude -p を使う人と、古いモデルを API で呼んでいる人が中心です。
-- GPT-6.3 Astra、画像の Nano Banana 3、動画の FLUX 3.1 Video が登場しました。
 - Sora には、この週の公式の変更は見つかりませんでした。Midjourney は、公式の更新情報を確かめられていません。
 
 </Points>

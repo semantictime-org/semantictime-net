@@ -33,6 +33,8 @@ changes:
     title: Claude Fable 5.2 と Mythos 5.2 が登場した
     url: https://www.anthropic.com/news/claude-fable-and-mythos-5-2
     action: 'ゼロデータ保持（ZDR）の組織では、Anthropic が個別に認めた場合を除き、Fable・Mythos 5.2 は使えません。今のモデルを使い続けます'
+    before: 'Fable 5.1 が使えた'
+    after: 'Fable 5.2 を、API と主なクラウドで選べる'
     pick: true
   - date: 2026-11-09
     product: claude-api
@@ -71,6 +73,8 @@ changes:
     category: feature
     title: Gemini 4 Carbon が一般提供になった
     url: https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-carbon-now-available/
+    before: '一般には、まだ使えなかった'
+    after: 'API を有料で使う全員が使える。料金は Argon と同じ'
     pick: true
   - date: 2026-11-10
     product: gemini-cli
@@ -151,6 +155,8 @@ changes:
     title: サンドボックス内の Bash も、既定で許可を確認するようになった
     url: https://code.claude.com/docs/en/changelog#2-1-325
     action: 'サンドボックスで確認なしに Bash を実行させていたなら、設定に `sandbox.autoAllowBashIfSandboxed: true` を書くと前の動きに戻ります'
+    before: 'サンドボックスの中なら、確認なしで動いた'
+    after: 'ふつうの Bash と同じく、許可を確認する'
     pick: true
   - date: 2026-11-13
     product: chatgpt
@@ -169,14 +175,11 @@ changes:
 
 import Points from '../../../components/mdx/Points.astro';
 
-## 要点
+## この週の読み方
 
-<Points icons="sparkles, triangle-alert, layers, globe, search">
+<Points icons="list-checks, search">
 
-- 新しいモデルとして、Claude Fable・Mythos 5.2 と Gemini 4 Hydrogen が登場し、Gemini 4 Carbon が一般提供になりました。
 - 対応が必要な変更は9件です。Claude API・Claude Code・Cowork・Codex を仕事の自動化に使っている人が中心です。
-- Claude には、Sheets・Whiteboards（ベータ）と、Google Meet の会議への参加（ベータ）が加わりました。
-- ChatGPT には、事業者向けの Businesses in ChatGPT と、買い物を任せられる ChatGPT Wallet が登場しました。
 - Midjourney・FLUX・Sora には、この週の公式の変更は見つかりませんでした。
 
 </Points>

@@ -189,6 +189,7 @@ const page: ArticlePage = {
     },
   },
   headings,
+  story: /<Story /.test(entry.body ?? ''),
   seo: {
     author: author.data.name,
     publishedAt: data.publishedAt,
@@ -224,6 +225,8 @@ const changes = (data.changes ?? []).map((c) => ({
   title: c.title,
   url: c.url,
   action: c.action,
+  before: c.before,
+  after: c.after,
   pick: c.pick,
 }));
 // 製品の札は、ホームの「会社と製品」と同じ順にそろえる

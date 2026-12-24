@@ -166,4 +166,121 @@ export const RESULTS: Readonly<Record<string, Result>> = {
       ],
     },
   },
+  '/ai-basics/what-is-context-window/': {
+    given: { label: '送ったもの：2文字だけ', lines: ['はい'] },
+    by: '送って、測る',
+    made: {
+      label: 'AI が見渡していた量（実測、およそ）',
+      table: {
+        head: ['中身', 'トークン'],
+        rows: [
+          ['製品側の指示や、道具の説明など', '19,900'],
+          ['会話（「はい」と、その返事など）', '2,000'],
+          ['合計', '21,900'],
+        ],
+      },
+    },
+  },
+  '/claude-code/install-and-first-task/': {
+    given: {
+      label: '貼るもの：1行だけ',
+      lines: ['irm https://claude.ai/install.ps1 | iex'],
+    },
+    by: '入れて、1つ頼む',
+    made: {
+      label: '最初の頼みに返ってきたもの',
+      groups: [
+        {
+          name: '頼んだ文',
+          items: ['このフォルダーに何があるか、ざっと説明して'],
+        },
+        {
+          name: '返事の一部',
+          items: [
+            'ネットショップのカート計算を例にした小さな Node.js プロジェクトが入っています。',
+            '今のままでは動かない可能性が高いです。',
+          ],
+        },
+      ],
+    },
+  },
+  '/ai-basics/what-is-token/': {
+    given: {
+      label: '数えた文：同じ内容の案内',
+      lines: [
+        '日本語：1月14日（木）の15時から16時30分まで、3階の会議室で…',
+        '英語：We will hold a study session for new employees…',
+      ],
+    },
+    by: '数えてみる',
+    made: {
+      label: '文字数は3倍違うのに、同じ数（実測）',
+      table: {
+        head: ['文', '文字数', 'トークン'],
+        rows: [
+          ['日本語', '113', '103'],
+          ['英語', '354', '103'],
+        ],
+      },
+    },
+  },
+  '/ai-basics/what-is-agent/': {
+    given: { label: '頼んだ文：1行だけ', lines: ['テストが落ちているので直して'] },
+    by: 'あとは任せる',
+    made: {
+      label: 'AI が自分で選んだ順',
+      groups: [
+        { name: '1. 調べる', items: ['テストを動かし、失敗の理由を見つける'] },
+        { name: '2. 道を変える', items: ['書き換えを止められ、別の道具で直す'] },
+        { name: '3. 確かめる', items: ['もう一度テストし、2件とも通ったと報告する'] },
+      ],
+    },
+  },
+  '/ai-basics/what-is-mcp/': {
+    given: {
+      label: '聞いたこと：同じ1文',
+      lines: ['1月の勉強会は、どこで、何時からですか。'],
+    },
+    by: 'つないで聞く',
+    made: {
+      label: '返ってきた答え',
+      groups: [
+        { name: 'つなぐ前', items: ['手元の情報に記載がなく、お答えできません。'] },
+        {
+          name: 'メモのフォルダーをつないだあと',
+          items: ['1月の勉強会（新人向け）は、1月14日（木）に2階の研修室で15時からです。'],
+        },
+      ],
+    },
+  },
+  '/claude-code/claude-md/': {
+    given: { label: '頼んだ文：1行だけ', lines: ['/init 日本語で書いて'] },
+    by: '下書きができる',
+    made: {
+      label: 'できた CLAUDE.md（一部）',
+      groups: [
+        { name: 'コマンド', items: ['テスト全体: npm test', 'Lint: npm run lint'] },
+        {
+          name: '構成と規約',
+          items: ['コードコメントとテスト名は日本語で書かれています。'],
+        },
+      ],
+    },
+  },
+  '/claude-code/hooks-format/': {
+    given: {
+      label: 'Claude が書いた行',
+      lines: ["export const farewell = 'さようなら';"],
+    },
+    by: '直後に整う',
+    made: {
+      label: 'ファイルに残った行',
+      groups: [
+        {
+          name: '頼まなくても、クォートがそろう',
+          items: ['export const farewell = "さようなら";'],
+        },
+      ],
+    },
+  },
 };

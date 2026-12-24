@@ -61,6 +61,8 @@ export interface ArticlePage {
           | undefined;
       }
     | undefined;
+  /** 読み進める記事（本文が Story）か。冒頭に実物（src/lib/results.ts）を出す */
+  readonly story: boolean;
   readonly headings: readonly MarkdownHeading[];
   readonly seo: SeoArticle;
 }

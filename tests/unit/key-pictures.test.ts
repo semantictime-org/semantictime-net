@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { keyPicture } from '../../src/lib/key-pictures';
 
 const names = globSync('src/content/articles/**/*.mdx').flatMap((file) =>
-  [...readFileSync(file, 'utf8').matchAll(/<Keys pictures="([^"]+)"/g)].flatMap((m) =>
+  [...readFileSync(file, 'utf8').matchAll(/<(?:Keys pictures|Story picture)="([^"]+)"/g)].flatMap((m) =>
     (m[1] ?? '').split(',').map((name) => name.trim()),
   ),
 );

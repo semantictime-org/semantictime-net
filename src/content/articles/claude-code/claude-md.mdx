@@ -25,100 +25,29 @@ owner: shizukukai
 aiAssisted: draft
 ---
 
-import Callout from '../../../components/mdx/Callout.astro';
-import Compare from '../../../components/mdx/Compare.astro';
-import Facts from '../../../components/mdx/Facts.astro';
-import Flow from '../../../components/mdx/Flow.astro';
-import Keys from '../../../components/mdx/Keys.astro';
-import Nest from '../../../components/mdx/Nest.astro';
-import Points from '../../../components/mdx/Points.astro';
-import Quiz from '../../../components/mdx/Quiz.astro';
-import Side from '../../../components/mdx/Side.astro';
-import Terminal from '../../../components/mdx/Terminal.astro';
+import Ask from '../../../components/mdx/Ask.astro';
 import File from '../../../components/mdx/File.astro';
 import Files from '../../../components/mdx/Files.astro';
+import Points from '../../../components/mdx/Points.astro';
+import Scene from '../../../components/mdx/Scene.astro';
+import Story from '../../../components/mdx/Story.astro';
+import Trouble from '../../../components/mdx/Trouble.astro';
 
-## 要点
+<Story picture="md-read">
 
-<Keys pictures="md-read, md-scope, md-short">
+CLAUDE.md は、Claude Code が作業を始めるたびに読むファイルです。ここに書いた決まりは、もう毎回説明しなくて済みます。
 
-1. **始めるたびに、読まれる** 一度書いておけば、作業のたびに同じ説明をしなくて済みます。
-2. **置き場所で、効く範囲が変わる** 自分の全プロジェクト、チームで共有、自分だけの3つです。
-3. **短いほど、守られやすい** 200行より短くします。長いと、大事な決まりが埋もれます。
+[Claude Code を入れた](/claude-code/install-and-first-task/)プロジェクトを1つ用意してください。10分ほどで終わります。
 
-</Keys>
+## 1. 下書きを、書かせる
 
-## 1行書くだけで、毎回の説明がなくなる
-
-<Compare>
-<Side title="CLAUDE.md がないとき" tone="bad">
-
-- 作業のたびに「テストは `npm test` で」と伝える
-
-</Side>
-<Side title="CLAUDE.md に1行書いたとき" tone="good">
-
-- 「テスト：npm test」を読んでから動く
-
-</Side>
-</Compare>
-
-<Facts icons="clock, file-text">
-
-- **所要時間** 10分
-- **前に読む記事** [Claude Code をインストールして、最初の作業を頼む](/claude-code/install-and-first-task/)
-
-</Facts>
-
-## 1. 効かせたい範囲で、置き場所を選ぶ
-
-<Nest icons="layers, folder, user" caption="外の枠ほど広く効く。プロジェクトの中は、チームと共有するものと自分だけのものに分ける">
-
-- **自分の全プロジェクトに効く** `%USERPROFILE%\.claude\CLAUDE.md`（自分だけ）
-  - **このプロジェクト・チームと共有** プロジェクトの `CLAUDE.md`（Git に入れる）
-  - **このプロジェクト・自分だけ** プロジェクトの `CLAUDE.local.md`（`.gitignore` に入れておく）
-
-</Nest>
-
-macOS・Linux では、いちばん外の枠の場所は `~/.claude/CLAUDE.md` です。
-
-<Flow icons="user, folder, layers" caption="見つかったファイルは上書きされず、全体から順に足し合わされる（起動したフォルダーに近いほど後）">
-
-1. **全体** 自分の全プロジェクトの決まり
-2. **プロジェクト** そのプロジェクトの決まり
-3. **足し合わせ** 全部を読んでから作業する
-
-</Flow>
-
-<Callout>
-  ほかの AI ツール用の `AGENTS.md` があるプロジェクトでは、CLAUDE.md も CLAUDE.local.md
-  もなければ、代わりに AGENTS.md が読まれます。
-</Callout>
-
-## 2. 下書きは、`/init` に書かせる
+プロジェクトのフォルダーで Claude Code を開き、次の1行を送ります。
 
 ```text
-> /init
+/init 日本語で書いて
 ```
 
-`/init` だけで実行すると、下書きが英語で作られることがあります（2026-12-21 に試したときは英語でした）。日本語にしたいときは、続けて言葉を足します。
-
-<Terminal prompt="/init 日本語で書いて" caption="2026-12-21、Claude Code 2.1.352。テストと金額の計算だけの小さなプロジェクトで実行し、返事はそのまま写しています">
-
-`CLAUDE.md` を日本語で作成しました。テストや Lint はまだ実行していません。
-
-まだコードが少ないので、短めにしています。書いた内容は次のとおりです。
-
-- **コマンド**: テスト全体の実行（`npm test`）、ファイル単位とテスト名を指定した単体テストの実行方法、Lint（`npm run lint`）
-- **構成と規約**:
-  - `src/` の中で、テストを対象ファイルと同じ場所に `*.test.js` として置いていること
-  - テストは Node 標準の `node:test` を使っていること
-  - `total()` の税計算と丸め方
-  - コメントとテスト名を日本語で書いていること
-
-**1点注意があります。** `npm run lint` はそのままでは動きません。`package.json` に eslint が入っておらず、ESLint の設定ファイルもないからです。この点は `CLAUDE.md` にも書いておきました。Lint を使うには、eslint を開発用の依存関係として入れ、設定ファイルを作る必要があります。
-
-</Terminal>
+**`CLAUDE.md` というファイルができたら、成功です。** 小さなプロジェクトでは、こうなりました。
 
 <Files>
 <File name="CLAUDE.md" label="/init が作った下書き（そのまま）" tone="after">
@@ -151,11 +80,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 </File>
 </Files>
 
-CLAUDE.md がすでにあるときは、上書きせずに直し方を提案します。
+2026年12月21日に、Claude Code 2.1.352 で作ったものです。すでに CLAUDE.md があるときは、上書きせずに直し方を提案します。
 
-## 3. 読めば分かることを、削る
+## 2. 読めば分かることを、削る
 
-下書きには、コードを読めば分かること（フォルダーの構成、関数の中身）も入ります。Claude Code が自分では気付けない決まりだけを残します。
+下書きには、コードを読めば分かることも入っています。残すのは、Claude Code が自分では気付けない決まりだけです。
 
 ```markdown
 # このプロジェクトの決まり
@@ -171,45 +100,82 @@ CLAUDE.md がすでにあるときは、上書きせずに直し方を提案し�
 - 色はトークンから使い、直接書かない
 ```
 
-<Points icons="list-checks, file-text">
+「きれいに書く」ではなく「any を使わない」のように、守れたかを確かめられる形にします。**200行より短くすると、守られやすくなります。**
 
-- 「きれいに書く」ではなく「any を使わない」のように、守れたかを確かめられる形で書きます。
-- 長い説明は別のファイルに分け、`@docs/style.md` のように書いて読み込ませます。読む量は減らないので、本当に要るものだけにします。
+<Scene town="read-board" say="始めるたびに読むから、同じ説明はもう要らない" />
+
+## 3. 効かせたい範囲で、置き場所を選ぶ
+
+/init が作るのは、チームと共有する形です。自分だけの決まりは、別の場所に置きます。
+
+| 効かせたい範囲 | 置き場所 |
+| --- | --- |
+| このプロジェクト（チームと共有） | `CLAUDE.md` |
+| このプロジェクト（自分だけ） | `CLAUDE.local.md` |
+| 自分の全プロジェクト | `%USERPROFILE%\.claude\CLAUDE.md` |
+
+`CLAUDE.local.md` は、`.gitignore` に入れておきます。いくつか置いても上書きはされず、全部が足し合わせて読まれます。
+
+## 4. 読まれたかを、確かめる
+
+Claude Code を起動し直して、次を送ります。
+
+```text
+/context all
+```
+
+**「Memory files」の一覧に、書いた CLAUDE.md があれば成功です。** この確かめ方は公式の説明によるもので、一覧の画面は手元では確かめていません。
+
+最近、同じ説明を2回した決まりを1つだけ、書き足してみてください。
+
+## 保存しておく3行
+
+<Points>
+
+- **下書きは、書かせる** `/init 日本語で書いて`
+- **残すのは、読んでも分からない決まり** 200行より短くします。
+- **必ず止めたいことは、Hooks へ** CLAUDE.md は、読ませる指示です。
 
 </Points>
 
-<Callout type="warning">
-  CLAUDE.md は守らせる仕組みではなく、読ませる指示です。必ず止めたい操作は Hooks で止めます。
-</Callout>
-
-## 4. 読まれたかは、`/context all` で見る
-
-Claude Code を起動し直して、次を入力します。
-
-```text
-> /context all
-```
-
-「Memory files」の一覧に、いま書いた CLAUDE.md があれば読まれています。
-
-<Callout>
-  この確かめ方は、公式の説明で確かめたものです。一覧の画面は、手元では確かめていません（2026年12月23日）。
-</Callout>
-
-| 一覧にないとき             | 直し方                                                   |
-| -------------------------- | -------------------------------------------------------- |
-| 別のフォルダーで起動した   | CLAUDE.md のあるフォルダーに移って、起動し直します       |
-| 下のフォルダーに置いてある | そのフォルダーのファイルを触ったときに読まれます         |
-| 名前がちがう               | `CLAUDE.md` になっているか、大文字と小文字まで確かめます |
-
-## 3問で確かめる
-
-<Quiz>
-
-1. **全体の決まりとプロジェクトの決まりがあると、片方は消えますか。** いいえ。上書きはされず、足し合わせて読まれます。起動したフォルダーに近いものほど後に読まれます。
-2. **CLAUDE.md に「消さないで」と書けば、削除は必ず防げますか。** いいえ。読ませる指示なので、必ずとは言えません。止めたい操作は Hooks で止めます。
-3. **自分だけの決まりも、チームと同じ CLAUDE.md に書きますか。** いいえ。そのプロジェクトだけなら `CLAUDE.local.md` に書き、`.gitignore` に入れます。全部に効かせるなら `.claude` フォルダーの CLAUDE.md に書きます。
-
-</Quiz>
-
 次は、ファイルを書き換えるたびに整形を走らせる [Hooks の使い方](/claude-code/hooks-format/)です。
+
+</Story>
+
+<Trouble>
+<Ask q="一覧に、書いたファイルが出ません">
+
+別のフォルダーで起動していないかを見ます。CLAUDE.md のあるフォルダーに移って、起動し直します。名前の大文字と小文字も確かめます。
+
+</Ask>
+<Ask q="下のフォルダーに置いた CLAUDE.md は、いつ読まれますか">
+
+そのフォルダーのファイルに触れると、読まれます。
+
+</Ask>
+<Ask q="「消さないで」と書けば、必ず防げますか">
+
+必ずとは言えません。読ませる指示だからです。止めたい操作は、Hooks で止めます。
+
+</Ask>
+<Ask q="長い説明も、入れたいのですが">
+
+別のファイルに分け、`@docs/style.md` のように書くと読み込まれます。読む量は減らないので、本当に要るものだけにします。
+
+</Ask>
+<Ask q="AGENTS.md があるプロジェクトでは、どうなりますか">
+
+CLAUDE.md も CLAUDE.local.md もなければ、代わりに AGENTS.md が読まれます。
+
+</Ask>
+<Ask q="Mac や Linux では、どこに置きますか">
+
+自分の全プロジェクトに効かせるものは、`~/.claude/CLAUDE.md` に置きます。ほかの2つは同じです。
+
+</Ask>
+<Ask q="「日本語で書いて」は、なくても動きますか">
+
+動きます。`/init` だけで試したときは、下書きが英語でした（2026年12月21日）。
+
+</Ask>
+</Trouble>

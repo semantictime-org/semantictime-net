@@ -4,9 +4,16 @@ import AnswerDesk from '../scene/AnswerDesk.astro';
 import AskGate from '../scene/AskGate.astro';
 import FixPage from '../scene/FixPage.astro';
 import KeepBox from '../scene/KeepBox.astro';
+import PageWindow from '../scene/PageWindow.astro';
+import PathBridge from '../scene/PathBridge.astro';
 import PauseButton from '../scene/PauseButton.astro';
+import PortLine from '../scene/PortLine.astro';
 import PromptBlocks from '../scene/PromptBlocks.astro';
+import ReadBoard from '../scene/ReadBoard.astro';
+import RoamRobot from '../scene/RoamRobot.astro';
 import SkillShelf from '../scene/SkillShelf.astro';
+import TidyGate from '../scene/TidyGate.astro';
+import TokenTrain from '../scene/TokenTrain.astro';
 import WhereRoad from '../scene/WhereRoad.astro';
 
 const TOWNS = {
@@ -14,8 +21,15 @@ const TOWNS = {
   'ask-gate': AskGate,
   'fix-page': FixPage,
   'keep-box': KeepBox,
+  'page-window': PageWindow,
+  'path-bridge': PathBridge,
+  'port-line': PortLine,
   'prompt-blocks': PromptBlocks,
+  'read-board': ReadBoard,
+  'roam-robot': RoamRobot,
   'skill-shelf': SkillShelf,
+  'tidy-gate': TidyGate,
+  'token-train': TokenTrain,
   'where-road': WhereRoad,
 };
 
@@ -50,6 +64,7 @@ const Town = TOWNS[town];
     padding: var(--space-8) var(--space-6) var(--space-4);
     border-radius: 16px;
     background: var(--color-band);
+    color: var(--color-on-band-muted);
     line-height: 1.6;
   }
 
