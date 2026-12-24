@@ -13,6 +13,8 @@ interface Change {
   title: string;
   url: string;
   action: string | undefined;
+  before: string | undefined;
+  after: string | undefined;
   pick: boolean;
 }
 
@@ -42,6 +44,18 @@ const picks = Astro.props.changes.filter((c) => c.pick);
             <a class="title" href={c.url} rel="noopener noreferrer">
               {c.title}
             </a>
+            {c.before && c.after && (
+              <dl class="turn">
+                <div>
+                  <dt>これまで</dt>
+                  <dd>{c.before}</dd>
+                </div>
+                <div class="now">
+                  <dt>これから</dt>
+                  <dd>{c.after}</dd>
+                </div>
+              </dl>
+            )}
             <p class="action">
               {c.action ? (
                 <>
@@ -162,6 +176,46 @@ const picks = Astro.props.changes.filter((c) => c.pick);
   .title:hover {
     color: var(--color-key);
     text-decoration: underline;
+  }
+
+  /* 変わる前と後。後だけを白く明るい枠にして、先に目が行くようにする */
+  .turn {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+    margin: var(--space-1) 0;
+    font-size: var(--text-nav);
+    line-height: 1.6;
+  }
+
+  .turn > div {
+    padding: var(--space-3);
+    border: 1px solid transparent;
+    border-radius: var(--radius-card);
+    background: var(--color-surface-soft);
+    color: var(--color-ink-muted);
+  }
+
+  .turn > .now {
+    border-color: var(--color-teal);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-weight: 700;
+  }
+
+  .turn dt {
+    font-size: var(--text-small);
+    font-weight: 700;
+  }
+
+  .turn .now dt {
+    color: var(--color-teal);
+  }
+
+  .turn dd {
+    margin: 0;
+    word-break: auto-phrase;
+    overflow-wrap: anywhere;
   }
 
   .action {

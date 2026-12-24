@@ -28,49 +28,34 @@ owner: shizukukai
 aiAssisted: draft
 ---
 
-import Callout from '../../../components/mdx/Callout.astro';
-import Facts from '../../../components/mdx/Facts.astro';
+import Ask from '../../../components/mdx/Ask.astro';
 import File from '../../../components/mdx/File.astro';
 import Files from '../../../components/mdx/Files.astro';
-import Keys from '../../../components/mdx/Keys.astro';
-import Model from '../../../components/mdx/Model.astro';
 import Points from '../../../components/mdx/Points.astro';
-import Quiz from '../../../components/mdx/Quiz.astro';
-import Terminal from '../../../components/mdx/Terminal.astro';
+import Scene from '../../../components/mdx/Scene.astro';
+import Story from '../../../components/mdx/Story.astro';
+import Trouble from '../../../components/mdx/Trouble.astro';
 
-## 要点
+<Story picture="hooks-always">
 
-<Keys pictures="hooks-always, hooks-after, hooks-file">
+Hooks は、決まった場面で自分のコマンドを必ず動かす仕組みです。ここでは、Claude Code がファイルを書き換えるたびに、書式を整える Prettier を走らせます。
 
-1. **頼み忘れが、なくなる** Hooks は、決まった場面で自分のコマンドを必ず実行させる仕組みです。
-2. **書き換えた直後に、整える** Claude Code がファイルを書き換えるたびに、Prettier を走らせます。
-3. **設定は、ファイル1つ** プロジェクトの `.claude\settings.json` に書きます。
+Prettier を入れたプロジェクトを用意してください。10分ほどで終わります。
 
-</Keys>
+## 1. 要る道具を、確かめる
 
-## 「整形して」と頼むのを、やめられる
+PowerShell で、次の2行を実行します。
 
-<Model name="hooks" caption="ファイルを4回書き換えたときの例。赤い行は字下げが乱れたまま、緑の行は整形済み">
+```powershell
+jq --version
+git --version
+```
 
-1. **指示だけ** CLAUDE.md に「整形して」と書く方法です。読ませる指示なので、忘れることがあります。
-2. **Hooks あり** Edit・Write で書き換えたファイルは、頼まなくても毎回必ず Prettier を通ります。
-3. **対象の外** Bash のコマンドで書き換えたファイルは、この設定の対象（matcher）に合わないので、整わないまま通ります。
+**どちらも番号が出たら、次へ進めます。** `jq` がなければ `winget install jqlang.jq` で入れます。Git がなければ、Git for Windows を入れます。
 
-</Model>
+Windows では、Hooks のコマンドは Git Bash で動きます。Git for Windows がないと、この記事のコマンドは動きません。
 
-<Facts icons="clock, package">
-
-- **所要時間** 10分
-- **用意するもの** Prettier を入れたプロジェクト、`jq`（`winget install jqlang.jq`）、Git for Windows
-
-</Facts>
-
-<Callout type="warning">
-  Windows では、Hooks のコマンドは Git Bash で実行されます。Git for Windows がないと PowerShell
-  で実行され、この記事のコマンドは動きません。
-</Callout>
-
-## 1. 設定を書く
+## 2. 設定を、1つのファイルに書く
 
 プロジェクトの `.claude\settings.json` に、次の内容を足します。
 
@@ -92,43 +77,21 @@ import Terminal from '../../../components/mdx/Terminal.astro';
 }
 ```
 
-| 項目                            | 意味                                                         |
-| ------------------------------- | ------------------------------------------------------------ |
-| `PostToolUse`                   | ツールを使ったあとに実行する                                 |
-| `matcher`                       | ファイルを書き換えるツール（Edit・Write）のときだけ          |
-| `jq -r '.tool_input.file_path'` | Hooks に渡される情報から、書き換えたファイルの名前を取り出す |
+「Edit か Write でファイルを書き換えたら、そのファイルに Prettier をかける」という意味です。
 
-## 2. 1行足してもらって、試す
+<Scene town="tidy-gate" say="書き換えるたびに門を通り、頼まなくても整う" />
 
-Claude Code に、シングルクォートの文字列を足してもらいます。Prettier の初期設定ではダブルクォートにそろえるので、整形が動けばクォートが変わります。
+Claude Code で `/hooks` と打ちます。**一覧に `PostToolUse` が出たら、成功です。**
 
-<Terminal prompt="src/sample.js に、シングルクォートの文字列を1行足して" caption="2026-12-21、Claude Code 2.1.352（Windows 11）。返事はそのまま写しています">
+## 3. 1行足してもらって、試す
 
-`src/sample.js` に `export const farewell = 'さようなら';` をシングルクォートで追加しましたが、ファイルにはダブルクォートで残っています。編集後に PostToolUse フック（おそらく Prettier などのフォーマッタ）が動いて、クォートを書き換えたためです。
+わざと、整っていない書き方で頼みます。
 
-今のファイルの中身はこうです：
-
-{/* prettier-ignore */}
-```js
-export const greet = (name) => {
-  return "こんにちは、" + name + "さん";
-};
-
-export const farewell = "さようなら";
+```text
+src/sample.js に、シングルクォートの文字列を1行足して
 ```
 
-シングルクォートで残したい場合は、次のどちらかが必要です：
-
-- フォーマッタの設定でシングルクォートを使うようにする（Prettier なら `"singleQuote": true`）
-- フックの対象からこのファイルを外す
-
-どちらかで対応しましょうか？
-
-</Terminal>
-
-Claude Code 自身も、書き換えたあとにフックがファイルを直したことに気付いています。
-
-## 3. クォートが変われば、動いている
+Prettier の初期設定は、ダブルクォートにそろえます。**`'...'` が `"..."` に変わっていれば、成功です。**
 
 <Files>
 <File name="src/sample.js" label="頼む前">
@@ -155,33 +118,41 @@ export const farewell = "さようなら";
 </File>
 </Files>
 
-<Points icons="circle-check, search">
+2026年12月21日に、Claude Code 2.1.352（Windows 11）で動かした結果です。会話には何も出ないので、ファイルを見て確かめます。
 
-- 足された行の `'...'` が `"..."` に変われば、動いています（会話には何も出ません）。
-- 登録されている Hooks の一覧は `/hooks` で見られます。
+いつも「整形して」と頼んでいるプロジェクトがあれば、そこに入れてみてください。
+
+## 保存しておく3行
+
+<Points>
+
+- **必ず動かしたいことは、Hooks に** CLAUDE.md は読ませる指示なので、忘れることがあります。
+- **設定は、1つのファイル** `.claude\settings.json` に書きます。
+- **登録できたかは、`/hooks`** 動いたかは、ファイルを見て確かめます。
 
 </Points>
 
-<Callout>
-  Bash のコマンドで書き換えたファイルは整形されません。この設定は Edit・Write
-  のツールを使ったときだけ動くためです。
-</Callout>
+</Story>
 
-## うまくいかないとき
+<Trouble>
+<Ask q="何も変わりません">
 
-| 症状                         | 見るところ                                                   |
-| ---------------------------- | ------------------------------------------------------------ |
-| 何も変わらない               | `jq --version` で、`jq` が入っているか確かめます             |
-| Windows で何も変わらない     | `git --version` で、Git for Windows が入っているか確かめます |
-| 一部のファイルだけ変わらない | Prettier が扱えない種類のファイルではないかを見ます          |
-| 設定が読まれていない         | `/hooks` で、登録されている Hooks の一覧に出ているかを見ます |
+`jq --version` と `git --version` で、どちらも入っているかを見ます。次に `/hooks` で、一覧に出ているかを確かめます。
 
-## 3問で確かめる
+</Ask>
+<Ask q="一部のファイルだけ、変わりません">
 
-<Quiz>
+Prettier が扱えない種類のファイルではないかを見ます。Bash のコマンドで書き換えたファイルも、この設定の対象ではないので整いません。
 
-1. **CLAUDE.md に「整形して」と書けば、毎回必ず整形されますか。** いいえ。読ませる指示なので、忘れることがあります。必ず動かしたいものは Hooks に書きます。
-2. **この設定で、Bash のコマンドが書き換えたファイルも整いますか。** いいえ。対象は Edit・Write のツールで書き換えたときだけです。
-3. **登録できたかどうかは、Claude Code の中で確かめられますか。** はい。`/hooks` で、登録されている Hooks の一覧を見られます。
+</Ask>
+<Ask q="設定の言葉は、それぞれ何を指しますか">
 
-</Quiz>
+`PostToolUse` は、ツールを使ったあとに動かす印です。`matcher` は、対象のツールを絞ります。`jq` の所は、書き換えたファイルの名前を取り出しています。
+
+</Ask>
+<Ask q="Claude Code は、直されたことに気付きますか">
+
+試したときは気付きました。編集後にフックが動いてクォートを書き換えたと、返事で説明しています。シングルクォートで残す方法も提案しました。
+
+</Ask>
+</Trouble>

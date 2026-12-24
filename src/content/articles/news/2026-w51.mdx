@@ -54,6 +54,8 @@ changes:
     title: 'Claude Design が Claude に組み込まれ、claude.ai/design は閉じた'
     url: https://claude.com/changelog/claude-design-built-into-claude
     action: 'claude.ai/design にプロジェクトが残っているなら、消される前に Help Center の手順で移すか、ダウンロードします'
+    before: 'デザインは、別のサイト claude.ai/design で作る'
+    after: 'いつものチャットや Artifacts のページから作る'
     pick: true
   - date: 2026-12-14
     product: claude-app
@@ -184,6 +186,8 @@ changes:
     title: 'ファインチューニングの API とダッシュボードの画面が終わった'
     url: https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning
     action: '`/v1/fine_tuning` でジョブを作っているなら、新しいジョブは作れません。作ったモデルは元のモデルが終わるまで使えるので、それまでに移る先を決めます'
+    before: '自分のデータで、モデルを調整できた'
+    after: '新しく調整することは、もうできない'
     pick: true
   - date: 2026-12-15
     product: openai-api
@@ -209,6 +213,8 @@ changes:
     category: feature
     title: 'Mac 版の Gemini アプリの PC 操作が、日本の無料プランでも使えるようになった'
     url: https://gemini.google/release-notes/
+    before: '有料プランの人だけが使えた'
+    after: '無料でも使える（18歳以上の個人アカウント、英語）'
     pick: true
   - date: 2026-12-15
     product: gemini
@@ -462,13 +468,11 @@ changes:
 
 import Points from '../../../components/mdx/Points.astro';
 
-## 要点
+## この週の読み方
 
-<Points icons="triangle-alert, list-checks, sparkles, search">
+<Points icons="list-checks, search">
 
-- Claude Design と Claude Science が Claude に組み込まれ、単独のサイトとアプリは終わりました。OpenAI のファインチューニングの API も終わりました。
 - 対応が必要な変更は24件です。Claude Code を社内のプロキシや証明書の下で使う人と、Claude を組織で管理する人が中心です。
-- Gemini Helium、Gemini Live 1、Lyria 4 が登場しました。Mac 版の Gemini アプリの PC 操作は、日本の無料プランでも使えるようになりました。
 - Sora には、この週の公式の変更は見つかりませんでした。Midjourney は、公式の更新情報を確かめられていません。
 
 </Points>

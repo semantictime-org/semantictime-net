@@ -86,6 +86,7 @@ const {
   }
 
   .mark {
+    white-space: nowrap;
     color: var(--color-key-on-band);
   }
 
@@ -102,7 +103,9 @@ const {
     margin: 0 0 var(--space-3);
   }
 
-  .reply :global(strong) {
+  /* 読み進める記事の強調の線は、黒い画面では引かない */
+  .terminal .reply :global(strong) {
+    background: none;
     color: var(--color-on-band);
   }
 

@@ -29,6 +29,8 @@ changes:
     title: 'Opus 4.5 が非推奨になり、API での提供は2027年1月22日に終わる'
     url: https://platform.claude.com/docs/en/release-notes/overview
     action: 'API で `claude-opus-4-5` を指定しているなら、2027年1月22日までに新しいモデルに移ります'
+    before: 'API で Opus 4.5 を呼べる'
+    after: '2027年1月22日に終わる。公式のすすめは Opus 5.5'
     pick: true
   - date: 2026-11-23
     product: claude-api
@@ -42,6 +44,8 @@ changes:
     category: feature
     title: 'PR のレビューから承認までを手伝う Claude Ship が登場した'
     url: https://claude.com/resources/articles/introducing-claude-ship
+    before: 'Code Review が、PR の問題を見つけるまで'
+    after: '問題の直しと、承認の判断まで任せられる（ベータ）'
     pick: true
   - date: 2026-11-23
     product: claude-code
@@ -75,6 +79,8 @@ changes:
     category: feature
     title: 'アーティファクトを Mac・Windows のアプリとして入れられるようになった（ベータ）'
     url: https://claude.com/resources/articles/install-as-app
+    before: 'Claude の中で開く'
+    after: '自分のアイコンと窓を持つ、アプリとして開く'
     pick: true
   - date: 2026-11-24
     product: claude-app
@@ -119,13 +125,11 @@ changes:
 
 import Points from '../../../components/mdx/Points.astro';
 
-## 要点
+## この週の読み方
 
-<Points icons="clock, triangle-alert, sparkles, search">
+<Points icons="list-checks, search">
 
-- Claude Opus 4.5 が非推奨になり、API での提供は2027年1月22日に終わります。
 - 対応が必要な変更は5件です。どれも Claude Code と Claude のデスクトップアプリを管理する人向けです。
-- PR のレビューを手伝う Claude Ship と、アーティファクトをアプリとして入れる機能が登場しました。
 - Google・FLUX・Sora には、この週の目立った公式の変更は見つかりませんでした。Midjourney は確かめられていません。
 
 </Points>

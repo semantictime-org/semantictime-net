@@ -33,6 +33,8 @@ changes:
     title: 'Sonnet 4.5 の提供が終わり、API で呼ぶとエラーになる'
     url: https://platform.claude.com/docs/en/release-notes/overview
     action: '`claude-sonnet-4-5` を指定しているなら、モデル ID を Sonnet 5.5 に変えます'
+    before: 'API で Sonnet 4.5 を呼べた'
+    after: 'エラーになる。公式のすすめは Sonnet 5.5'
     pick: true
   - date: 2026-11-30
     product: claude-api
@@ -108,6 +110,8 @@ changes:
     title: 'gpt-image-1-mini と gpt-image-1.5 の提供が終わった'
     url: https://developers.openai.com/api/docs/deprecations
     action: '`gpt-image-1-mini`・`gpt-image-1.5`・`chatgpt-image-latest` を指定しているなら、`gpt-image-2.6-sunburst` か `gpt-image-2.6-flare` に替えます'
+    before: 'gpt-image-1.5 などで画像を作れた'
+    after: 'gpt-image-2.6 の sunburst か flare を使う'
     pick: true
   - date: 2026-12-01
     product: openai-api
@@ -129,6 +133,8 @@ changes:
     title: 'gemini-2.5-pro の呼び出しが、Gemini 3.8 Flash に回されるようになった'
     url: https://aistudio.google.com/docs/changelog
     action: '`gemini-2.5-pro` を指定しているなら、別のモデルの料金になっています。モデル名を書き換え、出力を確かめます'
+    before: 'Gemini 2.5 Pro が答えた'
+    after: 'Gemini 3.8 Flash が、Flash の料金で答える'
     pick: true
   - date: 2026-12-01
     product: gemini-api
@@ -243,13 +249,11 @@ changes:
 
 import Points from '../../../components/mdx/Points.astro';
 
-## 要点
+## この週の読み方
 
-<Points icons="triangle-alert, list-checks, sparkles, search">
+<Points icons="list-checks, search">
 
-- Claude Sonnet 4.5 や、OpenAI の gpt-image-1.5 などの提供が終わりました。
 - 対応が必要な変更は18件です。古いモデルを API で呼んでいる人と、Claude のデスクトップアプリを管理する人が中心です。
-- Claude の新しいプロジェクト（ベータ）、音声の Gemini 4 Live、FLUX 3.1 Image が登場しました。
 - Sora には、この週の公式の変更は見つかりませんでした。Midjourney は、公式の更新情報を確かめられていません。
 
 </Points>

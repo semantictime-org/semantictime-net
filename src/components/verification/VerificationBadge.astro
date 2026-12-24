@@ -206,6 +206,15 @@ const { record, versions, aiAssisted, historyHref, wide = false, slim = false } 
     color: var(--color-key-on-band);
   }
 
+  /* 黒い帯の上では、公式の変更の色も明るいほうを使う */
+  .slim .upstream .ok {
+    color: var(--color-teal-on-band);
+  }
+
+  .slim .upstream .review {
+    color: var(--color-orange-on-band);
+  }
+
   .slim .versions {
     display: flex;
     flex-wrap: wrap;

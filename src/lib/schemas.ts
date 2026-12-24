@@ -111,6 +111,9 @@ export const buildArticleSchema = <
             url: httpUrl(),
             // 読者がすること（「こうする」の一文）。破壊的な変更には必ず書く
             action: z.string().min(1).optional(),
+            // 「今週はこの3つ」に並べる、変わる前と後（短く。書くなら両方）
+            before: z.string().min(1).optional(),
+            after: z.string().min(1).optional(),
             // 冒頭の「今週はこの3つ」に出す
             pick: z.boolean().default(false),
           }),
